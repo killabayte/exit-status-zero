@@ -2,61 +2,78 @@
 
 **Know which change your agents reviewed, what passed and who approved it.**
 
-Exit Status Zero is a local CLI for AI-assisted software delivery. Start with one issue in a Git repository, ask separate tools to implement and review a change, run a check on the exact commit, then decide whether to prepare a pull request.
+Exit Status Zero coordinates a change from one issue to an approved Git source bundle. An operator chooses the implementation and review programs, supplies a check, and decides whether to approve the exact revision. Retrying clears old evidence while keeping spend and unresolved reservations visible.
 
-**Stage** · Local MVP. Includes an offline demo, a worker protocol, manual import and an optional GitHub draft command. Bring your own trusted adapters. Live model integrations, hosted enforcement and deployment are on the [backlog](docs/BACKLOG.md).
+**Status · Go pilot.** One binary contains the workflow engine, CLI, process runner and local inspection server. SQLite works offline. PostgreSQL enables a shared ledger. GitHub Actions runs this repository's tests. The product works with local Git and has no mandatory forge, hosted CI system or model account.
 
-## Try it in a minute
+## Start with the offline demo
 
-Use Node.js 24.12+ and Git on Linux. No model account or npm installation is required for the demo. From the project root run
+Build on Linux with Go 1.26, a C compiler for the SQLite driver, Git and a POSIX shell. The first build downloads the two Go modules. After building, the demo needs the binary, Git and a shell. No Node installation or database server is required.
 
 ```sh
-node esz.ts demo
+go build -o bin/esz ./cmd/esz
+./bin/esz demo
 ```
 
-The demo creates a small Git repository under `.agent-runs/`. An initial patch overcounts full pages. A scripted reviewer raises a major finding. A second attempt fixes the bug and passes three real tests. An old result arrives late and stays in the history. The demo simulates agent calls, their costs and the final human decision.
+The demo creates a sample repository and an independent SQLite ledger under `.agent-runs/`. The first patch fixes partial pages but overcounts exact multiples. A major review finding blocks it. The next attempt receives that feedback, a delayed result is rejected and the corrected commit passes three real shell checks. The demo simulates both workers, their costs and the final human decision.
 
-Open the printed `dashboard` path in a browser to inspect the two attempts. The output also includes the local SQLite database, sample repository and a `delivery` directory with a Git source archive, SHA-256 manifest and PR description. Nothing is pushed by the demo.
+The printed `delivery` directory contains `source.tar`, a SHA-256 manifest and a Markdown report. No branch is pushed or merged. To see the recorded events, use the database and ID from the same demo.
 
-## Use it on a project
+```sh
+ESZ_DB=/path/to/demo.sqlite ./bin/esz standalone history RUN_ID
+```
 
-Read the [manual workflow and adapter examples](docs/SPEC.md) before running code. A task supplies acceptance criteria, a spending limit and an operator-approved check command. Use an existing Git commit and a review file, or run two programs that speak the JSON protocol.
+## Choose a profile
 
-| Stage | What the CLI records |
-| --- | --- |
-| Plan | Issue, criteria, resolved base commit, budget and check |
-| Implement | A pinned candidate branch, attempt, actor and cost |
-| Review | A different actor, verdict and findings bound to that attempt and SHA |
-| Verify | Check output and status from a detached checkout |
-| Decide | A third actor's explicit approval and an optional local source bundle |
-| Share | A Markdown report or an explicit draft PR after checking both remote refs |
+| Need | Entry point | What runs |
+| --- | --- | --- |
+| Local work | `./bin/esz standalone run REPO TASK.json` | Start an issue in SQLite. Use the same prefix for later commands. |
+| Shared ledger | `./bin/esz run REPO TASK.json` with `ESZ_DATABASE_URL` | Store the run in PostgreSQL. The CLI and target checkout still run on a trusted host. |
+| Implementation or review | `./bin/esz runner ID ATTEMPT STAGE ACTOR CAP -- PROGRAM` | Claim one stage, reserve integer cents and run a JSON adapter. |
+| Inspection | `./bin/esz server` or `./bin/esz standalone server` | Serve the PostgreSQL or SQLite read-only API on `127.0.0.1:8787`. |
 
-Review requests for changes and all major or critical findings block progress. A retry clears the previous evidence even if it proposes the same commit. It keeps spend and unresolved cost reservations.
+Start with the [manual workflow](docs/SPEC.md) to use an existing Git commit and a review file. You can later replace both imports with compatible adapters. Explicit commands cover verification, approval, cancellation, retries and delivery. A live runner observes lost claims and stops its local process group. A remote provider may continue billing.
 
-**Trust boundary.** Use only trusted repositories, commands and adapters. Processes run on your machine. Git worktrees do not sandbox code. Actor names are local labels and costs are reported by workers. Review the report before sharing. Merge and deployment remain under your control.
+### Optional TypeScript dashboard
+
+Install Node.js 24.12+ and npm for this build or the legacy comparison. Use the demo database path from above. The dashboard lists runs and shows the selected attempt's budget, commit and event history.
+
+```sh
+npm ci --ignore-scripts
+make ui
+ESZ_DB=/path/to/demo.sqlite ESZ_UI=dist/dashboard.js ./bin/esz standalone server
+```
+
+Open [the local dashboard](http://127.0.0.1:8787/). React and Rattle remain possible experiments. Neither is required by the pilot.
 
 ## Verify the implementation
 
 ```sh
-npm ci --ignore-scripts
-npm run typecheck
-npm test
-npm run poc
-npm run demo
+make verify          # Go vet, race tests and demo
+make ui baseline     # TypeScript UI and original Node test suite after npm ci
+make parity          # Same Git inputs, decision, cost and archive across runtimes
 ```
 
-The [PoC](poc.ts) exhausts 24 possible orderings of a new submission and three old results. The [CI workflow](.github/workflows/ci.yml) also checks the generated archive independently.
+Set `ESZ_TEST_DATABASE_URL` to a disposable PostgreSQL database to repeat the contract and parity tests against PostgreSQL. [GitHub Actions](.github/workflows/ci.yml) supplies a temporary service for these checks. Any CI system can use the same Make targets.
+
+The [TypeScript baseline](https://github.com/killabayte/exit-status-zero/tree/9fbe0d602ab31f1f17860af4bcd2afd2b5e947d3) remains runnable with `npm run demo` and `npm run poc`. Its SQLite file and command names differ from the Go pilot. The [comparison plan](docs/EVALUATION.md) separates correctness from future performance measurements.
+
+## Trust boundary
+
+Use only trusted repositories, checks and adapters. A detached worktree and process group still share host access. Actor names are local labels. Costs are reported by workers. The server provides local visibility only. Remote dispatch, authenticated identities, live model connectors, automated merge and production deployment are future work.
 
 ## Project documents
 
 | Document | What it covers |
 | --- | --- |
-| [Product vision](docs/VISION.md) | First user, adoption and longer-term product direction |
-| [PRD and MVP](docs/PRD.md) | User jobs, acceptance criteria and a measurable pilot |
-| [Architecture and stack](docs/ARCHITECTURE.md) | Components, data flow, recovery and trust boundaries |
-| [Architecture decisions](docs/ADR.md) | Seven decisions, alternatives and when to revisit them |
-| [Technical specification](docs/SPEC.md) | CLI, worker protocol, states, costs and failure semantics |
-| [Delivery backlog](docs/BACKLOG.md) | Priorities, dependencies, estimates and acceptance tests |
+| [Product vision](docs/VISION.md) | Users, outcomes and adoption |
+| [PRD and MVP](docs/PRD.md) | Acceptance criteria and paired pilot |
+| [Architecture and stack](docs/ARCHITECTURE.md) | Running components and team deployment target |
+| [System design](docs/SYSTEM_DESIGN.md) | Data model, cancellation, concurrency and recovery |
+| [Architecture decisions](docs/ADR.md) | Current and superseded choices |
+| [Technical specification](docs/SPEC.md) | Commands, JSON protocol, HTTP API and failure semantics |
+| [Evaluation plan](docs/EVALUATION.md) | Reproducible comparisons, workload and chart definitions |
+| [Delivery backlog](docs/BACKLOG.md) | Milestones, dependencies and acceptance tests |
 
 ## License
 
