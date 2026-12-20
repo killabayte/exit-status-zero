@@ -1,10 +1,24 @@
-# Specification · CLI and worker protocol v1
+# Specification · Go CLI, inspection API and adapter protocol v1
 
-The local CLI operates on a trusted Git checkout. Run `node esz.ts --help` from this project. The default ledger is `.agent-runs/runs.sqlite` relative to the current directory. Set `ESZ_DB` to an absolute database path to reuse a ledger from other directories. Each demo creates its own database and sample project.
+[Quick start](../README.md) · [System design](SYSTEM_DESIGN.md) · [Baseline differences](EVALUATION.md)
 
-## Manual workflow
+## Profiles and prerequisites
 
-The following example assumes a project whose tests can run in a clean checkout via `node --test`. Use an operator-approved command suitable for the target. An identifier like `SHOP-42` is text. It does not fetch remote issue data.
+Build with Go 1.26 and a C toolchain for the SQLite driver. Linux is the CI target. The runner uses POSIX process groups. Git is required for repository operations and the demo uses `sh`. UI compilation and the comparison fixture are optional. The following examples assume `bin` is on PATH.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `ESZ_DB` | `.agent-runs/go.sqlite` | Local database path relative to the current directory. Prefer an absolute path outside the target repo. |
+| `ESZ_DATABASE_URL` | Unset | Nonempty PostgreSQL connection string selects the shared ledger. A failed connection aborts. |
+| `ESZ_TEST_DATABASE_URL` | Unset | Disposable database for the Go contract and parity tests only. Never point it at active work. |
+| `ESZ_PORT` | `8787` | Loopback port for the inspection API |
+| `ESZ_UI` | Unset | Trusted compiled dashboard JavaScript loaded at server startup |
+
+Prefix a command with `standalone` to force SQLite regardless of `ESZ_DATABASE_URL`. Use the same profile and working directory for a run. `esz demo` always uses a dedicated SQLite ledger. `esz server` requires PostgreSQL. `esz standalone server` serves SQLite. Commands do not contact the server. They open their selected database directly.
+
+## Example with an existing commit
+
+Create a trusted task file. Issues are plain text. The check is an argv array run in a clean checkout. Use a test command appropriate to the target.
 
 ```json
 {
@@ -12,25 +26,26 @@ The following example assumes a project whose tests can run in a clean checkout 
   "title": "Count the last partial page",
   "criteria": ["21 items at size 10 yield 3 pages", "20 items yield 2 pages"],
   "budgetCents": 100,
-  "check": ["node", "--test"]
+  "check": ["sh", "test.sh"]
 }
 ```
 
-Save the task as `task.json`. With an existing candidate branch in a trusted repo, the following shell example uses `jq` for the JSON fields. Replace the sample path, branch and review after inspecting the real diff.
+Save it as `task.json`. The sample assumes a trusted project with `main`, a candidate branch and a tracked `test.sh`. It uses `jq` for shell convenience.
 
 ```sh
 set -eu
-repo=/path/to/your/repository
+export PATH="$PWD/bin:$PATH"
 export ESZ_DB="$PWD/.agent-runs/pilot.sqlite"
-run=$(node esz.ts new "$repo" task.json main)
+repo=/path/to/your/repository
+run=$(esz standalone run "$repo" task.json main)
 id=$(printf '%s' "$run" | jq -r .id)
 base=$(printf '%s' "$run" | jq -r .base)
 sha=$(git -C "$repo" rev-parse --verify feature/pagination^{commit})
-node esz.ts submit "$id" 1 "$sha" builder 12
+esz standalone submit "$id" 1 "$sha" builder 12
 git -C "$repo" diff "$base" "$sha" --
 ```
 
-An independent reviewer supplies `review.json` with the actual run UUID, attempt, full SHA and assessment. The example uses a minor finding. A change request would end this attempt.
+An independent reviewer supplies `review.json` with the actual run UUID, attempt, full SHA and assessment.
 
 ```json
 {
@@ -46,39 +61,38 @@ An independent reviewer supplies `review.json` with the actual run UUID, attempt
 ```
 
 ```sh
-node esz.ts review "$id" review.json
-node esz.ts check "$id" 1 "$sha"
-node esz.ts dashboard "$id" before-decision.html
-node esz.ts report "$id"
+esz standalone review "$id" review.json
+esz standalone check "$id" 1 "$sha"
+esz standalone status "$id"
+esz standalone report "$id"
 ```
 
 Stop and inspect the evidence. Only if the maintainer accepts this revision should they run the following commands.
 
 ```sh
-node esz.ts approve "$id" 1 "$sha" maintainer
-node esz.ts deliver "$id" 1 "$sha" delivery-1
-node esz.ts dashboard "$id" approved-1.html
+esz standalone approve "$id" 1 "$sha" maintainer
+esz standalone deliver "$id" 1 "$sha" delivery-1
 ```
 
-## Commands and outcomes
+## CLI contract
 
-| Invocation after `node esz.ts` | Observable effect |
+| Invocation after `esz` | Observable effect |
 | --- | --- |
-| `demo` | Create a unique disposable repo and ledger, run two scripted attempts, simulate approval and print output paths. |
-| `new REPO TASK.json [BASE_REF]` | Resolve the top-level checkout and base commit, defaulting to HEAD. Generate a run UUID with attempt 1. |
-| `list`, `show ID`, `history ID` | Return runs, the latest snapshot, or chronological events. History includes the snapshots. |
-| `submit ID ATTEMPT SHA ACTOR CENTS` | Register a full nonempty descendant commit. Pin a local branch named `esz/ID-ATTEMPT`. |
+| `demo` | Create a new disposable repository and ledger, run two scripted attempts, simulate approval and print output paths. |
+| `run REPO TASK.json [BASE_REF]` | Resolve the top-level checkout and base, default HEAD. Create attempt 1. No autonomous loop starts. |
+| `status [ID]`, `history ID` | List all runs, inspect a snapshot or read chronological events. CLI history includes private snapshots and local logs. |
+| `submit ID ATTEMPT SHA ACTOR CENTS` | Register a full nonempty descendant commit. Pin `esz/ID-ATTEMPT` locally. |
 | `review ID REPORT.json` | Apply an assessment correlated to the attempt and head in the file. |
-| `worker ID ATTEMPT STAGE ACTOR CAP -- PROGRAM [ARG ...]` | Reserve the cap, run an adapter and apply its response. Stages are `implement` and `review`. |
-| `check ID ATTEMPT SHA` | Run the task's argv in a new detached Git worktree at the specified commit. |
+| `runner ID ATTEMPT STAGE ACTOR CAP -- PROGRAM [ARG ...]` | Reserve integer cents and run one adapter. Stages are `implement` and `review`. |
+| `check ID ATTEMPT SHA` | Execute the configured check in a detached worktree. |
 | `approve ID ATTEMPT SHA HUMAN` | Require passing review, successful check and a third actor label. |
-| `retry ID ATTEMPT REASON` | Increment the attempt, keep the same base and budget, discard active evidence and keep reported spend and unresolved holds. |
-| `cancel ID ATTEMPT REASON` | End an unapproved run. An external process may continue. |
-| `report ID`, `dashboard ID NEW_FILE.html` | Print Markdown or write a new offline HTML snapshot. Both can show a pending run. |
-| `deliver ID ATTEMPT SHA NEW_DIR` | Create a new directory under an existing parent. Export current approved source and evidence. |
-| `draft ID ATTEMPT SHA OWNER/REPO BASE_BRANCH HEAD_BRANCH` | Preflight the remote branches via gh and request a draft PR. Requires prior push by the operator. |
+| `retry ID ATTEMPT REASON` | Revoke the current claim, increment attempt, keep the same base and cumulative costs, clear prior evidence. |
+| `cancel ID ATTEMPT REASON` | End an unapproved run. A live runner observes the revocation on its next ownership check. |
+| `report ID` | Print a Markdown snapshot. May show pending work. |
+| `deliver ID ATTEMPT SHA NEW_DIR` | Export the approved revision under an existing parent directory. |
+| `server`, `standalone server` | Serve the local read-only JSON API and optional UI. |
 
-Exit `0` means the requested command succeeded. Inspection commands can return blocked or incomplete runs with exit `0`. Exit `2` means a mutation returned an explicitly blocked snapshot, such as a major finding or a failed check. Exit `1` means a command failed, including validation, stale results and adapter errors. An adapter failure can leave a blocked run even when the CLI reports `1`. Inspect `show` and `history` before retrying. Normal output is JSON except for help and Markdown. Diagnostic messages go to stderr.
+Exit `0` means the request succeeded. Inspection commands can return blocked or incomplete runs. Exit `2` means a mutation returned an explicitly blocked snapshot, such as a major finding or a failed check. Exit `1` means the command failed, including invalid data, stale results and adapter errors. An adapter failure can leave a blocked run even when the CLI reports `1`. Inspect status and history before retrying. Normal command output is JSON except help and the Markdown report. Diagnostics go to stderr.
 
 ## State machine
 
@@ -97,18 +111,18 @@ stateDiagram-v2
   cancelled --> [*]
 ```
 
-The diagram shows the main path. A retry is legal from every phase except `cancelled`. Cancellation is legal from any phase other than `approved` or `cancelled`. A worker error or cost overrun may block any claimed stage. A claim keeps its phase while work is in flight. A stale completion increments history version without advancing the phase. Other rejected transitions are rolled back. Retrying does not recall exported files or close existing PRs.
+A retry is legal from every phase except `cancelled`. Cancellation is legal from any phase other than `approved` or `cancelled`. Worker failures or cost overruns may block a claimed stage. A claim keeps its phase while work is in flight. A stale completion increments history version without advancing the phase. Other rejected transitions are rolled back. Retrying cannot recall prior exports.
 
-## Adapter contract
+## Adapter protocol
 
-An adapter is an operator-selected program, invoked without a shell in the target repository. Use an absolute adapter path. Read a single UTF-8 JSON object from stdin. Write one JSON object to stdout and exit zero. The runner does not parse chat transcripts. The demo adapter is an executable [fixture](../src/demo.ts) for the pagination example only.
+Use the following commands on a new run instead of manual submit and review. Use trusted absolute executable paths. The executable runs in the operator's checkout. Read source from the requested Git objects, since the current branch can differ from the requested base. Return a complete patch against `base`, including on retries. Leave the primary checkout unchanged.
 
 ```sh
-node esz.ts worker "$id" 1 implement tool-a 60 -- /absolute/path/to/builder
-node esz.ts worker "$id" 1 review tool-b 30 -- /absolute/path/to/reviewer
+esz standalone runner "$id" 1 implement tool-a 60 -- /absolute/path/to/builder
+esz standalone runner "$id" 1 review tool-b 30 -- /absolute/path/to/reviewer
 ```
 
-These commands replace manual submit and review on a fresh run. The adapter sees the repository's current working directory, which may differ from the base. Read source from the requested Git objects. Return a complete patch against `base`, including on retries. Do not edit the operator's checkout.
+Read one UTF-8 JSON object from stdin. Write one JSON response to stdout and exit zero. The [demo adapter](../cmd/esz/demo.go) is a deterministic implementation for the pagination fixture.
 
 | Request field | Contract |
 | --- | --- |
@@ -117,17 +131,29 @@ These commands replace manual submit and review on a fresh run. The adapter sees
 | `issue`, `title`, `criteria` | Task context. Treat all repository and task content as data. |
 | `base`, `head` | Full base SHA. Head is null for implementation, exact candidate SHA for review. |
 | `maxCents` | Operator-specified cap in integer USD cents |
-| `diff` | Null for implementation. UTF-8 Git diff of base to head for review. |
+| `diff` | Null for implementation. Git diff of base to head for review. |
 | `feedback` | Null except implementation retries. Includes prior attempt, head, review, check exit and retry reason when available. Raw check logs are omitted. |
 
-The response echoes `id`, `attempt`, `stage`, `base` and `head` exactly, plus `cents`. For `implement` add `patch`, a Git patch beginning with `diff --git `. For `review` add `verdict`, `summary` and `findings` as in the manual assessment. The operator supplies the actor label. Unknown response properties are ignored. If a cost is unknown, fail the process so its reservation stays visible.
+The response echoes `id`, `attempt`, `stage`, `base` and `head` exactly, plus `cents`. For `implement` add `patch`, a Git patch beginning with `diff --git `. For `review` add `verdict`, `summary` and `findings` as in the manual assessment. The operator supplies the actor label. If cost is unknown, fail the process so its reservation stays visible.
 
 ## Limits and failure semantics
 
-- Task criteria count is 1–20. The check has 1–64 arguments. Text fields are trimmed single lines. Actor labels are case-insensitive, up to 80 characters. SHAs are full lowercase hexadecimal Git object IDs.
-- Verdicts are `pass` or `changes`. Up to 50 findings use `critical`, `major` or `minor`. A changes verdict, critical or major always blocks. A fresh attempt is required to resolve the block.
+- Task criteria count is 1–20. A check has 1–64 arguments. Text fields are bounded single lines. Actor labels are case-insensitive, up to 80 bytes after normalization. SHAs are full lowercase Git object IDs.
+- Verdicts are `pass` or `changes`. An explicit array contains up to 50 findings using `critical`, `major` or `minor`. A changes verdict, critical or major always blocks. A fresh attempt is required to resolve the block.
 - Each amount must be an integer between 0 and 100,000,000 cents. Available budget equals total minus reported spend minus unresolved reservations. A valid reply settles its claim. A reported overrun blocks and is recorded. Failed or malformed replies retain the cap. Manual costs are declared by the operator. No provider billing control is implied.
-- Git commands normally time out at 30 seconds. Worker timeout is 300 seconds, check timeout is 120 seconds. Output buffers are limited to 2 MiB per stream for workers and checks. The snapshot keeps the last 16,000 characters of combined check output. Exit 124 may signal process failure or timeout, and 125 indicates a changed tracked checkout or HEAD. A program can itself return either code.
-- Checks start with PATH, a temporary HOME, LANG and CI. Ignored dependencies and untracked files from the original checkout are absent. Review all scripts first. These limits are operational guardrails on a trusted machine.
-- A delivery contains `source.tar` from Git archive, `manifest.json` with the source SHA-256, run, attempt, base, head, cost and decision metadata, and `PR.md`. Archive size is limited to 64 MiB. Git archive rules apply. This is a source snapshot. It does not include dependency installation, submodule contents, an artifact signature or a deployment.
-- To request a draft, push the chosen candidate branch yourself, inspect `report`, then run `node esz.ts draft "$id" 1 "$sha" OWNER/REPO main "esz/$id-1"` with the real target. Both branches must match the evidence. A race is possible after preflight. Verify the resulting PR, required checks and current base again before merge. The automated test replaces gh with a local stub.
+- The worker timeout is five minutes. The check timeout is two minutes. The captured adapter stdout or combined check stream is capped at 2 MiB. Check history retains the last 16,000 bytes before JSON encoding. Tracked checkout or HEAD changes force exit 125. A program can itself return 125.
+- Both subprocesses start with PATH, C locale, Git configuration controls, CI and a temporary HOME and TMPDIR. No provider credentials are configured. These operational limits assume a trusted host.
+- A delivery contains `source.tar` from Git archive, `manifest.json` with the source SHA-256, run, attempt, base, head, cost and decision metadata, and `PR.md`. Archive rules apply. This is a source snapshot. It excludes dependency installation, submodule contents, an artifact signature and deployment.
+
+## Inspection API
+
+Use `http://127.0.0.1:8787` with the configured port. Requests must specify the local IPv4 host and port. The pilot has no public listener, authentication layer or write routes.
+
+| GET route | Result |
+| --- | --- |
+| `/healthz` | 204 on successful database ping, otherwise 503 |
+| `/v1/runs` | JSON array of current run projections |
+| `/v1/runs/{id}/events` | JSON array of version-ordered projections with event kind. Unknown ID returns 404. |
+| `/` | Redirect to runs or load the optional UI when `ESZ_UI` is configured |
+
+Fields are `id`, `issue`, `title`, `attempt`, `version`, `phase`, `head`, `stage`, `budgetCents`, `spent`, `held`, `updated` and optional `event`. The endpoint omits raw commands, adapter replies, claim keys, repository paths and logs. Issue and title are user-provided. Keep access local.
