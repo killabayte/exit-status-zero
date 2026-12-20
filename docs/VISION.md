@@ -1,38 +1,34 @@
 # Product vision
 
-**Every change proposed by an agent should leave a trail a maintainer can verify in minutes.**
+**A maintainer should be able to trace a change from the original requirement to the tested revision without replaying several agent conversations.**
 
-A developer hands an issue to a coding agent, copies a plan to a second tool, pastes back a review, and runs tests. Half an hour later a rerun finishes. Which review belongs to which commit? How much did the retries cost? Can someone else make a decision without replaying both conversations?
+A developer hands an issue to a coding agent, copies a plan to a second tool, pastes back a review and runs tests. A late response arrives after a retry. The maintainer needs to know which change was reviewed, what was checked on that revision, what the retries cost and who authorized the handoff.
 
-Exit Status Zero turns that handoff into a delivery record. The team keeps its repository, agents and CI. A maintainer can inspect one change, the reasons a previous attempt failed, who reviewed the current one and what actually ran. A human owns the decision to ship.
+Exit Status Zero coordinates those decisions in the team's own environment. The user chooses where code lives, which agents work on it and where checks execute. A Git checkout and trusted commands are enough to try the workflow locally. An organization can later add shared policy, remote execution and promotion controls.
 
 ## Who should try it first
 
-The first user is a maintainer who already runs an implementer and a separate reviewer in a Git repository. The likely buyer, if a team edition proves useful, is the engineering lead responsible for quality, model spend and release policy. Both are hypotheses to validate. Start with small, reversible changes in trusted projects with fast local tests.
+The first user is a maintainer who already runs an implementer and a separate reviewer in a Git repository. The likely buyer of a team edition is the engineering lead responsible for quality, model spend and release policy. Both are hypotheses. Start with small, reversible changes in trusted projects with fast local tests.
 
-The trigger for adoption is an annoying or risky handoff between two existing tools. Replacing the team's issue tracker, IDE, CI and deploy system would raise the cost of trying the product.
+## Product principles
 
-## What users should be able to say
-
-- I can switch the implementation tool without rewriting the decision rules.
-- I can point to the exact commit where a major finding was addressed.
-- I can see the spent and unresolved budget across every attempt.
-- I can reject a change without giving an agent permission to merge or deploy.
-- I can explain a decision from a local record after the chat is gone.
-
-The first version records findings per attempt. Linking a specific finding to its resolution, verified identities and remote attestations still require work.
+- **Own the workflow.** Issue trackers, model providers, Git forges and hosted CI systems connect through optional adapters. No vendor account is required to exercise the core.
+- **Carry evidence forward carefully.** Every attempt has a pinned base and candidate, recorded costs and a decision. A new attempt needs fresh review and verification.
+- **Operate locally first.** A single Go binary supports local state, CLI operations, execution and inspection. The optional TypeScript UI reads the same status projection.
+- **Keep the human in charge.** The pilot requires an explicit approval to export. CI, merge and deployment policies must remain visible and independently enforceable.
+- **Measure before expanding.** Compare the Go pilot with the preserved TypeScript implementation before claiming lower cost, better throughput or easier operations.
 
 ## Product sequence
 
 | Horizon | Primary decision | Evidence required to continue |
 | --- | --- | --- |
-| Local proof | Can one developer reproduce and inspect an entire change offline? | Runnable example, adversarial event ordering tests and a readable report |
-| Two-tool pilot | Does a real independent review reduce manual handoff work? | Paired pilot, valid provider receipts, acceptable cost and escaped-defect review |
-| Team controls | Will a platform team trust this record as a required check? | Authenticated identities, isolated runners, policy ownership and reconciliation with GitHub |
-| Delivery | Can a team promote exactly the tested artifact and recover? | Staging drill, provenance, independent approval and verified rollback |
+| Offline proof | Can one operator inspect an entire change with no cloud services? | Reproducible demo, comparison fixtures, correct cancellation and local evidence |
+| Two-tool pilot | Does a real independent review reduce manual handoff work? | Real receipts, paired tasks, failure review and a controlled runtime comparison |
+| Team controls | Can a platform team trust distributed work? | Authenticated identities, isolated executors, durable dispatch, policy ownership and restoration drills |
+| Delivery | Can a team promote exactly the tested artifact and recover? | Staging drill, provenance, independent environment approval and verified rollback |
 
 ## Business hypothesis
 
-Keep the local workflow easy to evaluate under the repository license. Test demand for a paid team service around shared policy, managed runners, retention and cost allocation. Start with interviews and a time-boxed pilot. Do not infer demand from downloads. Track operator minutes saved, incremental inference and runner cost, and the number of teams willing to repeat a pilot with their own budget.
+Keep the local workflow easy to evaluate under the repository license. Test demand for shared policy, managed runners, retention and cost allocation. Start with interviews and a time-boxed pilot. Track operator minutes saved, incremental inference and runner costs, and the number of teams willing to repeat a pilot with their own budget.
 
-The long-term measure is the share of accepted changes that can be traced from issue through review to a deployed revision without missing evidence. The first pilot stops at a human decision on a specific candidate. See the [PRD](PRD.md) for what counts today.
+The long-term measure is the share of accepted changes traceable from issue through review to a deployed revision without missing evidence. The first pilot stops at a human decision on one commit and a local source bundle. The [PRD](PRD.md) defines the acceptance criteria.
