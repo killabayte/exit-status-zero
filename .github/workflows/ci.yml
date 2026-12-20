@@ -1,4 +1,4 @@
-name: Verify local delivery
+name: Verify delivery
 
 on:
   pull_request:
@@ -16,23 +16,54 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: esz
+          POSTGRES_DB: esz_test
+          POSTGRES_PASSWORD: local_fixture
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U esz -d esz_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version-file: go.mod
+          cache: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '24.x'
           package-manager-cache: false
-      - run: npm ci --ignore-scripts
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm run poc
-      - run: npm run demo
-      - name: Check the delivery artifact independently
+      - name: Check Go formatting and module integrity
         run: |
-          cd .agent-runs/demo-*/delivery
-          node -p "require('./manifest.json').sha256 + '  source.tar'" | sha256sum --check
-          tar -tf source.tar | grep -Fx pages.mjs
+          test -z "$(gofmt -l cmd)"
+          go mod download
+          go mod verify
+      - name: Go CLI, SQLite and PostgreSQL contract, race detector and demo
+        env:
+          ESZ_TEST_DATABASE_URL: postgres://esz:local_fixture@127.0.0.1:${{ job.services.postgres.ports[5432] }}/esz_test?sslmode=disable&connect_timeout=5
+        run: make verify
+      - name: Check the Go delivery artifact independently
+        run: |
+          cd .agent-runs/go-demo-*/delivery
+          jq -r '.sha256 + "  source.tar"' manifest.json | sha256sum --check
+          tar -tf source.tar | grep -Fx pages.sh
           test -s PR.md
+      - run: npm ci --ignore-scripts
+      - name: Build the optional UI and check the TypeScript baseline
+        run: make ui baseline
+      - name: Compare both runtimes against the same commits on SQLite
+        run: make parity
+      - name: Compare Go on PostgreSQL with the original TypeScript CLI
+        env:
+          ESZ_TEST_DATABASE_URL: postgres://esz:local_fixture@127.0.0.1:${{ job.services.postgres.ports[5432] }}/esz_test?sslmode=disable&connect_timeout=5
+        run: make parity
