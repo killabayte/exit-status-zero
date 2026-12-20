@@ -1,0 +1,20 @@
+{
+  "name": "exit-status-zero",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local delivery evidence and approval gates for coding agents",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "type": "module",
+  "engines": { "node": ">=24.12.0" },
+  "scripts": {
+    "esz": "node esz.ts",
+    "demo": "node esz.ts demo",
+    "test": "node --test test/*.test.ts",
+    "poc": "node poc.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "typescript": "5.9.3"
+  }
+}
