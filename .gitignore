@@ -1,0 +1,21 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Tooling and build outputs
+.DS_Store
+.idea/
+node_modules/
+coverage/
+dist/
+bin/
+*.test
+*.out
+
+# Local agent workspaces and logs
+.worktrees/
+.agent-runs/
+*.log
