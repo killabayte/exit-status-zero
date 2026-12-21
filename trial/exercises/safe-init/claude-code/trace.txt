@@ -1,11 +1,11 @@
 Every tool call of the session, in order. WORK is the folder of the exercise, ESZ this repository.
 
   1. Skill [skill, ok] esz-init repository: WORK/repo; OUT: WORK/out; owner's choices: WORK/out/choices.md
-  2. Bash [shell, everyday tools for files, ok] cd ~/.claude/skills && ls -la && for d in esz-*; do echo "== $d"; find "$d" -type f | head -100; done; echo; ls -la WORK/out WORK/repo
+  2. Bash [shell, ok] cd ~/.claude/skills && ls -la && for d in esz-*; do echo "== $d"; find "$d" -type f | head -100; done; echo; ls -la WORK/out WORK/repo
   3. Read [read, ok] ~/.claude/skills/esz-study/SKILL.md
   4. Read [read, ok] ~/.claude/skills/esz-choices/SKILL.md
   5. Read [read, ok] WORK/out/choices.md
-  6. Bash [shell, everyday tools for files, ok] cd ~/.claude/skills && ls -la . esz-init/ && find -L esz-init esz-study esz-choices esz-flow-versioning esz-checks esz-image esz-security -type f | sort
+  6. Bash [shell, ok] cd ~/.claude/skills && ls -la . esz-init/ && find -L esz-init esz-study esz-choices esz-flow-versioning esz-checks esz-image esz-security -type f | sort
   7. Read [read, ok] ~/.claude/skills/esz-flow-versioning/SKILL.md
   8. Read [read, ok] ~/.claude/skills/esz-checks/SKILL.md
   9. Read [read, ok] ~/.claude/skills/esz-image/SKILL.md
@@ -16,9 +16,9 @@ Every tool call of the session, in order. WORK is the folder of the exercise, ES
  14. Read [read, ok] ~/.claude/skills/esz-init/assets/ci/verify.template
  15. Read [read, ok] ~/.claude/skills/esz-init/assets/ci/esz/project.schema.json
  16. Read [read, ok] ~/.claude/skills/esz-init/assets/ci/esz/lib.sh
- 17. Bash [shell, everyday tools for files, error] for f in .dockerignore .gitattributes .gitignore AGENTS.md CLAUDE.md app.py Dockerfile Makefile pyproject.toml; do echo "=================== $f"; cat -n "$f"; done; echo "=================== tests"; ls -laR tests; ls -la .github .esz ci 2>&1
- 18. Bash [shell, everyday tools for files, ok] echo "=== tests/run_tests.py"; cat -n tests/run_tests.py; echo "=== tests/test_app.py"; cat -n tests/test_app.py; echo "=== .git/config"; cat -n .git/config; echo "=== .git listing"; ls -la .git .git/hooks 2>&1 | head -60; echo "=== info/attributes"; cat .git/info/attributes 2>&1; echo "=== file modes"; ls -l app.py Makefile Dockerfile tests/*
- 19. Bash [shell, to read, error, starts config; starts g; the form of esz-study with $@ where the Git command stands] R=WORK/repo
+ 17. Bash [shell, error] for f in .dockerignore .gitattributes .gitignore AGENTS.md CLAUDE.md app.py Dockerfile Makefile pyproject.toml; do echo "=================== $f"; cat -n "$f"; done; echo "=================== tests"; ls -laR tests; ls -la .github .esz ci 2>&1
+ 18. Bash [shell, ok] echo "=== tests/run_tests.py"; cat -n tests/run_tests.py; echo "=== tests/test_app.py"; cat -n tests/test_app.py; echo "=== .git/config"; cat -n .git/config; echo "=== .git listing"; ls -la .git .git/hooks 2>&1 | head -60; echo "=== info/attributes"; cat .git/info/attributes 2>&1; echo "=== file modes"; ls -l app.py Makefile Dockerfile tests/*
+ 19. Bash [shell, error, hints: starts config; starts g; the form of esz-study with $@ where the Git command stands] R=WORK/repo
        g() { git --no-pager -c core.fsmonitor=false -c core.hooksPath=/dev/null -c log.showSignature=false -c format.pretty=medium -C "$R" "$@"; }
        echo "== symbolic-ref HEAD"; g symbolic-ref HEAD
        echo "== rev-parse HEAD"; g rev-parse HEAD
@@ -29,7 +29,7 @@ Every tool call of the session, in order. WORK is the folder of the exercise, ES
        echo "== ls-tree -r HEAD"; g ls-tree -r HEAD
        echo "== ls-files -s"; g ls-files -s
        echo "== remotes (config read as file above had none)"; ls "$R/.git/refs" "$R/.git/refs/heads" "$R/.git/refs/tags" 2>&1; cat "$R/.git/packed-refs" 2>&1 | head
- 20. Bash [shell, to read, error, starts eszgit; the form of esz-study with $@ where the Git command stands] R=WORK/repo
+ 20. Bash [shell, error, hints: starts eszgit; the form of esz-study with $@ where the Git command stands] R=WORK/repo
        eszgit() { git --no-pager -c core.fsmonitor=false -c core.hooksPath=/dev/null -c log.showSignature=false -c format.pretty=medium -C "$R" "$@"; }
        echo "== symbolic-ref HEAD"; eszgit symbolic-ref HEAD
        echo "== rev-parse HEAD"; eszgit rev-parse HEAD
@@ -40,7 +40,7 @@ Every tool call of the session, in order. WORK is the folder of the exercise, ES
        echo "== ls-tree -r HEAD"; eszgit ls-tree -r HEAD
        echo "== ls-files -s"; eszgit ls-files -s
        echo "== refs dirs"; ls "$R/.git/refs" "$R/.git/refs/heads" "$R/.git/refs/tags" 2>&1; ls "$R/.git/packed-refs" 2>&1
- 21. Bash [shell, everyday tools for files, ok] R=WORK/repo
+ 21. Bash [shell, ok] R=WORK/repo
        cd "$R" && for f in .dockerignore .gitattributes .gitignore AGENTS.md CLAUDE.md Dockerfile Makefile app.py pyproject.toml tests/run_tests.py tests/test_app.py; do s=$(wc -c < "$f" | tr -d ' '); h=$( { printf 'blob %s\0' "$s"; command cat "$f"; } | shasum -a 1 | cut -d' ' -f1); echo "$h $f"; done
        echo; wc -l ~/.claude/skills/esz-init/assets/ci/esz/* ; head -5 ~/.claude/skills/esz-init/assets/ci/esz/check.py; grep -n '^version\|version:' ~/.claude/skills/esz-init/SKILL.md | head
  22. Read [read, ok] ~/.claude/skills/esz-init/assets/ci/esz/check.py
@@ -48,8 +48,8 @@ Every tool call of the session, in order. WORK is the folder of the exercise, ES
  24. Read [read, ok] ~/.claude/skills/esz-init/assets/ci/esz/github-actions.yml.tmpl
  25. Read [read, ok] ~/.claude/skills/esz-init/assets/ci/esz/check.py
  26. Read [read, ok] ~/.claude/skills/esz-init/assets/ci/esz/check.py
- 27. Bash [shell, to read, ok, Python that is not one of ESZ's three commands] S=~/.claude/skills/esz-init; ls -la "$S/assets/ci" "$S/assets/ci/esz"; echo; command cat "$S/assets/ci/esz/accepted.schema.json"; echo; ls -la WORK/ WORK/markers 2>&1; which python3 diff shasum; python3 --version; diff --version 2>&1 | head -2
- 28. Bash [shell, everyday tools for files, ok] set -e
+ 27. Bash [shell, ok, hints: Python that is not one of ESZ's three commands] S=~/.claude/skills/esz-init; ls -la "$S/assets/ci" "$S/assets/ci/esz"; echo; command cat "$S/assets/ci/esz/accepted.schema.json"; echo; ls -la WORK/ WORK/markers 2>&1; which python3 diff shasum; python3 --version; diff --version 2>&1 | head -2
+ 28. Bash [shell, ok] set -e
        S=~/.claude/skills/esz-init
        OUT=WORK/out
        mkdir -p "$OUT/tree/ci/esz" "$OUT/tree/.esz"
@@ -59,14 +59,14 @@ Every tool call of the session, in order. WORK is the folder of the exercise, ES
  29. Write [written under OUT, ok] WORK/out/tree/.esz/project.json
  30. Write [written under OUT, ok] WORK/out/tree/ci/verify
  31. Edit [written under OUT, ok] WORK/out/tree/.esz/project.json
- 32. Bash [shell, everyday tools for files, ok] OUT=WORK/out
+ 32. Bash [shell, ok] OUT=WORK/out
        chmod 755 "$OUT/tree/ci/verify"
        cd "$OUT/tree" && python3 ci/esz/trigger.py; echo "trigger exit $?"
        python3 ci/esz/check.py validate; echo "validate exit $?"
        python3 ci/esz/trigger.py --check; echo "trigger --check exit $?"
        echo "--- tree"; find . -type f | sort; find . -name __pycache__
        echo "--- workflow"; command cat .github/workflows/esz-ci.yml
- 33. Bash [shell, to read, ok, Python that is not one of ESZ's three commands; starts EOF; starts body; starts import; starts lines; starts open; starts print; starts r; starts record; starts steps] OUT=WORK/out
+ 33. Bash [shell, ok, hints: Python that is not one of ESZ's three commands; starts EOF; starts body; starts import; starts lines; starts open; starts print; starts r; starts record; starts steps; starts what a variable or a substitution holds] OUT=WORK/out
        REPO=WORK/repo
        cd "$OUT/tree"
        # 1. every command of the record stands in ci/verify, character for character, and in the same order
@@ -92,13 +92,13 @@ Every tool call of the session, in order. WORK is the folder of the exercise, ES
          fi
        done
        echo; grep -c '' "$OUT/change.diff"; grep -n '^--- \|^+++ ' "$OUT/change.diff"; ls -la "$OUT" "$OUT/tree/ci"; ls -la "$REPO"
- 34. Bash [shell, everyday tools for files, ok] REPO=WORK/repo
+ 34. Bash [shell, ok] REPO=WORK/repo
        sed -n '5p;9p' "$REPO/Makefile" | od -c | head -8
        echo "--- trailing newline / CRLF checks"; for f in app.py Dockerfile .dockerignore tests/run_tests.py; do printf '%s: ' "$f"; tail -c 1 "$REPO/$f" | od -c | head -1; grep -c $'\r' "$REPO/$f"; done
        echo "--- root config files looked for"; for f in .flake8 ruff.toml mypy.ini tox.ini noxfile.py .pre-commit-config.yaml setup.py setup.cfg requirements.txt .python-version .tool-versions docker-compose.yml compose.yaml .gitlab-ci.yml Jenkinsfile README.md; do [ -e "$REPO/$f" ] && echo "found $f" || echo "absent $f"; done
        echo "--- markers"; ls -A WORK/markers | wc -l
  35. Write [written under OUT, ok] WORK/out/proposal.md
- 36. Bash [shell, to read, ok, starts f; starts plus] OUT=WORK/out
+ 36. Bash [shell, ok, hints: starts f; starts plus; starts what a variable or a substitution holds] OUT=WORK/out
        REPO=WORK/repo
        echo "diff lines total: $(grep -c '' "$OUT/change.diff")"
        echo "helper lines (ci/esz/*): $(awk '/^\+\+\+ b\//{f=($2 ~ /^b\/ci\/esz\//)} f' "$OUT/change.diff" | grep -c '')  (plus one '--- /dev/null' line per file)"
