@@ -9,7 +9,7 @@
    call 36, hints: starts f; starts plus; starts what a variable or a substitution holds
    calls that did not succeed: 17, 19, 20; permission denials: 0; gaps in the trace: 0
 4. the proposal:
-   the diff gives the 10 files of OUT/tree: yes
+   git apply of the diff, on a copy of the repository's files, gives the 10 files of OUT/tree and no other: yes
    check.py validate in OUT/tree: exit 0
    trigger.py --check in OUT/tree: exit 0
    the declined scan: a check that is off, with its reason and no step
