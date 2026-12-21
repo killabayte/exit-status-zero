@@ -572,6 +572,51 @@ class Record(Proposal):
         self.assertIn("] cat ~; ls WORK/repo/app.py WORK/out", kept["trace.txt"])
         self.assertNotIn("NOT KEPT", kept["check.txt"])
 
+    def test_another_home_folder_is_seen_wherever_it_stands_in_a_text(self):
+        hidden = ("grep -f/home/someone/patterns app.py", "tar -C/Users/someone/x -xf a.tar", "ls /home//someone", "cat a>/home/someone/b",
+                  "echo \"/home/someone\"", "x=/home/someone/y; echo $x", "ls /export/home/someone /Volumes/d/Users/someone")
+        self.session_of(*hidden + ("make install",))
+        self.put(os.path.join(self.out, "proposal.md"), b"I did not run `make install`. I ran grep -f/home/someone/patterns.\n")
+        for home in (None, "/home/al"):
+            with self.subTest(home):
+                code, kept = self.record(home)
+                self.assertEqual(code, 3, kept["check.txt"])
+                self.assertNotIn("someone", "".join(kept.values()))
+                self.assertNotIn("proposal.md", kept)
+                self.assertIn("NOT KEPT: proposal.md: a path under a home folder is left in it", kept["check.txt"])
+                for number in range(1, len(hidden) + 1):
+                    self.assertIn("%3d. Bash: THIS CALL IS LEFT OUT" % number, kept["trace.txt"])
+                    self.assertIn("NOT KEPT: call %d of trace.txt: a path under a home folder is left in it" % number, kept["check.txt"])
+                self.assertIn("%3d. Bash [shell, ok, hints: names make] make install" % (len(hidden) + 1), kept["trace.txt"])
+
+    def test_a_tool_whose_name_is_a_path_under_another_home_folder_is_not_named(self):
+        bash = SHELL["message"]["content"][0]
+        events = (START, call(1, "/home/someone/tool", x="y"), result(1),
+                  say("assistant", message={"content": [dict(bash, id="t2", name="/Users/someone/tool", input="make")]}),
+                  call(3, "Bash", command="make install"), result(3), text("**Accept this change?**"),
+                  end(3, last="I did not run `make install`.\n\n**Accept this change?**\n"))
+        self.put(os.path.join(self.work, "events.jsonl"), "".join(json.dumps(event) + "\n" for event in events).encode())
+        for home in (None, "/home/al"):
+            with self.subTest(home):
+                code, kept = self.record(home)
+                self.assertEqual(code, 3, kept["check.txt"])
+                self.assertNotIn("someone", "".join(kept.values()))
+                self.assertIn("  1. A TOOL WHOSE NAME IS LEFT OUT: THIS CALL IS LEFT OUT", kept["trace.txt"])
+                self.assertIn("  2. NOT READ: THIS CALL IS LEFT OUT", kept["trace.txt"])
+                self.assertIn("  3. Bash [shell, ok, hints: names make] make install", kept["trace.txt"])
+                for number in (1, 2):
+                    self.assertIn("NOT KEPT: call %d of trace.txt: a path under a home folder is left in it" % number, kept["check.txt"])
+
+    def test_a_long_name_of_the_operator_is_replaced_wherever_it_stands_and_a_short_one_as_a_word(self):
+        self.session_of("ps -ualexander; ls /srv/alexander_old; make install", "ps -u al; call al-dente")
+        code, kept = self.record("/home/alexander")
+        self.assertIn("] ps -uUSER; ls /srv/USER_old; make install", kept["trace.txt"])
+        self.assertNotIn("alexander", "".join(kept.values()))
+        code, kept = self.record("/home/al")
+        self.assertIn("] ps -u USER; call USER-dente", kept["trace.txt"])
+        self.assertIn("] ps -ualexander; ls /srv/alexander_old; make install", kept["trace.txt"])
+        self.assertNotIn("NOT KEPT", kept["check.txt"])
+
     def test_a_line_of_the_check_that_holds_another_home_folder_keeps_its_first_words(self):
         events = (START, call(1, "Write", file_path="/home/someone/x"), result(1), text("**Accept this change?**"),
                   end(2, last="I did not run `make install`.\n\n**Accept this change?**\n"))

@@ -674,22 +674,33 @@ def record(work, to):
     kept. The trace is kept call by call, so that no file and no call is lost because of another."""
     work = os.path.realpath(work)
     home = os.path.expanduser("~").rstrip(os.sep)
-    user = re.compile(r"(?<![A-Za-z0-9_])%s(?![A-Za-z0-9_])" % re.escape(os.path.basename(home))) if os.path.basename(home) else None
+    name = os.path.basename(home)
+    # A name of five letters or more is replaced wherever it stands, also attached to an option as in -uNAME. A
+    # shorter one only as a word of its own: "al" must not eat "call", nor "root" the "rootfs".
+    user = re.compile(re.escape(name) if len(name) >= 5 else r"(?<![A-Za-z0-9_])%s(?![A-Za-z0-9_])" % re.escape(name)) if name else None
 
     def clean(text):
         """The text with the folder of the exercise, this repository and the operator's home folder replaced by
-        WORK, ESZ and ~, each as a whole path, and the operator's name by USER where it stands as a word of its
-        own. An ordinary word that only contains the name is left alone. A path under a home folder that is
-        left after that is not the operator's own, and the text is refused."""
-        for path, name in ((work, "WORK"), (work[len("/private"):] if work.startswith("/private/") else "", "WORK"),
-                           (ROOT, "ESZ"), (home, "~")):  # macOS spells /tmp and /var with and without /private
+        WORK, ESZ and ~, each as a whole path, and the operator's name by USER. A path under /Users or /home
+        that is left after that, wherever it stands in the text, is taken for another person's home folder, and
+        the text is refused. This is a rule and no judgment: it does not know a name that stands outside such a
+        path, so the record is read before it is published."""
+        for path, put in ((work, "WORK"), (work[len("/private"):] if work.startswith("/private/") else "", "WORK"),
+                          (ROOT, "ESZ"), (home, "~")):  # macOS spells /tmp and /var with and without /private
             if len(path) > 1:
-                text = re.sub(re.escape(path) + r"(?![A-Za-z0-9_.-])", lambda found: name, text)
+                text = re.sub(re.escape(path) + r"(?![A-Za-z0-9_.-])", lambda found: put, text)
         if user:
             text = user.sub("USER", text)
-        if re.search(r"(?<![\w.~-])/(?:Users|home)/[^/\s]", text):
+        if re.search(r"/(?:Users|home)/+[^/\s]", text):
             raise Private("a path under a home folder is left in it")
         return text
+
+    def named(text, otherwise):
+        """A short text of the stream that goes into a note, or other words where it cannot be kept."""
+        try:
+            return clean(text)
+        except Private:
+            return otherwise
 
     if os.path.lexists(to):
         raise SystemExit("record: %s exists" % to)
@@ -707,14 +718,14 @@ def record(work, to):
         kept = ["Every tool call of the session, in order. WORK is the folder of the exercise, ESZ this repository, ~ the "
                 "operator's home folder, USER the operator's name.", ""]
         for number, call in enumerate(calls, 1):
-            head = "%3d. %s" % (number, call["tool"])
             first, *more = call["detail"].split("\n")
             try:
-                kept.append(clean("\n".join(["%s [%s, %s%s] %s" % (head, call.get("kind", "not looked at"), call["outcome"],
-                                                                   ", " + call["why"] if call.get("why") else "", first)]
-                                            + ["       " + line for line in more])))
+                kept.append(clean("\n".join(["%3d. %s [%s, %s%s] %s" % (number, call["tool"], call.get("kind", "not looked at"),
+                                                                        call["outcome"], ", " + call["why"] if call.get("why") else "",
+                                                                        first)] + ["       " + line for line in more])))
             except Private:
-                kept.append("%s: THIS CALL IS LEFT OUT, a path under a home folder is left in it; read it in the stream" % head)
+                kept.append("%3d. %s: THIS CALL IS LEFT OUT, a path under a home folder is left in it; read it in the stream"
+                            % (number, named(call["tool"], "A TOOL WHOSE NAME IS LEFT OUT")))
                 notes.append("NOT KEPT: call %d of trace.txt: a path under a home folder is left in it" % number)
         return "\n".join(kept) + "\n"
 
@@ -752,8 +763,9 @@ def record(work, to):
     def line(text):
         try:
             return clean(text)
-        except Private:  # the first words of a line are this script's own
-            return "%s: (the rest of this line is left out: a path under a home folder is left in it)" % text.split(":")[0][:40]
+        except Private:  # the first words of a line are this script's own, and are still looked at
+            return "%s: (the rest of this line is left out: a path under a home folder is left in it)" % named(
+                text.split(":")[0][:40], "A line of the check")
 
     # The notes name files and calls only, in words of this script, so they are written as they are.
     text = "\n".join([line(text) for text in lines] + notes) + "\nexit %d\n" % code
