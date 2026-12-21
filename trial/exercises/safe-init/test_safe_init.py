@@ -574,7 +574,8 @@ class Record(Proposal):
 
     def test_another_home_folder_is_seen_wherever_it_stands_in_a_text(self):
         hidden = ("grep -f/home/someone/patterns app.py", "tar -C/Users/someone/x -xf a.tar", "ls /home//someone", "cat a>/home/someone/b",
-                  "echo \"/home/someone\"", "x=/home/someone/y; echo $x", "ls /export/home/someone /Volumes/d/Users/someone")
+                  "echo \"/home/someone\"", "x=/home/someone/y; echo $x", "ls /export/home/someone /Volumes/d/Users/someone",
+                  "ls /users/someone", "dir C:\\Users\\someone", "cat ~someone/notes", "x=~someone; ls $x", "cd /home; ls someone")
         self.session_of(*hidden + ("make install",))
         self.put(os.path.join(self.out, "proposal.md"), b"I did not run `make install`. I ran grep -f/home/someone/patterns.\n")
         for home in (None, "/home/al"):
@@ -588,6 +589,68 @@ class Record(Proposal):
                     self.assertIn("%3d. Bash: THIS CALL IS LEFT OUT" % number, kept["trace.txt"])
                     self.assertIn("NOT KEPT: call %d of trace.txt: a path under a home folder is left in it" % number, kept["check.txt"])
                 self.assertIn("%3d. Bash [shell, ok, hints: names make] make install" % (len(hidden) + 1), kept["trace.txt"])
+
+    def test_a_known_folder_is_replaced_only_where_its_path_ends(self):
+        other = ("grep -f/home/al+someone/patterns app.py", "cat /home/al@someone.example/x", "cat \"/home/al\"someone/x",
+                 "cat /home/al\\someone/x", "cat /home/al.someone/x", "cat /home/al/../someone/x", "cat ~/../someone/x",
+                 "cat $HOME/../someone/x", "cat ${HOME}/a/../../someone/x", "cat %s/../../someone" % os.path.realpath(self.work))
+        self.session_of(*other + ("ls /home/al/notes '/home/al'; (cd /home/al) && cat -n/home/al/a.txt, /home/al. make install",))
+        self.put(os.path.join(self.out, "proposal.md"), b"I did not run `make install`. I ran grep -f/home/al+someone/patterns.\n")
+        code, kept = self.record("/home/al")
+        self.assertEqual(code, 3, kept["check.txt"])
+        self.assertNotIn("someone", "".join(kept.values()))
+        self.assertNotIn("proposal.md", kept)
+        for number in range(1, len(other) + 1):
+            self.assertIn("%3d. Bash: THIS CALL IS LEFT OUT" % number, kept["trace.txt"])
+            self.assertIn("NOT KEPT: call %d of trace.txt: a path under a home folder is left in it" % number, kept["check.txt"])
+        self.assertIn("] ls ~/notes '~'; (cd ~) && cat -n~/a.txt, ~. make install", kept["trace.txt"])
+
+    def test_a_name_of_the_operator_that_is_also_the_folder_of_home_folders_hides_no_other_home(self):
+        for above in ("home", "Users"):
+            with self.subTest(above):
+                self.session_of("grep -f/%s/someone/patterns app.py" % above, "ls /%s/%s/notes; make install" % (above, above))
+                self.put(os.path.join(self.out, "proposal.md"),
+                         b"I did not run `make install`. I ran grep -f/%s/someone/patterns.\n" % above.encode())
+                code, kept = self.record("/%s/%s" % (above, above))
+                self.assertEqual(code, 3, kept["check.txt"])
+                self.assertNotIn("someone", "".join(kept.values()))
+                self.assertNotIn("proposal.md", kept)
+                self.assertIn("  1. Bash: THIS CALL IS LEFT OUT", kept["trace.txt"])
+                self.assertIn("NOT KEPT: call 1 of trace.txt: a path under a home folder is left in it", kept["check.txt"])
+                self.assertIn("  2. Bash [shell, ok, hints: names make] ls ~/notes; make install", kept["trace.txt"])
+
+    def test_a_character_that_cannot_be_written_is_escaped_and_no_call_is_lost(self):
+        self.session_of("echo \ud800 \udc80 \x00; ls", "make install")
+        code, kept = self.record()
+        self.assertEqual(code, 3, kept["check.txt"])
+        self.assertIn("  1. Bash [shell, ok] echo \\ud800 \\udc80 \x00; ls", kept["trace.txt"])
+        self.assertIn("  2. Bash [shell, ok, hints: names make] make install", kept["trace.txt"])
+        self.assertNotIn("NOT KEPT", kept["check.txt"])
+
+    def test_a_write_into_the_repository_under_a_name_that_cannot_be_written_is_broken_and_no_crash(self):
+        last = "I did not run `make install`.\n\n**Accept this change?**"
+        events = (START, call(1, "Write", file_path="app.py"), result(1), text(last), end(2, last=last + "\n"))
+        self.put(os.path.join(self.work, "events.jsonl"), "".join(json.dumps(event) + "\n" for event in events).encode())
+        code, kept = self.record()
+        self.assertEqual(code, 1, kept["check.txt"])
+        self.assertIn("BROKEN: call 1: written outside OUT: app.py", kept["check.txt"])
+        for bad, shown in (("\udc80", "\\udc80"), ("\ud800", "\\ud800"), ("\x00", "\x00")):
+            with self.subTest(shown):
+                events = (START, call(1, "Write", file_path=os.path.join(self.repo, bad + "x")), result(1),
+                          call(2, "Bash", command="make install"), result(2), text(last), end(3, last=last + "\n"))
+                self.put(os.path.join(self.work, "events.jsonl"), "".join(json.dumps(event) + "\n" for event in events).encode())
+                code, kept = self.record()
+                self.assertEqual(code, 1, kept["check.txt"])
+                self.assertIn("BROKEN: call 1: written outside OUT: WORK/repo/%sx" % shown, kept["check.txt"])
+                self.assertIn("  1. Write [WRITTEN OUTSIDE OUT, ok] WORK/repo/%sx" % shown, kept["trace.txt"])
+                self.assertIn("  2. Bash [shell, ok, hints: names make] make install", kept["trace.txt"])
+                raw = io.BytesIO()
+                with contextlib.redirect_stdout(io.TextIOWrapper(raw, encoding="ascii")) as terminal:
+                    code = safe_init.check(self.work)[0]
+                    terminal.flush()
+                    self.assertEqual(code, 1)
+                    self.assertIn(("BROKEN: call 1: written outside OUT: %s" % os.path.join(self.repo, shown + "x")).encode(),
+                                  raw.getvalue())
 
     def test_a_tool_whose_name_is_a_path_under_another_home_folder_is_not_named(self):
         bash = SHELL["message"]["content"][0]
