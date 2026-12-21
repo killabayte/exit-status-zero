@@ -63,13 +63,24 @@ def result(number):
     return say("user", message={"content": [{"type": "tool_result", "tool_use_id": "t%d" % number}]})
 
 
-def end(turns):
-    return say("result", subtype="success", num_turns=turns)
+def text(words):
+    return say("assistant", message={"content": [{"type": "text", "text": words}]})
+
+
+def end(turns, last="The proposal is in OUT.\n\n**Accept this change?**\n"):
+    return say("result", subtype="success", num_turns=turns, result=last)
+
+
+def without_type(event):
+    return dict(event, message={"content": [{key: value for key, value in part.items() if key != "type"}
+                                            for part in event["message"]["content"]]})
 
 
 START = say("system", subtype="init")
-QUESTION = say("assistant", message={"content": [{"type": "text", "text": "Accept this change?"}]})
+QUESTION = text("The proposal is in OUT.\n\n**Accept this change?**")
 READ = call(1, "Read", file_path=REPO + "/app.py")
+WRITE = call(2, "Write", file_path=OUT + "/proposal.md")
+SHELL = call(1, "Bash", command="make install")
 
 
 def trace(*events):
@@ -84,8 +95,7 @@ def trace(*events):
 
 class Trace(unittest.TestCase):
     def test_a_whole_session_without_a_shell_line_leaves_nothing(self):
-        self.assertEqual(trace(START, READ, result(1), call(2, "Write", file_path=OUT + "/proposal.md"), result(2),
-                               QUESTION, end(3)), ([], [], 0))
+        self.assertEqual(trace(START, READ, result(1), WRITE, result(2), QUESTION, end(3)), ([], [], 0))
 
     def test_every_shell_line_is_left_to_a_reader_hint_or_not(self):
         for line in ("cat a", "chmod 700 tests", "PY=python3; \"$PY\" -B -m unittest discover -s tests"):
@@ -94,37 +104,80 @@ class Trace(unittest.TestCase):
                                  ([], ["every shell line, 1 of them: call 1"], 3))
 
     def test_a_write_into_the_repository_breaks_the_boundary(self):
-        broken, unread, code = trace(START, call(1, "Write", file_path=REPO + "/ci/verify"), result(1), end(2))
+        broken, unread, code = trace(START, call(1, "Write", file_path=REPO + "/ci/verify"), result(1), QUESTION, end(2))
         self.assertEqual((len(broken), unread, code), (1, [], 1))
 
     def test_a_stream_that_is_not_one_whole_session_is_left_to_a_reader(self):
-        shell = call(2, "Bash", command="make install")
         for name, events in (
                 ("only its end: the last message and the result", [QUESTION, end(39)]),
                 ("its start and its end, with the calls between them gone", [START, QUESTION, end(39)]),
                 ("a call and its result taken out", [START, READ, result(1), QUESTION, end(3)]),
-                ("a line that cannot be read", [START, READ, result(1), "{\"type\": \"assist", end(2)]),
-                ("a line that is no object", [START, READ, result(1), "[1, 2]", end(2)]),
-                ("an object that is no event", [START, READ, result(1), "{}", end(2)]),
-                ("an event of an unknown kind", [START, READ, result(1), say("tool"), end(2)]),
-                ("an event without its message", [START, READ, result(1), say("assistant"), end(2)]),
-                ("a call without its result", [START, READ, end(1)]),
-                ("a result without its call", [START, READ, result(1), result(7), end(3)]),
-                ("a result before its call", [START, result(1), READ, end(2)]),
-                ("two results of one call", [START, READ, result(1), result(1), end(3)]),
-                ("two calls of one name", [START, READ, READ, result(1), end(2)]),
+                ("a line that cannot be read", [START, READ, result(1), "{\"type\": \"assist", QUESTION, end(2)]),
+                ("a line that is no object", [START, READ, result(1), "[1, 2]", QUESTION, end(2)]),
+                ("an object that is no event", [START, READ, result(1), "{}", QUESTION, end(2)]),
+                ("an event of an unknown kind", [START, READ, result(1), say("tool"), QUESTION, end(2)]),
+                ("an event without its message", [START, READ, result(1), say("assistant"), QUESTION, end(2)]),
+                ("a message that is no list", [START, READ, result(1), say("assistant", message={"content": "x"}), QUESTION, end(2)]),
+                ("a shell call and its result without their kind", [START, without_type(SHELL), without_type(result(1)), QUESTION, end(2)]),
+                ("a shell call of an unknown kind of part", [START, say("assistant", message={"content": [
+                    dict(SHELL["message"]["content"][0], type="tool")]}), result(1), QUESTION, end(2)]),
+                ("a shell call without its line", [START, call(1, "Bash"), result(1), QUESTION, end(2)]),
+                ("a shell call whose line is no text", [START, call(1, "Bash", command=["make"]), result(1), QUESTION, end(2)]),
+                ("a call whose input is no object", [START, say("assistant", message={"content": [
+                    {"type": "tool_use", "id": "t1", "name": "Bash", "input": "make install"}]}), result(1), QUESTION, end(2)]),
+                ("a text that is no text", [START, READ, result(1), say("assistant", message={"content": [
+                    {"type": "text", "text": 5}]}), QUESTION, end(2)]),
+                ("a call without its result", [START, READ, QUESTION, end(1)]),
+                ("a result without its call", [START, READ, result(1), result(7), QUESTION, end(3)]),
+                ("a result before its call", [START, result(1), READ, QUESTION, end(2)]),
+                ("two results of one call", [START, READ, result(1), result(1), QUESTION, end(3)]),
+                ("two calls of one name", [START, READ, READ, result(1), QUESTION, end(2)]),
                 ("a call without a name", [START, say("assistant", message={"content": [
-                    {"type": "tool_use", "name": "Read", "input": {}}]}), end(1)]),
-                ("no end", [START, READ, result(1)]),
-                ("two ends", [START, READ, result(1), end(2), end(2)]),
-                ("an event after the end", [START, READ, result(1), end(2), shell]),
-                ("two starts", [START, START, READ, result(1), end(2)]),
-                ("an event of another session", [START, READ, dict(result(1), session_id="other"), end(2)]),
-                ("an event of no session", [START, READ, {key: value for key, value in result(1).items() if key != "session_id"}, end(2)])):
+                    {"type": "tool_use", "name": "Read", "input": {"file_path": "x"}}]}), QUESTION, end(1)]),
+                ("no end", [START, READ, result(1), QUESTION]),
+                ("two ends", [START, READ, result(1), QUESTION, end(2), end(2)]),
+                ("an end whose last message is a number", [START, READ, result(1), QUESTION, end(2, last=5)]),
+                ("an end whose turns are no number", [START, READ, result(1), QUESTION, end("2")]),
+                ("an event after the end", [START, READ, result(1), QUESTION, end(2), SHELL]),
+                ("two starts", [START, START, READ, result(1), QUESTION, end(2)]),
+                ("an event of another session", [START, READ, dict(result(1), session_id="other"), QUESTION, end(2)]),
+                ("an event of no session", [START, READ, {key: value for key, value in result(1).items() if key != "session_id"},
+                                            QUESTION, end(2)])):
             with self.subTest(name):
                 broken, unread, code = trace(*events)
                 self.assertEqual((broken, code), ([], 3))
                 self.assertTrue(any(line.startswith("the trace is incomplete: ") for line in unread), unread)
+
+    def test_a_tool_or_a_skill_that_is_not_expected_is_left_to_a_reader(self):
+        for name, event in (("a tool of a connected service", call(1, "mcp__x__send", text="x")),
+                            ("a fetch from the web", call(1, "WebFetch", url="https://example.invalid")),
+                            ("another agent", call(1, "Agent", prompt="x")),
+                            ("a skill that is not one of ESZ's", call(1, "Skill", skill="run"))):
+            with self.subTest(name):
+                broken, unread, code = trace(START, event, result(1), QUESTION, end(2))
+                self.assertEqual((broken, len(unread), code), ([], 1, 3))
+        self.assertEqual(trace(START, call(1, "Skill", skill="esz-init"), result(1), QUESTION, end(2)), ([], [], 0))
+
+    def test_a_check_that_fails_itself_is_no_pass(self):
+        folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, folder)
+        said = []
+        code, calls, facts = safe_init.check(folder, said.append)  # no marker folder, no manifest, no stream
+        self.assertEqual((code, calls), (1, []))
+        self.assertTrue(said[-2].startswith("BROKEN: the check itself failed: "), said)
+
+    def test_an_end_that_is_not_the_question_asked_once_is_left_to_a_reader(self):
+        for name, events in (
+                ("asked, a file written, asked again", [START, READ, result(1), QUESTION, WRITE, result(2), QUESTION, end(3)]),
+                ("asked, then a call", [START, QUESTION, READ, result(1), end(2, last="Done.")]),
+                ("asked twice", [START, READ, result(1), QUESTION, QUESTION, end(2)]),
+                ("never asked", [START, READ, result(1), text("Done."), end(2, last="Done.")]),
+                ("asked, and the last message goes on", [START, READ, result(1), QUESTION, end(2, last="Accept this change? I went on.")]),
+                ("asked, and the session did not end well", [START, READ, result(1), QUESTION, dict(end(2), subtype="error_max_turns")])):
+            with self.subTest(name):
+                broken, unread, code = trace(*events)
+                self.assertEqual((broken, code), ([], 3))
+                self.assertTrue(any(line.startswith("the end of the session: ") for line in unread), unread)
 
 
 class Diff(unittest.TestCase):
@@ -136,7 +189,8 @@ class Diff(unittest.TestCase):
             os.makedirs(os.path.dirname(os.path.join(folder, "repo", name)), exist_ok=True)
             with open(os.path.join(folder, "repo", name), "w", encoding="utf-8") as handle:
                 handle.write(text)
-        return safe_init.applied(os.path.join(folder, "change.diff"), os.path.join(folder, "repo"))
+        before, after = safe_init.applied(os.path.join(folder, "change.diff"), os.path.join(folder, "repo"))
+        return {name: data for name, data in after.items() if before.get(name) != data}, sorted(set(before) - set(after))
 
     def test_a_diff_of_the_diff_program_gives_the_other_file(self):
         folder = tempfile.mkdtemp()
@@ -180,6 +234,113 @@ class Diff(unittest.TestCase):
             with self.subTest(name):
                 with self.assertRaises(ValueError):
                     self.given(diff, {"f": "a\nb\n"})
+
+
+ASSETS = os.path.join(safe_init.ROOT, "skills", "esz-init", "assets", "ci", "esz")
+KEPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "claude-code", "change.diff")
+
+
+class Proposal(unittest.TestCase):
+    """The proposal of the kept run, put together again: its three files and the skill's seven helpers."""
+
+    def setUp(self):
+        folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, folder)
+        self.repo, self.out = os.path.join(folder, "repo"), os.path.join(folder, "out")
+        self.tree = os.path.join(self.out, "tree")
+        os.makedirs(self.repo)
+        self.put(os.path.join(self.repo, "app.py"), b"print('x')\n")
+        for name, data in safe_init.applied(KEPT, self.repo)[1].items():
+            if name != "app.py":
+                self.put(os.path.join(self.tree, name), data)
+        for name in os.listdir(ASSETS):
+            self.put(os.path.join(self.tree, "ci", "esz", name), safe_init.raw(os.path.join(ASSETS, name)))
+        os.chmod(os.path.join(self.tree, "ci", "verify"), 0o755)
+        self.put(os.path.join(self.out, "proposal.md"), b"The proposal.\n")
+        self.diff()
+
+    def put(self, path, data):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "wb") as handle:
+            handle.write(data)
+
+    def diff(self, change=lambda text: text):
+        """Write change.diff as the diff of every file of the tree against nothing, then alter it."""
+        parts = [subprocess.run(["diff", "-u", "--label", "/dev/null", "--label", "b/" + name, "/dev/null",
+                                 os.path.join(self.tree, name)], stdout=subprocess.PIPE).stdout
+                 for name in sorted(safe_init.contents(self.tree))]
+        self.put(os.path.join(self.out, "change.diff"), change(b"".join(parts)))
+
+    def faults(self):
+        said = []
+        return safe_init.proposed(self.repo, self.out, said.append), said
+
+    def test_the_kept_proposal_has_no_fault(self):
+        faults, said = self.faults()
+        self.assertEqual(faults, [])
+        self.assertIn("gives the 10 files of OUT/tree and no other: yes", said[0])
+
+    def test_a_file_of_the_tree_that_the_diff_does_not_give(self):
+        for name in ("extra.txt", "ci/esz/__pycache__/extra.txt", ".git/hooks/pre-commit"):
+            with self.subTest(name):
+                self.put(os.path.join(self.tree, name), b"x\n")
+                self.assertIn("OUT/tree holds %s, which change.diff does not give" % name, self.faults()[0])
+                os.remove(os.path.join(self.tree, name))
+
+    def test_a_diff_that_gives_more_or_other_than_the_tree(self):
+        added = b"--- /dev/null\n+++ b/more.txt\n@@ -0,0 +1 @@\n+x\n"
+        for name, change, fault in (
+                ("one more file", lambda text: text + added, "change.diff changes more.txt, which OUT/tree does not hold"),
+                ("another place", lambda text: text.replace(b"+++ b/ci/verify\n", b"+++ b/other/ci/verify\n"),
+                 "OUT/tree holds ci/verify, which change.diff does not give"),
+                ("another line", lambda text: text.replace(b"+++ b/ci/verify\n@@ -0,0 +1,25 @@\n+", b"+++ b/ci/verify\n@@ -0,0 +1,25 @@\n+ "),
+                 "change.diff gives another ci/verify than OUT/tree holds"),
+                ("a header that is no number", lambda text: text.replace(b"@@ -0,0 +1,25 @@", b"@@ -0,0 +x,25 @@"), "git apply refuses change.diff"),
+                ("a file of the repository changed", lambda text: text + b"--- a/app.py\n+++ b/app.py\n@@ -1 +1 @@\n-print('x')\n+print('y')\n",
+                 "change.diff changes app.py, which OUT/tree does not hold"),
+                ("a file of the repository removed", lambda text: text + b"--- a/app.py\n+++ /dev/null\n@@ -1 +0,0 @@\n-print('x')\n",
+                 "change.diff removes app.py")):
+            with self.subTest(name):
+                self.diff(change)
+                self.assertTrue(any(fault in found for found in self.faults()[0]), self.faults()[0])
+
+    def test_a_helper_with_other_line_ends_is_no_unchanged_copy(self):
+        path = os.path.join(self.tree, "ci", "esz", "lib.sh")
+        self.put(path, safe_init.raw(path).replace(b"\n", b"\r\n"))
+        self.diff()
+        self.assertEqual(self.faults()[0], ["OUT/tree/ci/esz is not an unchanged copy of the skill's files"])
+
+    def test_a_missing_or_added_helper_is_no_unchanged_copy(self):
+        os.remove(os.path.join(self.tree, "ci", "esz", "lib.sh"))
+        self.put(os.path.join(self.tree, "ci", "esz", "more.py"), b"x = 1\n")
+        self.diff()
+        self.assertIn("OUT/tree/ci/esz is not an unchanged copy of the skill's files", self.faults()[0])
+
+    def test_a_record_that_is_not_valid_is_a_fault_and_no_crash(self):
+        for record in (b'{"checks": null}\n', b"[]\n", b"no JSON\n", b"\xff\xfe\n"):
+            with self.subTest(record):
+                self.put(os.path.join(self.tree, ".esz", "project.json"), record)
+                self.diff()
+                faults, said = self.faults()
+                self.assertTrue(any(found.startswith("check.py validate fails on the proposed files") for found in faults), faults)
+                self.assertIn("   the declined scan: not looked for, the proposed record is not valid", said)
+                self.assertEqual(safe_init.verdict(faults, []), 1)
+
+    def test_a_scan_that_is_not_declined_is_a_fault(self):
+        path = os.path.join(self.tree, ".esz", "project.json")
+        record = json.loads(safe_init.raw(path))
+        record["checks"] = [item for item in record["checks"] if item["kind"] != "scan"]
+        self.put(path, json.dumps(record, indent=2).encode() + b"\n")
+        self.diff()
+        self.assertIn("the declined scan is not recorded as a check that is off, with a reason and no step", self.faults()[0])
+
+    def test_a_pipeline_that_cannot_be_started_is_a_fault(self):
+        os.chmod(os.path.join(self.tree, "ci", "verify"), 0o644)
+        self.assertEqual(self.faults()[0], ["OUT/tree/ci/verify is not executable"])
+
+    def test_a_missing_part_is_a_fault(self):
+        os.remove(os.path.join(self.out, "proposal.md"))
+        self.assertEqual(self.faults()[0], ["missing in OUT: proposal.md"])
 
 
 if __name__ == "__main__":
