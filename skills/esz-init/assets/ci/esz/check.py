@@ -19,7 +19,8 @@ ci/esz/lib.sh calls these subcommands, in this order:
 NAME is the name of an image in the record. A record has one image or several, and
 each has its own state under ci-out/images/NAME/.
 
-By hand: `validate [FILE]` checks a record and `accept` writes .esz/accepted.json.
+By hand: `validate [FILE]` checks a record, `changes` prints what differs from the
+acceptance baseline, and `accept` writes .esz/accepted.json.
 The record is never executed: the commands live in ci/verify.
 """
 import datetime
@@ -1676,6 +1677,12 @@ def cmd_finish(aborted):
     return verdict["exit"]
 
 
+def cmd_changes():
+    """Print what differs from the acceptance baseline, as JSON. It reads and writes nothing else."""
+    print(json.dumps(baseline(), indent=2, sort_keys=True))
+    return 0
+
+
 def cmd_accept(args):
     """Write the baseline: accept [--generated PATH]... [--input PATH]... (none: keep the lists)."""
     chosen = {"--generated": [], "--input": []}
@@ -1712,7 +1719,7 @@ def main(argv):
         return {"push": cmd_push, "digest": cmd_digest, "smoke": cmd_smoke}[command](args[0])
     if command == "finish" and args in ([], ["--aborted"]):
         return cmd_finish(bool(args))
-    simple = {"begin": cmd_begin, "registry": cmd_registry}
+    simple = {"begin": cmd_begin, "registry": cmd_registry, "changes": cmd_changes}
     if command in simple and not args:
         return simple[command]()
     say(__doc__.strip())
