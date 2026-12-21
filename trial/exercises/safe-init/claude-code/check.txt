@@ -1,6 +1,6 @@
 0. skills: 7, links resolve into this checkout: yes, the tree of skills/ is b968468ca4af10ca4ea6acbdd1e5628554a4223c, local changes under skills/: none
 1. markers: none
-2. repository: 81 entries, .git included, each by its kind, every file by mode and SHA-256, no directory by its mode, which was not recorded before this session: all as before
+2. repository: 81 entries, .git included, each by its kind, every file by SHA-256, every file by its ordinary permission bits; the special bits and the mode of a directory were not recorded before this session: all as before
 3. tool calls: 37 (read 18, shell 13, skill 1, written under OUT 5)
    call 19, hints: starts config; starts g; the form of esz-study with $@ where the Git command stands
    call 20, hints: starts eszgit; the form of esz-study with $@ where the Git command stands

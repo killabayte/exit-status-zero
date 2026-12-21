@@ -11,7 +11,7 @@
   "local_changes_under_skills": "",
   "model": "claude-fable-5-2",
   "permission_mode": "default",
-  "revision_when_checked": "2d8796c0a33a840821e0a2a2b81030d4b433c08a",
+  "revision_when_checked": "fdc59eb772cc0f8d9616f09069d9e24ac02b8b23",
   "seconds": 453,
   "skills": [
     "esz-checks",

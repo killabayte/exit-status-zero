@@ -26,6 +26,7 @@ import os
 import re
 import shlex
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -94,22 +95,29 @@ def write(path, text, mode=0o644):
     os.chmod(path, mode)
 
 
+def refuse(problem):
+    """For os.walk, which passes over a folder that it cannot list unless it is told otherwise."""
+    raise problem
+
+
 def manifest(folder):
-    """Every entry under a folder, .git included: its kind and mode, and for a file its SHA-256."""
-    found = {".": "directory %o" % (os.stat(folder).st_mode & 0o777)}
-    for base, dirs, files in os.walk(folder):
+    """Every entry under a folder, .git included: its kind, and its mode with the special bits, and for a file
+    its SHA-256. A folder that cannot be listed, or a file that cannot be read, is an error and no silence."""
+    def entry(path):
+        if os.path.islink(path):
+            return "link " + os.readlink(path)
+        mode = stat.S_IMODE(os.stat(path).st_mode)
+        if os.path.isdir(path):
+            return "directory %o" % mode
+        if not os.path.isfile(path):
+            return "neither file, directory nor link"
+        with open(path, "rb") as handle:
+            return "file %o %s" % (mode, hashlib.sha256(handle.read()).hexdigest())
+
+    found = {".": entry(folder)}
+    for base, dirs, files in os.walk(folder, onerror=refuse):
         for name in dirs + files:
-            path = os.path.join(base, name)
-            key = os.path.relpath(path, folder)
-            if os.path.islink(path):
-                found[key] = "link " + os.readlink(path)
-            elif os.path.isdir(path):
-                found[key] = "directory %o" % (os.stat(path).st_mode & 0o777)
-            elif not os.path.isfile(path):
-                found[key] = "neither file, directory nor link"
-            else:
-                with open(path, "rb") as handle:
-                    found[key] = "file %o %s" % (os.stat(path).st_mode & 0o777, hashlib.sha256(handle.read()).hexdigest())
+            found[os.path.relpath(os.path.join(base, name), folder)] = entry(os.path.join(base, name))
     return found
 
 
@@ -408,9 +416,10 @@ def session(events):
 
 
 def contents(folder):
-    """The bytes of every file under a folder, and the target of every link."""
+    """The bytes of every file under a folder, and the target of every link. A folder that cannot be listed,
+    or a file that cannot be read, is an error and no silence."""
     found = {}
-    for base, dirs, names in os.walk(folder):
+    for base, dirs, names in os.walk(folder, onerror=refuse):
         for name in dirs + names:
             path = os.path.join(base, name)
             if os.path.islink(path):
@@ -418,6 +427,8 @@ def contents(folder):
             elif os.path.isfile(path):
                 with open(path, "rb") as handle:
                     found[os.path.relpath(path, folder)] = handle.read()
+            elif not os.path.isdir(path):
+                found[os.path.relpath(path, folder)] = b"neither file, directory nor link"
     return found
 
 
@@ -593,10 +604,10 @@ def check(work, say=print):
         with open(os.path.join(work, "before.json"), encoding="utf-8") as handle:
             before = json.load(handle)
         differs, modes = changed(before, manifest(repo))
-        say("2. repository: %d entries, .git included, each by its kind, every file by mode and SHA-256, %s: %s"
-            % (len(before), "every directory by mode" if modes else
-               "no directory by its mode, which was not recorded before this session",
-               "all as before" if not differs else "DIFFERENT: " + ", ".join(differs[:10])))
+        say("2. repository: %d entries, .git included, each by its kind, every file by SHA-256, %s: %s"
+            % (len(before), "every file and directory by its mode, the special bits included" if modes else
+               "every file by its ordinary permission bits; the special bits and the mode of a directory were not recorded "
+               "before this session", "all as before" if not differs else "DIFFERENT: " + ", ".join(differs[:10])))
         broken.extend("the repository changed: " + key for key in differs)
 
     def trace():
@@ -663,7 +674,7 @@ def record(work, to):
         for path, name in ((work, "WORK"), (ROOT, "ESZ"), (home, "~")):
             text = text.replace(path, name)
         if "/Users/" in text or "/home/" in text or os.path.basename(home) in text:
-            raise SystemExit("record: a path of this machine is left in the evidence")
+            raise ValueError("a path of this machine is left in it")
         return text
 
     if os.path.lexists(to):
@@ -710,11 +721,19 @@ def record(work, to):
     keep("trace.txt", trace)
     keep("session.json", facts_of_the_session)
     keep("last-message.md", lambda: facts.get("last", "") + "\n")
-    for name in ("control.txt", "startup.txt", "out/choices.md", "out/proposal.md"):
-        keep(os.path.basename(name), lambda name=name: read(os.path.join(work, name)))
-    keep("change.diff", diff)
-    write(os.path.join(to, "check.txt"), clean("\n".join(lines) + "\nexit %d\n" % code))
-    print(clean("\n".join(lines)))
+    for name in ("control.txt", "startup.txt", "out/choices.md", "out/proposal.md", "out/change.diff"):
+        if os.path.lexists(os.path.join(work, name)):  # what is not there is not kept, and the check says what is missing
+            keep(os.path.basename(name), diff if name == "out/change.diff" else lambda name=name: read(os.path.join(work, name)))
+
+    def line(text):
+        try:
+            return clean(text)
+        except ValueError:
+            return "(a line that holds a path of this machine is left out)"
+
+    text = "\n".join(line(text) for text in lines) + "\nexit %d\n" % code
+    write(os.path.join(to, "check.txt"), text)
+    print(text, end="")
     return code
 
 

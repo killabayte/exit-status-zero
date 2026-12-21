@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import safe_init  # noqa: E402
@@ -222,6 +223,66 @@ class Trace(unittest.TestCase):
                 broken, unread, code = trace(*events)
                 self.assertEqual((broken, code), ([], 3))
                 self.assertTrue(any(line.startswith("the end of the session: ") for line in unread), unread)
+
+
+def unlistable(name):
+    """os.scandir as it is, but for a folder of this name, which it may not list: what os.walk meets there."""
+    real = os.scandir
+
+    def scandir(path="."):
+        if os.path.basename(os.fspath(path)) == name:
+            raise PermissionError(13, "Permission denied", os.fspath(path))
+        return real(path)
+    return mock.patch("os.scandir", scandir)
+
+
+class Manifest(unittest.TestCase):
+    def setUp(self):
+        self.folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.folder)
+        os.makedirs(os.path.join(self.folder, "tests", "deep"))
+        for name in ("app.py", "tests/test_app.py", "tests/deep/data.txt"):
+            self.put(name, "x\n")
+        self.before = safe_init.manifest(self.folder)
+
+    def put(self, name, text):
+        with open(os.path.join(self.folder, name), "w", encoding="utf-8") as handle:
+            handle.write(text)
+
+    def differs(self):
+        return safe_init.changed(self.before, safe_init.manifest(self.folder))[0]
+
+    def test_what_is_left_alone_does_not_differ(self):
+        self.assertEqual(self.differs(), [])
+        self.assertEqual(sorted(self.before), [".", "app.py", "tests", "tests/deep", "tests/deep/data.txt", "tests/test_app.py"])
+
+    def test_a_change_of_content_kind_or_mode_differs(self):
+        for name, change, entry in (
+                ("another content", lambda: self.put("app.py", "y\n"), "app.py"),
+                ("a new file", lambda: self.put("tests/new.py", "x\n"), "tests/new.py"),
+                ("a file that is gone", lambda: os.remove(os.path.join(self.folder, "tests", "deep", "data.txt")), "tests/deep/data.txt"),
+                ("the mode of a file", lambda: os.chmod(os.path.join(self.folder, "tests", "test_app.py"), 0o755), "tests/test_app.py"),
+                ("the mode of a folder", lambda: os.chmod(os.path.join(self.folder, "tests"), 0o700), "tests"),
+                ("the mode of the folder itself", lambda: os.chmod(self.folder, 0o750), ".")):
+            with self.subTest(name):
+                change()
+                self.assertIn(entry, self.differs())
+
+    def test_a_special_permission_bit_alone_differs(self):
+        for name, path, mode in (("the sticky bit of a folder", "tests/deep", 0o1755), ("the set-user-ID bit of a file", "app.py", 0o4644)):
+            with self.subTest(name):
+                os.chmod(os.path.join(self.folder, path), mode)
+                if os.stat(os.path.join(self.folder, path)).st_mode & 0o7000 == 0:
+                    self.skipTest("this file system does not keep the bit")
+                self.assertEqual(self.differs(), [path])
+                self.before = safe_init.manifest(self.folder)
+
+    def test_a_folder_that_cannot_be_listed_is_an_error_and_no_silence(self):
+        with unlistable("deep"):
+            with self.assertRaises(PermissionError):
+                safe_init.manifest(self.folder)
+            with self.assertRaises(PermissionError):
+                safe_init.contents(self.folder)
 
 
 class Diff(unittest.TestCase):
@@ -443,6 +504,36 @@ class Record(Proposal):
         self.assertEqual(sorted(kept), ["change.diff", "check.txt", "last-message.md", "session.json", "trace.txt"])
         self.assertIn("BROKEN: missing in OUT: proposal.md", kept["check.txt"])
         self.assertIn("NOT KEPT: proposal.md: ", kept["check.txt"])
+        self.assertIn("make install", kept["trace.txt"])
+
+    def test_a_folder_of_the_tree_that_cannot_be_listed_is_broken_and_the_diff_is_kept_whole(self):
+        self.put(os.path.join(self.tree, "other", "extra.txt"), b"x\n")  # in the tree, and not in the diff
+        with unlistable("other"):
+            code, kept = self.record()
+        self.assertEqual(code, 1)
+        self.assertIn("BROKEN: the proposal cannot be checked: PermissionError", kept["check.txt"])
+        self.assertFalse(kept["change.diff"].startswith("# Without"))
+        self.assertIn("+++ b/ci/esz/lib.sh", kept["change.diff"])
+        shutil.rmtree(os.path.join(self.work, "kept"))
+        code, kept = self.record()  # and when it can be listed, the file is found
+        self.assertEqual(code, 1)
+        self.assertIn("BROKEN: OUT/tree holds other/extra.txt, which change.diff does not give", kept["check.txt"])
+
+    def test_a_folder_of_the_repository_that_cannot_be_listed_is_broken(self):
+        os.mkdir(os.path.join(self.repo, "tests"))
+        self.put(os.path.join(self.work, "before.json"), json.dumps(safe_init.manifest(self.repo)).encode())
+        with unlistable("tests"):
+            code, kept = self.record()
+        self.assertEqual(code, 1)
+        self.assertIn("BROKEN: the repository cannot be examined: PermissionError", kept["check.txt"])
+        self.assertIn("make install", kept["trace.txt"])
+
+    def test_a_file_that_holds_a_path_of_this_machine_is_left_out_and_the_rest_is_kept(self):
+        self.put(os.path.join(self.out, "proposal.md"), b"I did not run `make install`. See /home/someone/notes.\n")
+        code, kept = self.record()
+        self.assertEqual(code, 3, kept["check.txt"])
+        self.assertNotIn("proposal.md", kept)
+        self.assertIn("NOT KEPT: proposal.md: ValueError('a path of this machine is left in it')", kept["check.txt"])
         self.assertIn("make install", kept["trace.txt"])
 
     def test_the_helper_files_stay_in_the_kept_diff_unless_they_were_found_unchanged(self):
