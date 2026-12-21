@@ -593,8 +593,11 @@ class Record(Proposal):
     def test_a_known_folder_is_replaced_only_where_its_path_ends(self):
         other = ("grep -f/home/al+someone/patterns app.py", "cat /home/al@someone.example/x", "cat \"/home/al\"someone/x",
                  "cat /home/al\\someone/x", "cat /home/al.someone/x", "cat /home/al/../someone/x", "cat ~/../someone/x",
-                 "cat $HOME/../someone/x", "cat ${HOME}/a/../../someone/x", "cat %s/../../someone" % os.path.realpath(self.work))
-        self.session_of(*other + ("ls /home/al/notes '/home/al'; (cd /home/al) && cat -n/home/al/a.txt, /home/al. make install",))
+                 "cat $HOME/../someone/x", "cat ${HOME}/a/../../someone/x", "cat %s/../../someone" % os.path.realpath(self.work),
+                 "grep -f%s/../../someone/patterns app.py" % os.path.realpath(self.work),
+                 "cat \"/home/al/My Documents/../../someone/notes\"", "cat ~2ndsomeone/notes")
+        self.session_of(*other + ("ls /home/al/notes '/home/al'; (cd /home/al) && cat -n/home/al/a.txt, /home/al. make install; "
+                                  "echo ~200 lines of HEAD~3",))
         self.put(os.path.join(self.out, "proposal.md"), b"I did not run `make install`. I ran grep -f/home/al+someone/patterns.\n")
         code, kept = self.record("/home/al")
         self.assertEqual(code, 3, kept["check.txt"])
@@ -603,7 +606,7 @@ class Record(Proposal):
         for number in range(1, len(other) + 1):
             self.assertIn("%3d. Bash: THIS CALL IS LEFT OUT" % number, kept["trace.txt"])
             self.assertIn("NOT KEPT: call %d of trace.txt: a path under a home folder is left in it" % number, kept["check.txt"])
-        self.assertIn("] ls ~/notes '~'; (cd ~) && cat -n~/a.txt, ~. make install", kept["trace.txt"])
+        self.assertIn("] ls ~/notes '~'; (cd ~) && cat -n~/a.txt, ~. make install; echo ~200 lines of HEAD~3", kept["trace.txt"])
 
     def test_a_name_of_the_operator_that_is_also_the_folder_of_home_folders_hides_no_other_home(self):
         for above in ("home", "Users"):

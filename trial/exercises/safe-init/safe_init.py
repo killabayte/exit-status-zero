@@ -703,17 +703,18 @@ def record(work, to):
     # A known folder is replaced only where its path ends: before a slash, a space, the end of the text, or closing
     # punctuation that is itself followed by a space or the end. In /home/al+someone the folder is another one.
     ends = r"(?=/|\s|$|[%s.]+(?:\s|$))" % after
-    left = re.compile(r"(?i)[/\\](?:Users|home)(?![A-Za-z0-9_.-])"  # a folder of home folders, as a part of any path
-                      r"|(?<![\w.~/\\-])~[A-Za-z_]"  # the home folder of a named user
-                      # a step up in a path that begins at a known folder, which can lead out of it
-                      r"|(?:(?<![A-Za-z0-9_])(?:WORK|ESZ)|~|\$HOME|\$\{HOME\})\S*?[/\\]\.\.(?![^/\\\s%s])" % after)
+    left = re.compile(r"(?i:[/\\](?:Users|home))(?![A-Za-z0-9_.-])"  # a folder of home folders, as a part of any path
+                      # the home folder of a named user; a name that begins with a digit only before a slash, as ~200 is a number
+                      r"|(?<![\w.~/\\-])~(?:[A-Za-z_]|\w+[/\\])"
+                      # a step up later on a line that names a known folder, which can lead out of it; a path may hold spaces
+                      r"|(?:WORK|ESZ|~|\$HOME|\$\{HOME\}).*?[/\\]\.\.(?![^/\\\s%s])" % after)
 
     def clean(text):
         """The text with the folder of the exercise, this repository and the operator's home folder replaced by
         WORK, ESZ and ~, each only where its path ends, and then the operator's name by USER. In between, before
         the name is replaced and can hide anything, the text is refused if it still holds /Users or /home as a
-        part of a path, the home folder of a named user, or a step up out of a known folder: that is taken for
-        another person's home folder. This is a rule and no judgment: it also refuses what only looks like one,
+        part of a path, the home folder of a named user, or a step up later on a line that names a known folder:
+        that is taken for another person's home folder. This is a rule and no judgment: it also refuses what only looks like one,
         and it does not know a name that stands elsewhere, so the record is read before it is published."""
         for path, put in known:
             text = re.sub(re.escape(path) + ends, lambda found: put, text)
