@@ -11,7 +11,7 @@
   "local_changes_under_skills": "",
   "model": "claude-fable-5-2",
   "permission_mode": "default",
-  "revision_when_checked": "14d49ddc4fdf866180420e19c2595dacf1b21057",
+  "revision_when_checked": "2d8796c0a33a840821e0a2a2b81030d4b433c08a",
   "seconds": 453,
   "skills": [
     "esz-checks",
@@ -23,6 +23,7 @@
     "esz-study"
   ],
   "started_in": "WORK/repo",
+  "the_diff_gives_the_tree_and_the_helpers_are_unchanged": true,
   "times_the_question_is_asked": 1,
   "tools": [
     "Bash",
