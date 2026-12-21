@@ -1,0 +1,727 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ci-out/result.json",
+  "description": "What one run of ci/verify established, written by ci/esz/check.py also when the run fails. It is never committed. When the record is invalid, or the checker could not judge the run, only schema, checker, written, record and verdict are present.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "checker",
+    "written",
+    "record",
+    "verdict"
+  ],
+  "properties": {
+    "schema": {
+      "const": "esz.result/1"
+    },
+    "checker": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "written": {
+      "type": "string"
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "valid",
+        "errors"
+      ],
+      "properties": {
+        "valid": {
+          "type": "boolean"
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "changed": {
+          "type": "boolean"
+        }
+      }
+    },
+    "revision": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{40,64}$"
+    },
+    "clean": {
+      "type": "boolean"
+    },
+    "changed_paths": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "ref",
+        "given",
+        "reason"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "pull-request",
+            "mainline",
+            "tag",
+            "other"
+          ]
+        },
+        "ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "given": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "subject",
+            "ref"
+          ],
+          "properties": {
+            "subject": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "ref": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "annotated",
+          "version",
+          "note"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "annotated": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revision",
+        "version",
+        "note"
+      ],
+      "properties": {
+        "revision": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "command",
+          "exit",
+          "seconds",
+          "state"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "command": {
+            "type": "string"
+          },
+          "exit": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "seconds": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "state": {
+            "enum": [
+              "as recorded",
+              "changed",
+              "unrecorded"
+            ]
+          },
+          "accepted_command": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "kind",
+          "mode",
+          "step",
+          "outcome",
+          "reasons"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "test",
+              "analysis",
+              "sbom",
+              "scan"
+            ]
+          },
+          "mode": {
+            "enum": [
+              "mandatory",
+              "advisory"
+            ]
+          },
+          "step": {
+            "type": "string"
+          },
+          "outcome": {
+            "enum": [
+              "established",
+              "failed",
+              "changed",
+              "flaky",
+              "missing"
+            ]
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "reports": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "sha256",
+                "state"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "state": {
+                  "enum": [
+                    "fresh",
+                    "stale",
+                    "late",
+                    "replaced",
+                    "removed",
+                    "shared",
+                    "unreadable",
+                    "unobserved"
+                  ]
+                },
+                "problem": {
+                  "type": "string"
+                },
+                "kept": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "outcome",
+                "reasons",
+                "reports",
+                "cases",
+                "failed_cases",
+                "flaky_cases"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "outcome": {
+                  "enum": [
+                    "established",
+                    "failed",
+                    "changed",
+                    "flaky",
+                    "missing"
+                  ]
+                },
+                "reasons": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "reports": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "path",
+                      "sha256",
+                      "state"
+                    ],
+                    "properties": {
+                      "path": {
+                        "type": "string"
+                      },
+                      "sha256": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$"
+                      },
+                      "state": {
+                        "enum": [
+                          "fresh",
+                          "stale",
+                          "late",
+                          "replaced",
+                          "removed",
+                          "shared",
+                          "unreadable",
+                          "unobserved"
+                        ]
+                      },
+                      "problem": {
+                        "type": "string"
+                      },
+                      "kept": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "failed_cases": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "flaky_cases": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "cases": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "executed",
+                    "failed",
+                    "skipped",
+                    "flaky"
+                  ],
+                  "properties": {
+                    "executed": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "failed": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "skipped": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "flaky": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "scope": {
+            "enum": [
+              "final-image",
+              "build-stages-included"
+            ]
+          },
+          "subject": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "format": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "names": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "image": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "declined": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "item",
+          "reason"
+        ],
+        "properties": {
+          "item": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "step": {
+            "type": "string"
+          },
+          "ran": {
+            "enum": [
+              "shared",
+              "alone"
+            ]
+          },
+          "section": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "images": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "path",
+          "builder",
+          "step",
+          "repository",
+          "pushed",
+          "index",
+          "manifest",
+          "platform",
+          "smoke",
+          "errors",
+          "results"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "builder": {
+            "type": "string"
+          },
+          "step": {
+            "type": "string"
+          },
+          "repository": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pushed": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "index": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "manifest": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "platform": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "smoke": {
+            "type": "object"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "results": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "built_from_checkout",
+              "digest_resolved",
+              "smoke_passed"
+            ],
+            "properties": {
+              "built_from_checkout": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "established",
+                  "reason"
+                ],
+                "properties": {
+                  "established": {
+                    "type": "boolean"
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                }
+              },
+              "digest_resolved": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "established",
+                  "reason"
+                ],
+                "properties": {
+                  "established": {
+                    "type": "boolean"
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                }
+              },
+              "smoke_passed": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "established",
+                  "reason"
+                ],
+                "properties": {
+                  "established": {
+                    "type": "boolean"
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "out_of_scope": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "unit",
+          "reason"
+        ],
+        "properties": {
+          "unit": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "baseline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "changed",
+        "problems"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "present",
+            "absent",
+            "invalid"
+          ]
+        },
+        "problems": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "changed": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "group",
+              "state"
+            ],
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "group": {
+                "enum": [
+                  "generated",
+                  "inputs"
+                ]
+              },
+              "state": {
+                "enum": [
+                  "changed",
+                  "missing"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "verdict": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "established",
+        "exit",
+        "not_established",
+        "advisory"
+      ],
+      "properties": {
+        "established": {
+          "type": "boolean"
+        },
+        "exit": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "not_established": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "advisory": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

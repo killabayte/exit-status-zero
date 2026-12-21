@@ -1,0 +1,191 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": ".esz/project.json",
+  "description": "The choices accepted for one repository. A record, not a program: nothing here is executed. ci/esz/check.py reads the keywords used in this file (type, const, enum, pattern, minLength, minItems, minimum, required, properties, additionalProperties, items) and adds the cross-field rules named in the descriptions.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "generated_by", "unit", "prerequisites", "requirements", "flow", "version", "steps", "checks", "images", "security", "declined"],
+  "properties": {
+    "schema": {"const": "esz.project/1"},
+    "generated_by": {
+      "description": "Filled by esz-init: the version of the skills and of the copied templates.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["skills", "templates"],
+      "properties": {
+        "skills": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+        "templates": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"}
+      }
+    },
+    "unit": {
+      "description": "Filled by esz-study: the unit this pipeline builds, an application or the root of a build of several modules. What it yields is listed in images.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "path", "identified_by"],
+      "properties": {
+        "name": {"type": "string", "pattern": "^[a-z0-9]+([._-][a-z0-9]+)*$"},
+        "path": {"type": "string", "minLength": 1},
+        "build_tool": {"type": "string", "minLength": 1},
+        "identified_by": {"type": "string", "minLength": 1}
+      }
+    },
+    "prerequisites": {
+      "description": "Filled by esz-study: what must exist where the body runs. The trigger sets up java, python, node and go; docker and git come with the runner; any other name is a gap of the trigger.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name"],
+        "properties": {
+          "name": {"type": "string", "pattern": "^[a-z][a-z0-9-]*$"},
+          "version": {"type": "string", "pattern": "^[0-9A-Za-z][0-9A-Za-z.*+-]*$"},
+          "distribution": {"type": "string", "pattern": "^[a-z][a-z0-9-]*$"},
+          "note": {"type": "string"}
+        }
+      }
+    },
+    "requirements": {
+      "description": "Filled by esz-choices: the requirements the owner of the repository confirmed, in the owner's words.",
+      "type": "array",
+      "items": {"type": "string", "minLength": 1}
+    },
+    "flow": {
+      "description": "Filled by esz-flow-versioning.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mainline", "release_lines", "pull_requests"],
+      "properties": {
+        "mainline": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]*$"},
+        "release_lines": {"type": "array", "items": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._/*-]*$"}},
+        "pull_requests": {"enum": ["verify-only"]}
+      }
+    },
+    "version": {
+      "description": "Filled by esz-flow-versioning. semver-tag needs tag_prefix, which may be empty.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rule"],
+      "properties": {
+        "rule": {"enum": ["semver-tag", "revision"]},
+        "tag_prefix": {"type": "string", "pattern": "^[A-Za-z0-9._/-]*$"}
+      }
+    },
+    "steps": {
+      "description": "The accepted commands, one per producer, in the order of ci/verify. Each is the exact text that ci/verify passes to esz_step. Names are unique.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "command"],
+        "properties": {
+          "name": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+          "command": {"type": "string", "minLength": 1},
+          "note": {"type": "string"}
+        }
+      }
+    },
+    "checks": {
+      "description": "Filled by esz-checks (test, analysis) and esz-security (sbom, scan). Names are unique. A check that is not off names its step; several checks may name one step, which is then a shared producer. A test check has scopes, each with report locations of its own, and no reports beside them; an sbom check names its image and has exactly one report and a scope. A report location is named once.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "kind", "mode"],
+        "properties": {
+          "name": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+          "kind": {"enum": ["test", "analysis", "sbom", "scan"]},
+          "mode": {"enum": ["mandatory", "advisory", "off"]},
+          "step": {"type": "string"},
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "reports"],
+              "properties": {
+                "name": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+                "reports": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+              }
+            }
+          },
+          "reports": {"type": "array", "items": {"type": "string", "minLength": 1}},
+          "scope": {"enum": ["final-image", "build-stages-included"]},
+          "image": {"type": "string"},
+          "reason": {"type": "string"},
+          "note": {"type": "string"}
+        }
+      }
+    },
+    "images": {
+      "description": "Filled by esz-image: the images this pipeline promises, at least one. A name is unique and is the repository of the image in the disposable registry of a run, where the build step tags it as \"$ESZ_REGISTRY/NAME:$ESZ_TAG\". Several images may name one step, which then produces them all. Each has a smoke test that runs against its resolved digest.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "path", "identified_by", "builder", "step", "smoke"],
+        "properties": {
+          "name": {"type": "string", "pattern": "^[a-z0-9]+([._-][a-z0-9]+)*$"},
+          "path": {"type": "string", "minLength": 1},
+          "identified_by": {"type": "string", "minLength": 1},
+          "builder": {"type": "string", "minLength": 1},
+          "step": {"type": "string"},
+          "smoke": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "port", "path", "status"],
+            "properties": {
+              "kind": {"const": "http"},
+              "port": {"type": "integer", "minimum": 1},
+              "path": {"type": "string", "pattern": "^/[!-~]*$"},
+              "status": {"type": "integer", "minimum": 100},
+              "contains": {"type": "string", "minLength": 1},
+              "timeout_seconds": {"type": "integer", "minimum": 1},
+              "env": {"type": "array", "items": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*="}},
+              "command": {"type": "array", "items": {"type": "string"}},
+              "note": {"type": "string", "minLength": 1}
+            }
+          }
+        }
+      }
+    },
+    "out_of_scope": {
+      "description": "Filled by esz-choices: the units of the repository that the owner left out of the accepted scope, each with the reason. They were never promised, which is not the same as declined.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["unit", "reason"],
+        "properties": {
+          "unit": {"type": "string", "minLength": 1},
+          "reason": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "security": {
+      "description": "Filled by esz-security: the evidence that cannot be had and the limits on publication.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["unavailable", "publication"],
+      "properties": {
+        "unavailable": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "publication": {"type": "string", "minLength": 1}
+      }
+    },
+    "declined": {
+      "description": "Filled by esz-choices: what the owner declined that is not a check with mode off. A refresh keeps it.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["item", "reason"],
+        "properties": {
+          "item": {"type": "string", "minLength": 1},
+          "reason": {"type": "string", "minLength": 1},
+          "section": {"enum": ["flow", "versioning", "containerisation", "tests and code quality", "security evidence", "delivery readiness"]}
+        }
+      }
+    }
+  }
+}
