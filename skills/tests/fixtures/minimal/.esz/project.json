@@ -1,0 +1,69 @@
+{
+  "schema": "esz.project/1",
+  "generated_by": {"skills": "0.1.0", "templates": "0.1.0"},
+  "unit": {
+    "name": "minimal",
+    "path": ".",
+    "build_tool": "none, one Python file",
+    "identified_by": "app.py and the Dockerfile at the root"
+  },
+  "prerequisites": [
+    {"name": "python", "version": "3.12"},
+    {"name": "docker"}
+  ],
+  "requirements": ["Every change ends in an image that answers on port 8080."],
+  "flow": {"mainline": "main", "release_lines": [], "pull_requests": "verify-only"},
+  "version": {"rule": "semver-tag", "tag_prefix": "v"},
+  "steps": [
+    {"name": "unit-tests", "command": "python3 tests/run_tests.py"},
+    {"name": "compile", "command": "python3 -m py_compile app.py"},
+    {"name": "image-build", "command": "docker build --tag \"$ESZ_REGISTRY/minimal:$ESZ_TAG\" ."},
+    {
+      "name": "sbom",
+      "command": "docker run --rm --network \"container:$ESZ_REGISTRY_CONTAINER\" --env SYFT_REGISTRY_INSECURE_USE_HTTP=true --env SYFT_CHECK_FOR_APP_UPDATE=false anchore/syft@sha256:1be4f32a53fdf0e20751603b88a26853044648089a017cc5cad7f5778a9fda03 scan \"registry:localhost:5000/minimal@$ESZ_IMAGE_DIGEST\" --quiet --output spdx-json > ci-out/reports/sbom.spdx.json",
+      "note": "Syft reads the image from the disposable registry through that registry's own network namespace."
+    }
+  ],
+  "checks": [
+    {
+      "name": "unit-tests",
+      "kind": "test",
+      "mode": "mandatory",
+      "step": "unit-tests",
+      "scopes": [{"name": "unit", "reports": ["build/test-reports/TEST-*.xml"]}]
+    },
+    {"name": "compile", "kind": "analysis", "mode": "advisory", "step": "compile"},
+    {
+      "name": "sbom",
+      "kind": "sbom",
+      "mode": "advisory",
+      "step": "sbom",
+      "image": "minimal",
+      "reports": ["ci-out/reports/sbom.spdx.json"],
+      "scope": "final-image"
+    },
+    {"name": "image-scan", "kind": "scan", "mode": "off", "reason": "declined for the fixture"}
+  ],
+  "images": [
+    {
+      "name": "minimal",
+      "path": ".",
+      "identified_by": "the Dockerfile at the root",
+      "builder": "the Dockerfile at the root, built by docker build",
+      "step": "image-build",
+      "smoke": {
+        "kind": "http",
+        "port": 8080,
+        "path": "/",
+        "status": 200,
+        "contains": "hello from the esz fixture",
+        "timeout_seconds": 20
+      }
+    }
+  ],
+  "security": {
+    "unavailable": ["a signature, because nothing is published"],
+    "publication": "none, the image stays in the disposable registry of the run"
+  },
+  "declined": [{"item": "A registry outside the run", "reason": "the fixture publishes nothing", "section": "containerisation"}]
+}

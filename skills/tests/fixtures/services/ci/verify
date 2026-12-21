@@ -1,0 +1,28 @@
+#!/bin/sh
+# ESZ assets 0.1.0 - the body of the pipeline. Run it anywhere with: ci/verify
+# One named step per producer. The text of every command stands here and in
+# .esz/project.json, and the two change together: a run reports a difference.
+# A failed step does not stop the body, so that the checker judges every run.
+set -u
+cd "$(dirname "$0")/.." || exit 2
+. ci/esz/lib.sh
+esz_begin
+
+esz_step tests 'python3 run_tests.py'
+
+# The images: each is built once, pushed into the disposable registry of this run and tested
+# by its digest. A build step tags an image of the record as "$ESZ_REGISTRY/IMAGE:$ESZ_TAG".
+esz_registry
+esz_step build 'sh build.sh'
+
+esz_image_push owners
+esz_image_digest owners
+esz_smoke owners
+esz_step sbom-owners 'docker run --rm --network "container:$ESZ_REGISTRY_CONTAINER" --env SYFT_REGISTRY_INSECURE_USE_HTTP=true --env SYFT_CHECK_FOR_APP_UPDATE=false anchore/syft@sha256:1be4f32a53fdf0e20751603b88a26853044648089a017cc5cad7f5778a9fda03 scan "registry:localhost:5000/owners@$ESZ_IMAGE_DIGEST" --quiet --output spdx-json > ci-out/reports/owners.spdx.json'
+
+esz_image_push vets
+esz_image_digest vets
+esz_smoke vets
+esz_step sbom-vets 'docker run --rm --network "container:$ESZ_REGISTRY_CONTAINER" --env SYFT_REGISTRY_INSECURE_USE_HTTP=true --env SYFT_CHECK_FOR_APP_UPDATE=false anchore/syft@sha256:1be4f32a53fdf0e20751603b88a26853044648089a017cc5cad7f5778a9fda03 scan "registry:localhost:5000/vets@$ESZ_IMAGE_DIGEST" --quiet --output spdx-json > ci-out/reports/vets.spdx.json'
+
+esz_finish

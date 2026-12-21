@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="2" failures="0" errors="0" time="0.007507625">
+    <testsuite name="t_rerun/flaky.test.js" timestamp="2026-12-21T16:35:39.800Z" hostname="758c842044d9" tests="2" failures="0" errors="0" skipped="0" time="0.007507625">
+        <testcase classname="t_rerun/flaky.test.js" name="steady" time="0.001394333">
+        </testcase>
+        <testcase classname="t_rerun/flaky.test.js" name="flaky" time="0.00502875">
+        </testcase>
+    </testsuite>
+</testsuites>

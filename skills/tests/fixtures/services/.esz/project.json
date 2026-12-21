@@ -1,0 +1,152 @@
+{
+  "schema": "esz.project/1",
+  "generated_by": {
+    "skills": "0.1.0",
+    "templates": "0.1.0"
+  },
+  "unit": {
+    "name": "services",
+    "path": ".",
+    "build_tool": "none, one Python file per service",
+    "identified_by": "build.sh and the Dockerfile at the root, which build one image per service"
+  },
+  "prerequisites": [
+    {
+      "name": "python",
+      "version": "3.12"
+    },
+    {
+      "name": "docker"
+    }
+  ],
+  "requirements": [
+    "Every change ends in one image per service in scope, and each answers on its own path."
+  ],
+  "flow": {
+    "mainline": "main",
+    "release_lines": [],
+    "pull_requests": "verify-only"
+  },
+  "version": {
+    "rule": "revision"
+  },
+  "steps": [
+    {
+      "name": "tests",
+      "command": "python3 run_tests.py",
+      "note": "One command tests every module and stops at the first module that fails."
+    },
+    {
+      "name": "build",
+      "command": "sh build.sh",
+      "note": "One command builds the image of every service in scope."
+    },
+    {
+      "name": "sbom-owners",
+      "command": "docker run --rm --network \"container:$ESZ_REGISTRY_CONTAINER\" --env SYFT_REGISTRY_INSECURE_USE_HTTP=true --env SYFT_CHECK_FOR_APP_UPDATE=false anchore/syft@sha256:1be4f32a53fdf0e20751603b88a26853044648089a017cc5cad7f5778a9fda03 scan \"registry:localhost:5000/owners@$ESZ_IMAGE_DIGEST\" --quiet --output spdx-json > ci-out/reports/owners.spdx.json"
+    },
+    {
+      "name": "sbom-vets",
+      "command": "docker run --rm --network \"container:$ESZ_REGISTRY_CONTAINER\" --env SYFT_REGISTRY_INSECURE_USE_HTTP=true --env SYFT_CHECK_FOR_APP_UPDATE=false anchore/syft@sha256:1be4f32a53fdf0e20751603b88a26853044648089a017cc5cad7f5778a9fda03 scan \"registry:localhost:5000/vets@$ESZ_IMAGE_DIGEST\" --quiet --output spdx-json > ci-out/reports/vets.spdx.json"
+    }
+  ],
+  "checks": [
+    {
+      "name": "unit-tests",
+      "kind": "test",
+      "mode": "mandatory",
+      "step": "tests",
+      "scopes": [
+        {
+          "name": "owners",
+          "reports": [
+            "owners/build/test-reports/TEST-*.xml"
+          ]
+        },
+        {
+          "name": "vets",
+          "reports": [
+            "vets/build/test-reports/TEST-*.xml"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sbom-owners",
+      "kind": "sbom",
+      "mode": "advisory",
+      "step": "sbom-owners",
+      "image": "owners",
+      "reports": [
+        "ci-out/reports/owners.spdx.json"
+      ],
+      "scope": "final-image"
+    },
+    {
+      "name": "sbom-vets",
+      "kind": "sbom",
+      "mode": "advisory",
+      "step": "sbom-vets",
+      "image": "vets",
+      "reports": [
+        "ci-out/reports/vets.spdx.json"
+      ],
+      "scope": "final-image"
+    },
+    {
+      "name": "image-scan",
+      "kind": "scan",
+      "mode": "off",
+      "reason": "declined for the fixture"
+    }
+  ],
+  "images": [
+    {
+      "name": "owners",
+      "path": "owners",
+      "identified_by": "owners/app.py, which build.sh builds with SERVICE=owners",
+      "builder": "the shared Dockerfile at the root, run by build.sh",
+      "step": "build",
+      "smoke": {
+        "kind": "http",
+        "port": 8080,
+        "path": "/owners",
+        "status": 200,
+        "contains": "the owners service of the esz fixture",
+        "timeout_seconds": 20
+      }
+    },
+    {
+      "name": "vets",
+      "path": "vets",
+      "identified_by": "vets/app.py, which build.sh builds with SERVICE=vets",
+      "builder": "the shared Dockerfile at the root, run by build.sh",
+      "step": "build",
+      "smoke": {
+        "kind": "http",
+        "port": 8080,
+        "path": "/vets",
+        "status": 200,
+        "contains": "the vets service of the esz fixture",
+        "timeout_seconds": 20,
+        "env": [
+          "STANDALONE=1"
+        ],
+        "note": "probed alone: without a discovery server the service starts only with STANDALONE=1"
+      }
+    }
+  ],
+  "out_of_scope": [
+    {
+      "unit": "gateway",
+      "reason": "it needs both services to answer, and the fixture probes each image alone"
+    }
+  ],
+  "security": {
+    "unavailable": [
+      "a signature, because nothing is published"
+    ],
+    "publication": "none, the images stay in the disposable registry of the run"
+  },
+  "declined": []
+}

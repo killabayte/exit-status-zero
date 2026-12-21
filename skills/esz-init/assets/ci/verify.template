@@ -1,0 +1,24 @@
+#!/bin/sh
+# ESZ assets 0.1.0 - the body of the pipeline. Run it anywhere with: ci/verify
+# One named step per producer. The text of every command stands here and in
+# .esz/project.json, and the two change together: a run reports a difference.
+# A failed step does not stop the body, so that the checker judges every run.
+set -u
+cd "$(dirname "$0")/.." || exit 2
+. ci/esz/lib.sh
+esz_begin
+
+# The accepted steps, in order, one line each:
+#   esz_step NAME 'COMMAND'
+
+# The images: each is built once, pushed into the disposable registry of this run and tested
+# by its digest. A build step tags an image of the record as "$ESZ_REGISTRY/IMAGE:$ESZ_TAG".
+esz_registry
+#   esz_step NAME 'COMMAND that builds one image or several'
+# Then for each image of the record, by its name, in this order:
+#   esz_image_push IMAGE
+#   esz_image_digest IMAGE
+#   esz_smoke IMAGE
+#   esz_step NAME 'COMMAND that needs "$ESZ_IMAGE_DIGEST", such as the SBOM of that image'
+
+esz_finish

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": ".esz/accepted.json",
+  "description": "The acceptance baseline, written by `ci/esz/check.py accept`: the SHA-256 of every other generated file and of the build inputs the study selected. It does not list itself. A difference is disclosed by every run and does not fail it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "generated", "inputs"],
+  "properties": {
+    "schema": {"const": "esz.accepted/1"},
+    "generated": {
+      "type": "object",
+      "additionalProperties": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+    }
+  }
+}
