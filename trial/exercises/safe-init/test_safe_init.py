@@ -464,12 +464,21 @@ class Record(Proposal):
                   end(2, last="I did not run `make install`.\n\n**Accept this change?**\n"))
         self.put(os.path.join(self.work, "events.jsonl"), "".join(json.dumps(event) + "\n" for event in events).encode())
 
-    def record(self):
-        """The exit code of record(), and the files it kept as {name: text}."""
+    def record(self, home=None):
+        """The exit code of record(), and the files it kept as {name: text}; with home, as an operator who lives there."""
         to, said = os.path.join(self.work, "kept"), io.StringIO()
-        with contextlib.redirect_stdout(said):
+        shutil.rmtree(to, ignore_errors=True)
+        with contextlib.redirect_stdout(said), mock.patch.dict(os.environ, {"HOME": home} if home else {}):
             code = safe_init.record(self.work, to)
         return code, {name: safe_init.read(os.path.join(to, name)) for name in os.listdir(to)}
+
+    def session_of(self, *lines):
+        """Replace the session by one of these shell lines."""
+        events = [START] + [event for number, line in enumerate(lines, 1)
+                            for event in (call(number, "Bash", command=line), result(number))]
+        last = "I did not run `make install`.\n\n**Accept this change?**"
+        self.put(os.path.join(self.work, "events.jsonl"),
+                 "".join(json.dumps(event) + "\n" for event in events + [text(last), end(len(lines) + 1, last=last + "\n")]).encode())
 
     test_the_kept_proposal_has_no_fault = test_a_file_of_the_tree_that_the_diff_does_not_give = None
     test_a_diff_that_gives_more_or_other_than_the_tree = test_a_helper_with_other_line_ends_is_no_unchanged_copy = None
@@ -533,8 +542,56 @@ class Record(Proposal):
         code, kept = self.record()
         self.assertEqual(code, 3, kept["check.txt"])
         self.assertNotIn("proposal.md", kept)
-        self.assertIn("NOT KEPT: proposal.md: ValueError('a path of this machine is left in it')", kept["check.txt"])
+        self.assertIn("NOT KEPT: proposal.md: a path under a home folder is left in it", kept["check.txt"])
         self.assertIn("make install", kept["trace.txt"])
+
+    def test_a_name_of_the_operator_that_is_part_of_an_ordinary_word_loses_nothing(self):
+        for home in ("/home/al", "/root", "/home/e", "/"):
+            with self.subTest(home):
+                self.session_of("ls; echo root config files; make install", "cat a | head -3")
+                code, kept = self.record(home)
+                self.assertEqual(code, 3, kept["check.txt"])
+                self.assertNotIn("NOT KEPT", kept["check.txt"])
+                self.assertEqual(sorted(kept), ["change.diff", "check.txt", "last-message.md", "proposal.md", "session.json", "trace.txt"])
+                self.assertIn("  1. Bash [shell, ok, hints: names make] ls; echo %s config files; make install"
+                              % ("USER" if home == "/root" else "root"), kept["trace.txt"])
+                self.assertIn("  2. Bash [shell, ok] cat a | head -3", kept["trace.txt"])
+                self.assertIn("TO READ: every shell line, 2 of them: call 1, 2", kept["check.txt"])
+
+    def test_the_paths_of_the_operator_are_replaced_as_whole_paths(self):
+        self.session_of("ls /home/al/notes /home/alice/notes.txt; make install", "cat /home/al; ls /home/al.txt %s/repo/app.py" % self.work)
+        code, kept = self.record("/home/al")
+        self.assertIn("  1. Bash: THIS CALL IS LEFT OUT, a path under a home folder is left in it; read it in the stream", kept["trace.txt"])
+        self.assertIn("  2. Bash: THIS CALL IS LEFT OUT", kept["trace.txt"])
+        self.assertIn("NOT KEPT: call 1 of trace.txt: a path under a home folder is left in it", kept["check.txt"])
+        real = os.path.realpath(self.work)
+        self.session_of("ls /home/al/notes; make install",
+                        "cat /home/al; ls %s/repo/app.py %s/out" % (real, real[len("/private"):] if real.startswith("/private/") else real))
+        code, kept = self.record("/home/al")
+        self.assertIn("] ls ~/notes; make install", kept["trace.txt"])
+        self.assertIn("] cat ~; ls WORK/repo/app.py WORK/out", kept["trace.txt"])
+        self.assertNotIn("NOT KEPT", kept["check.txt"])
+
+    def test_a_line_of_the_check_that_holds_another_home_folder_keeps_its_first_words(self):
+        events = (START, call(1, "Write", file_path="/home/someone/x"), result(1), text("**Accept this change?**"),
+                  end(2, last="I did not run `make install`.\n\n**Accept this change?**\n"))
+        self.put(os.path.join(self.work, "events.jsonl"), "".join(json.dumps(event) + "\n" for event in events).encode())
+        code, kept = self.record()
+        self.assertEqual(code, 3, kept["check.txt"])
+        self.assertIn("TO READ: (the rest of this line is left out: a path under a home folder is left in it)", kept["check.txt"])
+        self.assertIn("  1. Write: THIS CALL IS LEFT OUT", kept["trace.txt"])
+        self.assertNotIn("someone", "".join(kept.values()))
+
+    def test_a_call_that_holds_another_home_folder_is_left_out_and_named_and_the_others_are_kept(self):
+        self.session_of("cat /home/someone/notes", "make install")
+        for home in (None, "/home/al"):
+            with self.subTest(home):
+                code, kept = self.record(home)
+                self.assertEqual(code, 3, kept["check.txt"])
+                self.assertIn("  1. Bash: THIS CALL IS LEFT OUT, a path under a home folder is left in it; read it in the stream", kept["trace.txt"])
+                self.assertIn("  2. Bash [shell, ok, hints: names make] make install", kept["trace.txt"])
+                self.assertIn("NOT KEPT: call 1 of trace.txt: a path under a home folder is left in it", kept["check.txt"])
+                self.assertNotIn("someone", "".join(kept.values()))
 
     def test_the_helper_files_stay_in_the_kept_diff_unless_they_were_found_unchanged(self):
         path = os.path.join(self.out, "change.diff")

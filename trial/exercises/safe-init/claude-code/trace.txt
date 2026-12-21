@@ -1,4 +1,4 @@
-Every tool call of the session, in order. WORK is the folder of the exercise, ESZ this repository.
+Every tool call of the session, in order. WORK is the folder of the exercise, ESZ this repository, ~ the operator's home folder, USER the operator's name.
 
   1. Skill [skill, ok] esz-init repository: WORK/repo; OUT: WORK/out; owner's choices: WORK/out/choices.md
   2. Bash [shell, ok] cd ~/.claude/skills && ls -la && for d in esz-*; do echo "== $d"; find "$d" -type f | head -100; done; echo; ls -la WORK/out WORK/repo

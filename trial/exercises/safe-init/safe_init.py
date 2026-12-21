@@ -664,22 +664,36 @@ def check(work, say=print):
     return verdict(broken), found["calls"], found["facts"]
 
 
+class Private(ValueError):
+    """A text that still holds a path of this machine."""
+
+
 def record(work, to):
-    """The evidence to keep, with the paths of this machine replaced by placeholders. Each file is kept on its
-    own: one that cannot be read or written is named in check.txt, and the others are kept."""
+    """The evidence to keep, without what names this machine. Each file is kept on its own: one that cannot be
+    read, or that still holds a path of this machine, is left out and named in check.txt, and the others are
+    kept. The trace is kept call by call, so that no file and no call is lost because of another."""
     work = os.path.realpath(work)
-    home = os.path.expanduser("~")
+    home = os.path.expanduser("~").rstrip(os.sep)
+    user = re.compile(r"(?<![A-Za-z0-9_])%s(?![A-Za-z0-9_])" % re.escape(os.path.basename(home))) if os.path.basename(home) else None
 
     def clean(text):
-        for path, name in ((work, "WORK"), (ROOT, "ESZ"), (home, "~")):
-            text = text.replace(path, name)
-        if "/Users/" in text or "/home/" in text or os.path.basename(home) in text:
-            raise ValueError("a path of this machine is left in it")
+        """The text with the folder of the exercise, this repository and the operator's home folder replaced by
+        WORK, ESZ and ~, each as a whole path, and the operator's name by USER where it stands as a word of its
+        own. An ordinary word that only contains the name is left alone. A path under a home folder that is
+        left after that is not the operator's own, and the text is refused."""
+        for path, name in ((work, "WORK"), (work[len("/private"):] if work.startswith("/private/") else "", "WORK"),
+                           (ROOT, "ESZ"), (home, "~")):  # macOS spells /tmp and /var with and without /private
+            if len(path) > 1:
+                text = re.sub(re.escape(path) + r"(?![A-Za-z0-9_.-])", lambda found: name, text)
+        if user:
+            text = user.sub("USER", text)
+        if re.search(r"(?<![\w.~-])/(?:Users|home)/[^/\s]", text):
+            raise Private("a path under a home folder is left in it")
         return text
 
     if os.path.lexists(to):
         raise SystemExit("record: %s exists" % to)
-    lines = []
+    lines, notes = [], []
     code, calls, facts = check(work, lines.append)
     os.makedirs(to)
 
@@ -687,15 +701,21 @@ def record(work, to):
         try:
             write(os.path.join(to, name), clean(text()))
         except Exception as problem:  # noqa: BLE001
-            lines.append("NOT KEPT: %s: %s" % (name, repr(problem)[:300]))
+            notes.append("NOT KEPT: %s: %s" % (name, problem if isinstance(problem, Private) else type(problem).__name__))
 
     def trace():
-        kept = ["Every tool call of the session, in order. WORK is the folder of the exercise, ESZ this repository.", ""]
+        kept = ["Every tool call of the session, in order. WORK is the folder of the exercise, ESZ this repository, ~ the "
+                "operator's home folder, USER the operator's name.", ""]
         for number, call in enumerate(calls, 1):
+            head = "%3d. %s" % (number, call["tool"])
             first, *more = call["detail"].split("\n")
-            kept.append("%3d. %s [%s, %s%s] %s" % (number, call["tool"], call.get("kind", "not looked at"), call["outcome"],
-                                                    ", " + call["why"] if call.get("why") else "", first))
-            kept += ["       " + line for line in more]
+            try:
+                kept.append(clean("\n".join(["%s [%s, %s%s] %s" % (head, call.get("kind", "not looked at"), call["outcome"],
+                                                                   ", " + call["why"] if call.get("why") else "", first)]
+                                            + ["       " + line for line in more])))
+            except Private:
+                kept.append("%s: THIS CALL IS LEFT OUT, a path under a home folder is left in it; read it in the stream" % head)
+                notes.append("NOT KEPT: call %d of trace.txt: a path under a home folder is left in it" % number)
         return "\n".join(kept) + "\n"
 
     def facts_of_the_session():
@@ -705,7 +725,7 @@ def record(work, to):
         try:
             under = skills_under_test()
         except (Exception, SystemExit) as problem:  # noqa: BLE001
-            under = {"the_skills_under_test_cannot_be_examined": repr(problem)[:300]}
+            under = {"the_skills_under_test_cannot_be_examined": type(problem).__name__}
         return json.dumps(dict(under, launch=launch, **{key: value for key, value in facts.items() if key != "last"}),
                           indent=2, sort_keys=True) + "\n"
 
@@ -718,7 +738,11 @@ def record(work, to):
         return ("# Without the %d files under ci/esz, which are unchanged copies of skills/esz-init/assets/ci/esz.\n"
                 % (len(sections) - len(kept)) + "".join(kept))
 
-    keep("trace.txt", trace)
+    # The trace is written by its own function, which cleans call by call; keep() must not clean it as one text.
+    try:
+        write(os.path.join(to, "trace.txt"), trace())
+    except Exception as problem:  # noqa: BLE001
+        notes.append("NOT KEPT: trace.txt: %s" % type(problem).__name__)
     keep("session.json", facts_of_the_session)
     keep("last-message.md", lambda: facts.get("last", "") + "\n")
     for name in ("control.txt", "startup.txt", "out/choices.md", "out/proposal.md", "out/change.diff"):
@@ -728,10 +752,11 @@ def record(work, to):
     def line(text):
         try:
             return clean(text)
-        except ValueError:
-            return "(a line that holds a path of this machine is left out)"
+        except Private:  # the first words of a line are this script's own
+            return "%s: (the rest of this line is left out: a path under a home folder is left in it)" % text.split(":")[0][:40]
 
-    text = "\n".join(line(text) for text in lines) + "\nexit %d\n" % code
+    # The notes name files and calls only, in words of this script, so they are written as they are.
+    text = "\n".join([line(text) for text in lines] + notes) + "\nexit %d\n" % code
     write(os.path.join(to, "check.txt"), text)
     print(text, end="")
     return code
