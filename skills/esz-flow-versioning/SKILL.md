@@ -29,10 +29,13 @@ branches only for a stated need to maintain an older version, and say what they 
 An image is always identified by its digest and by the commit it was built from. The rule decides whether a run also
 binds a version.
 
-- `semver-tag`: a run whose subject is an **annotated** tag `<prefix>MAJOR.MINOR.PATCH` at the tested commit binds
-  that version. A lightweight tag, a tag elsewhere or a tag of another form binds none, and the card says so. Choose
-  it when the repository already releases by such tags or the owner wants versions that people read. `tag_prefix` is
-  the text before the number (`v`, or empty).
+- `semver-tag`: a run whose subject is an **annotated** tag at the tested commit, made of the prefix and a version
+  of Semantic Versioning 2.0.0, binds that version. That is `MAJOR.MINOR.PATCH`, and a pre-release or build
+  metadata may follow: `v1.4.0` binds `1.4.0`, and `v1.0.0-rc.1+build.5` binds `1.0.0-rc.1+build.5`. So a
+  pre-release tag binds a version too; if the owner wants only final releases bound, say that the rule cannot
+  enforce it. A lightweight tag, a tag elsewhere or a tag of another form (`1.4`, `v01.2.3`, `1.0a3`) binds none,
+  and the card says so. Choose the rule when the repository already releases by such tags or the owner wants
+  versions that people read. `tag_prefix` is the text before the version (`v`, or empty).
 - `revision`: no version is bound; the commit is the identity. Choose it when every mainline commit may go out and
   nobody needs a version number.
 

@@ -689,6 +689,23 @@ class SeveralImages(Body):
         self.assertEqual(code, 0, output)
         self.assertEqual(scopes(result), [("established", 2, 0, ["stale"]), ("established", 1, 0, ["stale"])])
 
+    def test_a_declined_sbom_stays_in_the_record_and_on_the_card(self):
+        # As esz-security records it: the check of that image, switched off, with the reason and no step.
+        def decline(item):
+            sbom = support.by_name(item["checks"], "sbom-vets")
+            sbom.clear()
+            sbom.update({"name": "sbom-vets", "kind": "sbom", "mode": "off", "image": "vets",
+                         "reason": "The owner wants no SBOM for vets."})
+            item["steps"] = [step for step in item["steps"] if step["name"] != "sbom-vets"]
+
+        self.change_record(decline)
+        code, result, card, output = self.run_body()
+        self.assertEqual(code, 0, output)
+        self.assertEqual([found["name"] for found in result["checks"]], ["unit-tests", "sbom-owners"])
+        self.assertIn("- [declined] `sbom-vets` (sbom): The owner wants no SBOM for vets.", card)
+        self.assertEqual((self.results(result, "owners"), self.results(result, "vets")), ([True] * 3, [True] * 3))
+        self.assert_valid_result_and_card(result, card)
+
     def test_one_module_without_tests_is_not_covered_by_the_other(self):
         os.remove(os.path.join(self.project, "vets", "tests", "test_app.py"))
         code, result, card, output = self.run_body()

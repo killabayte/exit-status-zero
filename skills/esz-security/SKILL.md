@@ -13,7 +13,9 @@ choice (`esz-choices`): mandatory, advisory or off. Read only: nothing runs befo
 
 ## The SBOM
 
-One SBOM check per image in scope, unless the owner declined it.
+One SBOM check per image in scope. An SBOM that the owner declined stays in the record: the `sbom` check of that
+image with `mode: off`, its `image` and the owner's `reason`, and no step, no scope and no report. The card then
+shows the decision, and a refresh keeps it.
 
 - **Subject.** The SBOM must describe the image that the run tested: the runnable manifest that the registry of the
   run returned. Generate it from that registry by digest, in a step after the smoke test of its image, with
@@ -54,8 +56,8 @@ unavailable, the limits on publication, what is uncertain until the first run, a
 For the record `.esz/project.json`:
 
 - `checks`: for each SBOM an entry with `kind: "sbom"`, `mode`, `step`, `image` (the image's name), `scope`, and
-  exactly one location in `reports`; for each scan an entry with `kind: "scan"`, `mode`, and `step` or, when it is
-  `off`, a `reason`.
+  exactly one location in `reports`, or, when it is `off`, with `image` and a `reason` only; for each scan an entry
+  with `kind: "scan"`, `mode`, and `step` or, when it is `off`, a `reason`.
 - `security`: `unavailable` (a list of sentences) and `publication` (one sentence).
 
 Give `esz-init` each step: its name and the exact command text.

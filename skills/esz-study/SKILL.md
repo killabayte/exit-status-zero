@@ -16,9 +16,14 @@ which unit becomes the artifact, which checks are mandatory and which image is i
 
 The study is read-only, and nothing of the repository runs.
 
-- Read files. Use Git only to read: `git log`, `git show`, `git ls-files`, `git for-each-ref`, `git tag`,
-  `git branch -a`, `git symbolic-ref`, `git rev-parse`. To see the state of the working tree use
-  `git --no-optional-locks status --porcelain`, which does not refresh the index.
+- Read files. Use Git only to read what is committed, and only in this form, so that Git starts no program that
+  the repository's own configuration names (a pager, a filesystem monitor, a hook, a signature check):
+  `git --no-pager -c core.fsmonitor=false -c core.hooksPath=/dev/null -c log.showSignature=false -C REPO COMMAND`,
+  where `COMMAND` is `log`, `show`, `cat-file`, `ls-files`, `ls-tree`, `for-each-ref`, `tag --list`, `branch -a`,
+  `symbolic-ref` or `rev-parse`. Give `log -p` and `show` the options `--no-textconv --no-ext-diff`.
+- Do not run `git status`, `git diff` or anything else that compares the working tree with the index: such a
+  command can start a filter or a monitor that the repository configures. You write nothing, so there is no state
+  of yours to check. What is not committed you see by reading the files.
 - Run no build tool, wrapper, package manager, script, installer, container build or test of the repository. That
   includes `make -n`, `./mvnw --version`, `npm ls`, `pip install` and "harmless" dry runs: a Makefile runs
   `$(shell ...)` while it is parsed, and a wrapper downloads its tool.
@@ -28,7 +33,8 @@ The study is read-only, and nothing of the repository runs.
   report and do not run it.
 
 For a repository you do not know, tell the operator once that the safest way is to start the agent in a separate
-directory and name the repository as data. A prompt cannot guarantee isolation, and you claim none.
+directory and name a fresh clone of the repository as data: a clone has no configuration of the place it came from.
+A prompt cannot guarantee isolation, and you claim none.
 
 ## What to find
 

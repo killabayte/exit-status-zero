@@ -1,5 +1,6 @@
 """The skills as files: each SKILL.md follows the Agent Skills specification and names only what
 the contract has."""
+import glob
 import json
 import os
 import re
@@ -41,6 +42,39 @@ def front_matter(path):
 
 def skill(name):
     return front_matter(os.path.join(support.SKILLS, name, "SKILL.md"))
+
+
+def texts(name):
+    """Path and content of everything a skill says: its SKILL.md and its references."""
+    folder = os.path.join(support.SKILLS, name)
+    for path in [os.path.join(folder, "SKILL.md")] + sorted(glob.glob(os.path.join(folder, "references", "*.md"))):
+        with open(path, encoding="utf-8") as handle:
+            yield os.path.relpath(path, support.SKILLS), handle.read()
+
+
+POINTER = re.compile(r"(?<![\w./-])((?:SKILL/)?(?:references|assets)/[\w./-]*\w/?|\.\./esz-[a-z-]+/[\w./-]*\w"
+                     r"|ci/esz/[\w.-]*\w|skills/[\w./-]*\w/?)")
+
+
+def missing(name, text):
+    """The files of the skills that a text names and that are not there.
+
+    A skill names its own files as `references/...`, `assets/...` or `SKILL/assets/...`, a
+    sibling's as `../esz-x/...`, the files that esz-init copies into a repository as
+    `ci/esz/...` and a file of this repository as `skills/...`, wherever the name stands:
+    alone, in a sentence or inside a command.
+    """
+    absent = []
+    for found in sorted(set(POINTER.findall(text))):
+        if found.startswith("ci/esz/"):
+            path = os.path.join(support.ESZ, found[len("ci/esz/"):])
+        elif found.startswith("skills/"):
+            path = os.path.join(os.path.dirname(support.SKILLS), found)
+        else:
+            path = os.path.join(support.SKILLS, name, found[len("SKILL/"):] if found.startswith("SKILL/") else found)
+        if not os.path.exists(path):
+            absent.append(found)
+    return absent
 
 
 class Structure(unittest.TestCase):
@@ -87,17 +121,44 @@ class Structure(unittest.TestCase):
 
     def test_what_a_skill_points_at_exists(self):
         for name in NAMES:
-            folder = os.path.join(support.SKILLS, name)
-            _, body = skill(name)
-            for path in re.findall(r"`(?:SKILL/)?((?:references|assets|\.\./esz-[a-z-]+)/[A-Za-z0-9_./-]*)`", body):
-                with self.subTest(skill=name, path=path):
-                    self.assertTrue(os.path.exists(os.path.join(folder, path)), path)
-            for other in re.findall(r"`(esz-[a-z-]+)`", body):
-                self.assertIn(other, NAMES, name)
+            for path, text in texts(name):
+                with self.subTest(path):
+                    self.assertEqual(missing(name, text), [])
+                    for other in re.findall(r"`(esz-[a-z-]+)`", text):
+                        self.assertIn(other, NAMES)
+
+    def test_a_path_that_is_not_there_is_found_wherever_it_stands(self):
+        text = ("Run `python3 SKILL/assets/ci/esz/chek.py changes`, then `cd OUT/tree && python3 ci/esz/triger.py`.\n"
+                "`ci/esz/project.schema.jsn` decides. See `references/recrd.md` and ../esz-study/SKIL.md.\n"
+                "The reports are in `skills/tests/fixtures/reprts/`.\n"
+                "Not files of the skills: `ci/verify`, `.esz/project.json`, `ci-out/reports/NAME.spdx.json`, `OUT/tree`.\n"
+                "There: `SKILL/assets/ci/esz/check.py`, `ci/esz/lib.sh`, `references/record.md`, `SKILL/assets/ci/esz/`,\n"
+                "`../esz-study/SKILL.md` and `skills/tests/fixtures/reports/`.\n")
+        self.assertEqual(missing("esz-init", text), [
+            "../esz-study/SKIL.md", "SKILL/assets/ci/esz/chek.py", "ci/esz/project.schema.jsn", "ci/esz/triger.py",
+            "references/recrd.md", "skills/tests/fixtures/reprts/"])
+
+    def test_the_helper_functions_and_variables_a_skill_names_exist(self):
+        with open(os.path.join(support.ESZ, "lib.sh"), encoding="utf-8") as handle:
+            helper = handle.read()
+        with open(os.path.join(support.ESZ, "check.py"), encoding="utf-8") as handle:
+            checker = handle.read()
+        functions = set(re.findall(r"^(esz_[a-z_]+)\(\)", helper, re.M))
+        seen = set()
+        for name in NAMES:
+            for path, text in texts(name):
+                for function in set(re.findall(r"\besz_[a-z_]+\b", text)):
+                    self.assertIn(function, functions, path)
+                    seen.add(function)
+                for variable in set(re.findall(r"\bESZ_[A-Z_]+\b", text)):
+                    self.assertRegex(helper + checker, r"\b%s\b" % variable, path)
+        self.assertLessEqual({"esz_begin", "esz_step", "esz_registry", "esz_image_push", "esz_image_digest",
+                              "esz_smoke", "esz_finish"}, seen)  # the template's functions are all explained
 
     def test_the_example_record_is_the_tested_one(self):
         with open(os.path.join(support.SKILLS, "esz-init", "references", "record.md"), encoding="utf-8") as handle:
-            blocks = re.findall(r"```json\n(.*?)\n```", handle.read(), re.S)
+            reference = handle.read()
+        blocks = re.findall(r"```json\n(.*?)\n```", reference, re.S)
         self.assertEqual(len(blocks), 1)
         with open(os.path.join(support.SERVICES, ".esz", "project.json"), encoding="utf-8") as handle:
             self.assertEqual(json.loads(blocks[0]), json.load(handle))
@@ -107,24 +168,51 @@ class Structure(unittest.TestCase):
         with open(path, "w", encoding="utf-8") as handle:
             handle.write(blocks[0])
         self.assertEqual(check.load_project(path)[1], [])
+        # and the body beside it is the fixture's own, without its comments
+        with open(os.path.join(support.SERVICES, "ci", "verify"), encoding="utf-8") as handle:
+            body = handle.read().splitlines()
+        body = [line for line in body[body.index("esz_begin"):] if not line.startswith("#")]
+        self.assertEqual(re.findall(r"```sh\n(.*?)\n```", reference, re.S), ["\n".join(body)])
 
-    def test_the_commands_the_entry_skill_runs_exist(self):
-        _, body = skill("esz-init")
-        for command in ("check.py validate", "check.py changes", "check.py accept", "trigger.py"):
-            self.assertIn(command, body)
+    def test_the_commands_the_skills_name_are_commands_of_the_checker(self):
+        named = set()
+        for name in NAMES:
+            for _, text in texts(name):
+                named |= set(re.findall(r"check\.py ([a-z]+)\b", text))
         folder = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, folder)
         project = support.make_project(folder)
-        self.assertEqual(support.python(project, "ci/esz/check.py", "validate").returncode, 0)
-        done = support.python(project, os.path.join(support.ESZ, "check.py"), "changes")  # the skill's own copy
-        self.assertEqual((done.returncode, json.loads(done.stdout)["changed"]), (0, []), done.stderr)
+        checker = os.path.join(support.ESZ, "check.py")  # the skill's own copy, as a refresh uses it
+        runs = {"validate": ["validate"], "changes": ["changes"], "accept": ["accept"]}
+        self.assertEqual(named, set(runs))  # a command that a skill names and that is not run here fails this test
+        for command in sorted(named):
+            done = support.python(project, checker, *runs[command])
+            self.assertEqual(done.returncode, 0, command + ": " + done.stderr)
+        self.assertEqual(support.python(project, checker, "chnges").returncode, 2)  # a word that is no command
+        self.assertEqual(support.python(project, os.path.join(support.ESZ, "trigger.py"), "--check").returncode, 0)
+        self.assertEqual(support.git(project, "status", "--porcelain"), "")  # none of them changed a file
+
+    def test_changes_lists_what_differs_from_the_baseline_and_writes_nothing(self):
+        folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, folder)
+        project = support.make_project(folder)
+        checker = os.path.join(support.ESZ, "check.py")
+        done = support.python(project, checker, "changes")
+        self.assertEqual((done.returncode, json.loads(done.stdout)), (0, {"state": "present", "changed": [],
+                                                                         "problems": []}), done.stderr)
         support.write(project, "app.py", support.read(project, "app.py") + "# edited\n")
         support.edit(project, "ci/verify", "python3 tests/run_tests.py", "python3 tests/run_tests.py --quick")
-        done = support.python(project, os.path.join(support.ESZ, "check.py"), "changes")
+        os.remove(os.path.join(project, ".dockerignore"))
+        done = support.python(project, checker, "changes")
         self.assertEqual((done.returncode, [(item["path"], item["group"], item["state"])
                                             for item in json.loads(done.stdout)["changed"]]),
-                         (0, [("ci/verify", "generated", "changed"), ("app.py", "inputs", "changed")]), done.stderr)
-        self.assertEqual(support.git(project, "status", "--porcelain").split(), ["M", "app.py", "M", "ci/verify"])
+                         (0, [(".dockerignore", "generated", "missing"), ("ci/verify", "generated", "changed"),
+                              ("app.py", "inputs", "changed")]), done.stderr)
+        self.assertEqual(support.git(project, "status", "--porcelain").split(),
+                         ["D", ".dockerignore", "M", "app.py", "M", "ci/verify"])
+        os.remove(os.path.join(project, ".esz", "accepted.json"))
+        done = support.python(project, checker, "changes")
+        self.assertEqual((done.returncode, json.loads(done.stdout)["state"]), (0, "absent"))
 
 
 if __name__ == "__main__":

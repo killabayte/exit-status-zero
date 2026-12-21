@@ -14,7 +14,8 @@ write them down. You do not decide for the owner, and you do not argue a decline
 ## Where the choices come from
 
 - **A written choices file.** When the operator names one, it is the owner's answer. Read it, apply it as written,
-  and ask nothing that it already answers. Report anything it leaves open as open; do not fill the gap yourself.
+  and ask nothing that it already answers. Report anything it leaves open as open. Where the rule on defaults
+  below allows one, take it, mark it `assumed`, and still list it as open; otherwise leave the gap.
 - **The owner in the session.** Otherwise ask. Put the questions in one message, shortest first, each with what the
   study found and the default you would take. Ask only what changes the pipeline.
 

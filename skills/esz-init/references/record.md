@@ -204,12 +204,12 @@ esz_step build 'sh build.sh'
 esz_image_push owners
 esz_image_digest owners
 esz_smoke owners
-esz_step sbom-owners '...the command of the step sbom-owners...'
+esz_step sbom-owners 'docker run --rm --network "container:$ESZ_REGISTRY_CONTAINER" --env SYFT_REGISTRY_INSECURE_USE_HTTP=true --env SYFT_CHECK_FOR_APP_UPDATE=false anchore/syft@sha256:1be4f32a53fdf0e20751603b88a26853044648089a017cc5cad7f5778a9fda03 scan "registry:localhost:5000/owners@$ESZ_IMAGE_DIGEST" --quiet --output spdx-json > ci-out/reports/owners.spdx.json'
 
 esz_image_push vets
 esz_image_digest vets
 esz_smoke vets
-esz_step sbom-vets '...the command of the step sbom-vets...'
+esz_step sbom-vets 'docker run --rm --network "container:$ESZ_REGISTRY_CONTAINER" --env SYFT_REGISTRY_INSECURE_USE_HTTP=true --env SYFT_CHECK_FOR_APP_UPDATE=false anchore/syft@sha256:1be4f32a53fdf0e20751603b88a26853044648089a017cc5cad7f5778a9fda03 scan "registry:localhost:5000/vets@$ESZ_IMAGE_DIGEST" --quiet --output spdx-json > ci-out/reports/vets.spdx.json'
 
 esz_finish
 ```
