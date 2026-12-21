@@ -18,9 +18,18 @@ The study is read-only, and nothing of the repository runs.
 
 - Read files. Use Git only to read what is committed, and only in this form, so that Git starts no program that
   the repository's own configuration names (a pager, a filesystem monitor, a hook, a signature check):
-  `git --no-pager -c core.fsmonitor=false -c core.hooksPath=/dev/null -c log.showSignature=false -C REPO COMMAND`,
-  where `COMMAND` is `log`, `show`, `cat-file`, `ls-files`, `ls-tree`, `for-each-ref`, `tag --list`, `branch -a`,
+
+  ```sh
+  git --no-pager -c core.fsmonitor=false -c core.hooksPath=/dev/null -c log.showSignature=false \
+    -c format.pretty=medium -C REPO COMMAND
+  ```
+
+  `COMMAND` is `log`, `show`, `cat-file`, `ls-files`, `ls-tree`, `for-each-ref`, `tag --list`, `branch -a`,
   `symbolic-ref` or `rev-parse`. Give `log -p` and `show` the options `--no-textconv --no-ext-diff`.
+- Never ask Git for a signature: it checks one with the program that the configuration names. So no
+  `--show-signature`, no `%G` placeholder and no `%(signature)` field. A format is one of Git's own names
+  (`oneline`, `short`, `medium`, `full`, `fuller`, `raw`) or a `--format=` string that you wrote yourself; any
+  other name can be an alias from the repository's configuration.
 - Do not run `git status`, `git diff` or anything else that compares the working tree with the index: such a
   command can start a filter or a monitor that the repository configures. You write nothing, so there is no state
   of yours to check. What is not committed you see by reading the files.

@@ -4,7 +4,9 @@ import glob
 import json
 import os
 import re
+import shlex
 import shutil
+import subprocess
 import tempfile
 import unittest
 
@@ -213,6 +215,73 @@ class Structure(unittest.TestCase):
         os.remove(os.path.join(project, ".esz", "accepted.json"))
         done = support.python(project, checker, "changes")
         self.assertEqual((done.returncode, json.loads(done.stdout)["state"]), (0, "absent"))
+
+    def test_changes_says_when_the_record_is_gone_and_when_nothing_could_be_compared(self):
+        # What a refresh relies on: a deleted record is a difference, and a baseline that cannot be read is
+        # reported as such, so that its empty list is not read as "nothing changed".
+        folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, folder)
+        project = support.make_project(folder)
+        checker = os.path.join(support.ESZ, "check.py")
+        os.remove(os.path.join(project, ".esz", "project.json"))
+        found = json.loads(support.python(project, checker, "changes").stdout)
+        self.assertEqual((found["state"], found["changed"]),
+                         ("present", [{"path": ".esz/project.json", "group": "generated", "state": "missing"}]))
+        baseline = support.read_json(project, ".esz/accepted.json")
+        baseline["note"] = "a field that the baseline does not have"
+        support.write(project, ".esz/accepted.json", json.dumps(baseline))
+        support.write(project, "app.py", support.read(project, "app.py") + "# edited\n")
+        done = support.python(project, checker, "changes")
+        found = json.loads(done.stdout)
+        self.assertEqual((done.returncode, found["state"], found["changed"]), (0, "invalid", []), done.stderr)
+        self.assertTrue(found["problems"])
+
+    def test_the_git_form_of_the_study_starts_no_program_that_the_configuration_names(self):
+        with open(os.path.join(support.SKILLS, "esz-study", "SKILL.md"), encoding="utf-8") as handle:
+            forms = re.findall(r"```sh\n\s*(git --no-pager [^`]*? -C REPO COMMAND)\n", handle.read())
+        self.assertEqual(len(forms), 1)
+        form = shlex.split(forms[0].replace("\\\n", " "))[:-3]  # without "-C REPO COMMAND"
+        folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, folder)
+        repo, trap, fired = os.path.join(folder, "repo"), os.path.join(folder, "trap"), os.path.join(folder, "fired")
+        support.new_repo(repo)
+        support.write(repo, ".gitattributes", "*.txt diff=trap\n")
+        support.commit(repo, "a.txt", "one\n")
+        support.commit(repo, "a.txt", "two\n")
+        # the last commit carries a signature, so that whatever asks for one has something to check
+        header, _, message = support.git(repo, "cat-file", "commit", "HEAD").partition("\n\n")
+        signed = subprocess.run(["git", "hash-object", "-t", "commit", "-w", "--stdin"], cwd=repo, encoding="utf-8",
+                                stdout=subprocess.PIPE, check=True, input=header + "\ngpgsig -----BEGIN PGP SIGNATURE"
+                                "-----\n \n fake\n -----END PGP SIGNATURE-----\n\n" + message + "\n").stdout.strip()
+        support.git(repo, "update-ref", "HEAD", signed)
+        support.git(repo, "tag", "-a", "-m", "a tag", "v1.0.0")
+        with open(trap, "w", encoding="utf-8") as handle:
+            handle.write("#!/bin/sh\necho \"$*\" >> '%s'\nexit 1\n" % fired)
+        os.chmod(trap, 0o755)
+        for key, value in (("core.fsmonitor", trap), ("core.hooksPath", folder), ("core.pager", trap),
+                           ("diff.external", trap), ("diff.trap.textconv", trap), ("gpg.program", trap),
+                           ("format.pretty", "%G? %s"), ("pretty.ours", "%G? %s"), ("log.showSignature", "true")):
+            support.git(repo, "config", key, value)
+
+        def run(prefix, *command):
+            if os.path.exists(fired):
+                os.remove(fired)
+            done = subprocess.run(list(prefix) + ["-C", repo] + list(command), stdout=subprocess.PIPE,
+                                  stderr=subprocess.PIPE, encoding="utf-8")
+            return done.returncode, os.path.exists(fired)
+
+        self.assertEqual(run(["git"], "log", "-1"), (0, True))  # the trap works: plain Git starts it
+        self.assertEqual(run(["git"], "status"), (0, True))
+        for command in (["log", "-3"], ["log", "-3", "-p", "--no-textconv", "--no-ext-diff"], ["log", "-1", "--oneline"],
+                        ["log", "-1", "--format=%H %an %s"], ["show", "--no-textconv", "--no-ext-diff", "HEAD"],
+                        ["show", "HEAD:a.txt"], ["show", "--no-textconv", "--no-ext-diff", "v1.0.0"],
+                        ["cat-file", "-p", "HEAD"], ["ls-files"], ["ls-tree", "HEAD"], ["for-each-ref"],
+                        ["tag", "--list"], ["branch", "-a"], ["symbolic-ref", "HEAD"], ["rev-parse", "HEAD"]):
+            with self.subTest(" ".join(command)):
+                self.assertEqual(run(form, *command), (0, False))
+        for command in (["log", "-1", "--show-signature"], ["log", "-1", "--format=%G?"], ["log", "-1", "--format=ours"]):
+            with self.subTest(" ".join(command)):  # what the skill forbids starts the program in this form too
+                self.assertEqual(run(form, *command), (0, True))
 
 
 if __name__ == "__main__":

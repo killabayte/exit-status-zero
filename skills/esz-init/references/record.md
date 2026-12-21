@@ -25,7 +25,8 @@ Rules that tie the fields together:
 - A check that is not `off` names its step. A check that is `off` has a `reason`.
 - A test check has `scopes`, each with report locations of its own, and no `reports` beside them. A report location
   is named once in the whole record, and it is a path inside the repository.
-- An SBOM check names its `image` and its `scope` and has exactly one report. No other kind of check names them.
+- An SBOM check names its `image`. One that is not `off` also names its `scope` and has exactly one report; one
+  that is `off` has neither. No other kind of check names them.
 - An image name is unique and is the repository of that image in the registry of a run. Several images may name one
   step, which then builds them all.
 - The rule `semver-tag` has a `tag_prefix`, which may be empty.

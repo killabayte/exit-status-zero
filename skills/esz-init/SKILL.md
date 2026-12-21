@@ -34,7 +34,8 @@ on): follow each one's instructions for its step, reading its file if your agent
 - The only programs you run before acceptance are ESZ's own, from `SKILL/assets/`: `check.py validate`,
   `check.py changes` and `trigger.py`. They read the record and the files and execute nothing of the repository.
 
-If `REPO/.esz/project.json` exists, this is a **refresh**: go to that section.
+If `REPO/.esz/project.json` or `REPO/.esz/accepted.json` exists, this is a **refresh**: go to that section. A
+repository that was accepted once does not start over because one of the two files is gone.
 
 ## Initialise
 
@@ -78,39 +79,56 @@ If `REPO/.esz/project.json` exists, this is a **refresh**: go to that section.
    dependency files, an existing Dockerfile, runtime configuration that a smoke test relies on) and one
    `--generated PATH` for a proposed `Dockerfile` or `.dockerignore`. It writes `.esz/accepted.json`.
    The record, `ci/verify`, the workflow and the files under `ci/esz/` are always listed. Given any path, the
-   command replaces both lists; given none, it keeps the lists of the previous baseline and renews the digests. So
-   at a refresh: when no path joins or leaves the baseline, run `check.py accept` without arguments. Otherwise pass
-   every path again, those of the previous `.esz/accepted.json` included, and leave out only a path whose removal
-   the accepted change shows.
+   command replaces both lists; given none, it keeps the lists of the previous baseline and renews the digests, and
+   where there is no valid previous baseline it lists those fixed files alone. So at a refresh: run
+   `check.py accept` without arguments only when `check.py changes` reported the state `present` and no path joins
+   or leaves the baseline. Otherwise pass every path again, those of the previous `.esz/accepted.json` included,
+   and leave out only a path whose removal the accepted change shows.
 3. Commit only when the operator asks, and never push.
-4. **The trial run**, when the operator wants it: it runs the repository's own build, so it happens in a disposable
-   clone of the accepted commit with nothing of the operator's in reach: no variable of the environment, and a home
-   and a Docker configuration that are new and empty, so that no stored login, token or key is found.
+4. **The trial run**, when the operator wants it. It runs the repository's own build and tests.
+   - **Where.** The run has the rights of the account that starts it: what that account can read, a program of the
+     build can read, its files and its credential store (the macOS keychain, the Windows credential manager, a
+     `pass` store) included. The environment below only keeps the tools of the build from finding a stored login
+     by themselves. So the trial has a prerequisite: no registry login, release token or key is in reach of that
+     account. An account, a virtual machine or a CI job made for the purpose meets it. For an everyday account, ask
+     the operator; where it holds such a credential, or the operator cannot say, the trial does not run there.
+   - **How.** In a disposable clone of the accepted commit, with no variable of the environment, a new home, and a
+     Docker configuration that holds one placeholder entry. An empty Docker configuration is not enough: Docker
+     then selects the credential helper of the operating system by itself and uses a login that is stored there.
 
    ```sh
    trial=$(mktemp -d) && mkdir "$trial/home" "$trial/docker"
+   printf '{"auths": {"esz.invalid": {}}}\n' > "$trial/docker/config.json"
    env -i PATH="$PATH" HOME="$trial/home" DOCKER_CONFIG="$trial/docker" \
      DOCKER_HOST="$(docker context inspect --format '{{.Endpoints.docker.Host}}')" ci/verify
    ```
 
-   `DOCKER_HOST` names the daemon of the operator's Docker context, which the empty configuration no longer knows.
+   `DOCKER_HOST` names the daemon of the operator's Docker context, which the new configuration does not know.
    The build tools start with empty caches, so this run downloads everything. Then show `ci-out/CARD.md`. A step
    that fails because your command was wrong is corrected the same way as everything else: a new diff, a new
    acceptance, a new baseline.
 
 ## Refresh
 
-The owner asked for a refresh, or the repository already has `.esz/project.json`.
+The owner asked for a refresh, or the repository already has `.esz/project.json` or `.esz/accepted.json`.
 
-1. In the repository, read only: `python3 SKILL/assets/ci/esz/check.py changes` lists every generated file and
-   build input that differs from `.esz/accepted.json`. Use the skill's copy, not the repository's.
-2. **Recover the accepted record.** When `.esz/project.json` is in that list, the file no longer says what was
-   accepted, and a digest cannot tell you: a probe that was moved, or a declined check that was deleted, looks like
-   any other record. `.esz/accepted.json` holds the SHA-256 of the accepted record under `generated`. Find the copy
-   with that digest in the history: `log --format=%H -- .esz/project.json` lists the revisions, and
-   `cat-file blob REV:.esz/project.json`, piped into `shasum -a 256` or `sha256sum`, gives the digest of each. Compare
-   that copy with the current record, field by field. If no copy has the digest, say that the accepted record is
-   not available, report the difference as unresolved, and do not guess what was accepted or declined.
+1. In the repository, read only: `python3 SKILL/assets/ci/esz/check.py changes` prints `state`, `problems` and
+   `changed`. Use the skill's copy, not the repository's. Read `state` first. Only with `present` is `changed` a
+   comparison: every generated file and build input that differs from `.esz/accepted.json` or is missing. With
+   `absent` (there is no baseline) or `invalid` (`problems` says why) nothing was compared, and an empty `changed`
+   says nothing. Then say in the proposal that the accepted state cannot be compared, take the two lists of paths
+   from the last committed copy of the baseline (`log -1 --format=%H -- .esz/accepted.json`, then
+   `cat-file blob REV:.esz/accepted.json`) or, where there is none, select them again as at an initialisation, and
+   present the complete lists for the owner to accept.
+2. **Recover the accepted record.** When `.esz/project.json` is in that list, changed or missing, the repository no
+   longer says what was accepted, and a digest cannot tell you: a probe that was moved, or a declined check that
+   was deleted, looks like any other record. `.esz/accepted.json` holds the SHA-256 of the accepted record under
+   `generated`. Find the copy with that digest in the history: `log --format=%H -- .esz/project.json` lists the
+   revisions, and `cat-file blob REV:.esz/project.json`, piped into `shasum -a 256` or `sha256sum`, gives the
+   digest of each. Compare that copy with the current record, field by field. A record that is missing is a
+   difference like any other: propose to restore that copy, or a new record that the owner accepts in its place. If
+   no copy has the digest, or no valid baseline gives one, say that the accepted record is not available, report
+   the difference as unresolved, and do not guess what was accepted or declined.
 3. Compare the commands: every `steps` entry of the record against its `esz_step` line in `ci/verify`.
 4. Compare the record with what the repository is now, as far as the differences reach: a changed build manifest,
    a new or removed unit, an image whose module, builder or smoke test no longer matches, a newer version of these
