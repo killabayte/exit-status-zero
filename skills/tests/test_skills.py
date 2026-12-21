@@ -1,6 +1,8 @@
 """The skills as files: each SKILL.md follows the Agent Skills specification and names only what
 the contract has."""
+import contextlib
 import glob
+import io
 import json
 import os
 import re
@@ -235,6 +237,28 @@ class Structure(unittest.TestCase):
         found = json.loads(done.stdout)
         self.assertEqual((done.returncode, found["state"], found["changed"]), (0, "invalid", []), done.stderr)
         self.assertTrue(found["problems"])
+
+    def test_changes_names_a_file_that_cannot_be_read_instead_of_failing(self):
+        folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, folder)
+        project = support.make_project(folder)
+        os.remove(os.path.join(project, ".esz", "project.json"))  # a difference that is met before the file
+        self.addCleanup(os.chdir, os.getcwd())
+        os.chdir(project)
+        digest = check.sha256_file
+        self.addCleanup(setattr, check, "sha256_file", digest)
+
+        def refuse(path):  # as an input that this account may not read, also where the tests run as root
+            if path == "app.py":
+                raise PermissionError(13, "Permission denied", path)
+            return digest(path)
+
+        check.sha256_file = refuse
+        printed = io.StringIO()
+        with contextlib.redirect_stdout(printed):
+            code = check.cmd_changes()
+        self.assertEqual((code, json.loads(printed.getvalue())),
+                         (0, {"state": "unreadable", "changed": [], "problems": ["app.py: Permission denied"]}))
 
     def test_the_git_form_of_the_study_starts_no_program_that_the_configuration_names(self):
         with open(os.path.join(support.SKILLS, "esz-study", "SKILL.md"), encoding="utf-8") as handle:

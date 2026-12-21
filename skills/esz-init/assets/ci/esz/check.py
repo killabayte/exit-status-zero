@@ -1679,7 +1679,12 @@ def cmd_finish(aborted):
 
 def cmd_changes():
     """Print what differs from the acceptance baseline, as JSON. It reads and writes nothing else."""
-    print(json.dumps(baseline(), indent=2, sort_keys=True))
+    try:
+        found = baseline()
+    except OSError as problem:  # a file that is there and cannot be read: nothing was compared
+        found = {"state": "unreadable", "changed": [],
+                 "problems": ["%s: %s" % (problem.filename or "a file", problem.strerror or problem)]}
+    print(json.dumps(found, indent=2, sort_keys=True))
     return 0
 
 

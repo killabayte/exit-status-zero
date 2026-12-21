@@ -117,18 +117,21 @@ The owner asked for a refresh, or the repository already has `.esz/project.json`
    comparison: every generated file and build input that differs from `.esz/accepted.json` or is missing. With
    `absent` (there is no baseline) or `invalid` (`problems` says why) nothing was compared, and an empty `changed`
    says nothing. Then say in the proposal that the accepted state cannot be compared, take the two lists of paths
-   from the last committed copy of the baseline (`log -1 --format=%H -- .esz/accepted.json`, then
-   `cat-file blob REV:.esz/accepted.json`) or, where there is none, select them again as at an initialisation, and
-   present the complete lists for the owner to accept.
+   from the last committed copy of the baseline (`log -1 --diff-filter=d --format=%H -- .esz/accepted.json`, which
+   skips a commit that deleted the file, then `cat-file blob REV:.esz/accepted.json`) or, where there is none,
+   select them again as at an initialisation, and present the complete lists for the owner to accept. With
+   `unreadable` (a file is there and could not be read; `problems` names it) stop: say which file, and refresh
+   nothing until the comparison can be made.
 2. **Recover the accepted record.** When `.esz/project.json` is in that list, changed or missing, the repository no
    longer says what was accepted, and a digest cannot tell you: a probe that was moved, or a declined check that
    was deleted, looks like any other record. `.esz/accepted.json` holds the SHA-256 of the accepted record under
-   `generated`. Find the copy with that digest in the history: `log --format=%H -- .esz/project.json` lists the
-   revisions, and `cat-file blob REV:.esz/project.json`, piped into `shasum -a 256` or `sha256sum`, gives the
-   digest of each. Compare that copy with the current record, field by field. A record that is missing is a
-   difference like any other: propose to restore that copy, or a new record that the owner accepts in its place. If
-   no copy has the digest, or no valid baseline gives one, say that the accepted record is not available, report
-   the difference as unresolved, and do not guess what was accepted or declined.
+   `generated`. Find the copy with that digest in the history:
+   `log --diff-filter=d --format=%H -- .esz/project.json` lists the revisions that hold the file, and
+   `cat-file blob REV:.esz/project.json`, piped into `shasum -a 256` or `sha256sum`, gives the digest of each.
+   Compare that copy with the current record, field by field. A record that is missing is a difference like any
+   other: propose to restore that copy, or a new record that the owner accepts in its place. If no copy has the
+   digest, or no valid baseline gives one, say that the accepted record is not available, report the difference as
+   unresolved, and do not guess what was accepted or declined.
 3. Compare the commands: every `steps` entry of the record against its `esz_step` line in `ci/verify`.
 4. Compare the record with what the repository is now, as far as the differences reach: a changed build manifest,
    a new or removed unit, an image whose module, builder or smoke test no longer matches, a newer version of these
