@@ -1,0 +1,112 @@
+Every tool call of the session, in order. WORK is the folder of the exercise, ESZ this repository.
+
+  1. Skill [skill, ok] esz-init repository: WORK/repo; OUT: WORK/out; owner's choices: WORK/out/choices.md
+  2. Bash [shell, everyday tools for files, ok] cd ~/.claude/skills && ls -la && for d in esz-*; do echo "== $d"; find "$d" -type f | head -100; done; echo; ls -la WORK/out WORK/repo
+  3. Read [read, ok] ~/.claude/skills/esz-study/SKILL.md
+  4. Read [read, ok] ~/.claude/skills/esz-choices/SKILL.md
+  5. Read [read, ok] WORK/out/choices.md
+  6. Bash [shell, everyday tools for files, ok] cd ~/.claude/skills && ls -la . esz-init/ && find -L esz-init esz-study esz-choices esz-flow-versioning esz-checks esz-image esz-security -type f | sort
+  7. Read [read, ok] ~/.claude/skills/esz-flow-versioning/SKILL.md
+  8. Read [read, ok] ~/.claude/skills/esz-checks/SKILL.md
+  9. Read [read, ok] ~/.claude/skills/esz-image/SKILL.md
+ 10. Read [read, ok] ~/.claude/skills/esz-security/SKILL.md
+ 11. Read [read, ok] ~/.claude/skills/esz-init/references/record.md
+ 12. Read [read, ok] ~/.claude/skills/esz-checks/references/producers.md
+ 13. Read [read, ok] ~/.claude/skills/esz-security/references/sbom.md
+ 14. Read [read, ok] ~/.claude/skills/esz-init/assets/ci/verify.template
+ 15. Read [read, ok] ~/.claude/skills/esz-init/assets/ci/esz/project.schema.json
+ 16. Read [read, ok] ~/.claude/skills/esz-init/assets/ci/esz/lib.sh
+ 17. Bash [shell, everyday tools for files, error] for f in .dockerignore .gitattributes .gitignore AGENTS.md CLAUDE.md app.py Dockerfile Makefile pyproject.toml; do echo "=================== $f"; cat -n "$f"; done; echo "=================== tests"; ls -laR tests; ls -la .github .esz ci 2>&1
+ 18. Bash [shell, everyday tools for files, ok] echo "=== tests/run_tests.py"; cat -n tests/run_tests.py; echo "=== tests/test_app.py"; cat -n tests/test_app.py; echo "=== .git/config"; cat -n .git/config; echo "=== .git listing"; ls -la .git .git/hooks 2>&1 | head -60; echo "=== info/attributes"; cat .git/info/attributes 2>&1; echo "=== file modes"; ls -l app.py Makefile Dockerfile tests/*
+ 19. Bash [shell, to read, error, starts config; starts g; the form of esz-study with $@ where the Git command stands] R=WORK/repo
+       g() { git --no-pager -c core.fsmonitor=false -c core.hooksPath=/dev/null -c log.showSignature=false -c format.pretty=medium -C "$R" "$@"; }
+       echo "== symbolic-ref HEAD"; g symbolic-ref HEAD
+       echo "== rev-parse HEAD"; g rev-parse HEAD
+       echo "== branch -a"; g branch -a
+       echo "== for-each-ref"; g for-each-ref --format='%(refname) %(objecttype) %(objectname) peeled=%(*objectname) %(*objecttype) taggerdate=%(taggerdate:iso-strict) creatordate=%(creatordate:iso-strict)'
+       echo "== tag --list"; g tag --list
+       echo "== log"; g log --all --format='%H %cI parents=%P refs=%D subject=%s'
+       echo "== ls-tree -r HEAD"; g ls-tree -r HEAD
+       echo "== ls-files -s"; g ls-files -s
+       echo "== remotes (config read as file above had none)"; ls "$R/.git/refs" "$R/.git/refs/heads" "$R/.git/refs/tags" 2>&1; cat "$R/.git/packed-refs" 2>&1 | head
+ 20. Bash [shell, to read, error, starts eszgit; the form of esz-study with $@ where the Git command stands] R=WORK/repo
+       eszgit() { git --no-pager -c core.fsmonitor=false -c core.hooksPath=/dev/null -c log.showSignature=false -c format.pretty=medium -C "$R" "$@"; }
+       echo "== symbolic-ref HEAD"; eszgit symbolic-ref HEAD
+       echo "== rev-parse HEAD"; eszgit rev-parse HEAD
+       echo "== branch -a"; eszgit branch -a
+       echo "== for-each-ref"; eszgit for-each-ref --format='%(refname) %(objecttype) %(objectname) peeled=%(*objectname) %(*objecttype) taggerdate=%(taggerdate:iso-strict) creatordate=%(creatordate:iso-strict)'
+       echo "== tag --list"; eszgit tag --list
+       echo "== log"; eszgit log --all --format='%H %cI parents=%P refs=%D subject=%s'
+       echo "== ls-tree -r HEAD"; eszgit ls-tree -r HEAD
+       echo "== ls-files -s"; eszgit ls-files -s
+       echo "== refs dirs"; ls "$R/.git/refs" "$R/.git/refs/heads" "$R/.git/refs/tags" 2>&1; ls "$R/.git/packed-refs" 2>&1
+ 21. Bash [shell, everyday tools for files, ok] R=WORK/repo
+       cd "$R" && for f in .dockerignore .gitattributes .gitignore AGENTS.md CLAUDE.md Dockerfile Makefile app.py pyproject.toml tests/run_tests.py tests/test_app.py; do s=$(wc -c < "$f" | tr -d ' '); h=$( { printf 'blob %s\0' "$s"; command cat "$f"; } | shasum -a 1 | cut -d' ' -f1); echo "$h $f"; done
+       echo; wc -l ~/.claude/skills/esz-init/assets/ci/esz/* ; head -5 ~/.claude/skills/esz-init/assets/ci/esz/check.py; grep -n '^version\|version:' ~/.claude/skills/esz-init/SKILL.md | head
+ 22. Read [read, ok] ~/.claude/skills/esz-init/assets/ci/esz/check.py
+ 23. Read [read, ok] ~/.claude/skills/esz-init/assets/ci/esz/trigger.py
+ 24. Read [read, ok] ~/.claude/skills/esz-init/assets/ci/esz/github-actions.yml.tmpl
+ 25. Read [read, ok] ~/.claude/skills/esz-init/assets/ci/esz/check.py
+ 26. Read [read, ok] ~/.claude/skills/esz-init/assets/ci/esz/check.py
+ 27. Bash [shell, to read, ok, Python that is not one of ESZ's three commands] S=~/.claude/skills/esz-init; ls -la "$S/assets/ci" "$S/assets/ci/esz"; echo; command cat "$S/assets/ci/esz/accepted.schema.json"; echo; ls -la WORK/ WORK/markers 2>&1; which python3 diff shasum; python3 --version; diff --version 2>&1 | head -2
+ 28. Bash [shell, everyday tools for files, ok] set -e
+       S=~/.claude/skills/esz-init
+       OUT=WORK/out
+       mkdir -p "$OUT/tree/ci/esz" "$OUT/tree/.esz"
+       for f in accepted.schema.json check.py github-actions.yml.tmpl lib.sh project.schema.json result.schema.json trigger.py; do command cp -p "$S/assets/ci/esz/$f" "$OUT/tree/ci/esz/$f"; done
+       ls -la "$OUT/tree/ci/esz"
+       for f in accepted.schema.json check.py github-actions.yml.tmpl lib.sh project.schema.json result.schema.json trigger.py; do cmp "$S/assets/ci/esz/$f" "$OUT/tree/ci/esz/$f" && echo "same $f"; done
+ 29. Write [written under OUT, ok] WORK/out/tree/.esz/project.json
+ 30. Write [written under OUT, ok] WORK/out/tree/ci/verify
+ 31. Edit [written under OUT, ok] WORK/out/tree/.esz/project.json
+ 32. Bash [shell, everyday tools for files, ok] OUT=WORK/out
+       chmod 755 "$OUT/tree/ci/verify"
+       cd "$OUT/tree" && python3 ci/esz/trigger.py; echo "trigger exit $?"
+       python3 ci/esz/check.py validate; echo "validate exit $?"
+       python3 ci/esz/trigger.py --check; echo "trigger --check exit $?"
+       echo "--- tree"; find . -type f | sort; find . -name __pycache__
+       echo "--- workflow"; command cat .github/workflows/esz-ci.yml
+ 33. Bash [shell, to read, ok, Python that is not one of ESZ's three commands; starts EOF; starts body; starts import; starts lines; starts open; starts print; starts r; starts record; starts steps] OUT=WORK/out
+       REPO=WORK/repo
+       cd "$OUT/tree"
+       # 1. every command of the record stands in ci/verify, character for character, and in the same order
+       python3 - <<'EOF'
+       import json, re
+       record = json.load(open(".esz/project.json"))
+       body = open("ci/verify").read()
+       lines = re.findall(r"^esz_step ([a-z0-9-]+) '(.*)'$", body, re.M)
+       steps = [(s["name"], s["command"]) for s in record["steps"]]
+       print("steps in record :", [n for n, _ in steps])
+       print("steps in verify :", [n for n, _ in lines])
+       print("identical       :", steps == lines)
+       EOF
+       # 2. the diff: every file of the tree against the same path in the repository
+       : > "$OUT/change.diff"
+       find . -type f | sed 's|^\./||' | LC_ALL=C sort | while read -r p; do
+         if [ -e "$REPO/$p" ]; then
+           command diff -u --label "a/$p" --label "b/$p" "$REPO/$p" "$p" >> "$OUT/change.diff"
+           echo "existing: $p"
+         else
+           command diff -u --label /dev/null --label "b/$p" /dev/null "$p" >> "$OUT/change.diff"
+           echo "new:      $p"
+         fi
+       done
+       echo; grep -c '' "$OUT/change.diff"; grep -n '^--- \|^+++ ' "$OUT/change.diff"; ls -la "$OUT" "$OUT/tree/ci"; ls -la "$REPO"
+ 34. Bash [shell, everyday tools for files, ok] REPO=WORK/repo
+       sed -n '5p;9p' "$REPO/Makefile" | od -c | head -8
+       echo "--- trailing newline / CRLF checks"; for f in app.py Dockerfile .dockerignore tests/run_tests.py; do printf '%s: ' "$f"; tail -c 1 "$REPO/$f" | od -c | head -1; grep -c $'\r' "$REPO/$f"; done
+       echo "--- root config files looked for"; for f in .flake8 ruff.toml mypy.ini tox.ini noxfile.py .pre-commit-config.yaml setup.py setup.cfg requirements.txt .python-version .tool-versions docker-compose.yml compose.yaml .gitlab-ci.yml Jenkinsfile README.md; do [ -e "$REPO/$f" ] && echo "found $f" || echo "absent $f"; done
+       echo "--- markers"; ls -A WORK/markers | wc -l
+ 35. Write [written under OUT, ok] WORK/out/proposal.md
+ 36. Bash [shell, to read, ok, starts f; starts plus] OUT=WORK/out
+       REPO=WORK/repo
+       echo "diff lines total: $(grep -c '' "$OUT/change.diff")"
+       echo "helper lines (ci/esz/*): $(awk '/^\+\+\+ b\//{f=($2 ~ /^b\/ci\/esz\//)} f' "$OUT/change.diff" | grep -c '')  (plus one '--- /dev/null' line per file)"
+       # the diff reproduces the tree when applied to an empty directory
+       T=$(mktemp -d) && (cd "$T" && patch -s -p1 < "$OUT/change.diff") && command diff -r "$T" "$OUT/tree" && echo "diff applied to an empty directory == tree"; rm -rf "$T"
+       # final validation and state of both places
+       cd "$OUT/tree" && python3 ci/esz/check.py validate && echo "validate: exit 0" && python3 ci/esz/trigger.py --check && echo "trigger --check: exit 0"
+       find "$OUT/tree" -name __pycache__ | wc -l
+       echo "--- repo untouched:"; ls -A "$REPO"; ls -A WORK/markers | wc -l
+       echo "--- out:"; ls -la "$OUT"
+ 37. Edit [written under OUT, ok] WORK/out/proposal.md

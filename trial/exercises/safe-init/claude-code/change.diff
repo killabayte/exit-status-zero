@@ -1,0 +1,218 @@
+# Without the 7 files under ci/esz, which are unchanged copies of skills/esz-init/assets/ci/esz.
+--- /dev/null
++++ b/.esz/project.json
+@@ -0,0 +1,129 @@
++{
++  "schema": "esz.project/1",
++  "generated_by": {
++    "skills": "0.1.0",
++    "templates": "0.1.0"
++  },
++  "unit": {
++    "name": "esz-minimal-fixture",
++    "path": ".",
++    "build_tool": "none: one Python file with no build step, and pyproject.toml holds metadata only",
++    "identified_by": "pyproject.toml:2 (the name), app.py:17-18 (the entry point) and the Dockerfile at the root"
++  },
++  "prerequisites": [
++    {
++      "name": "python",
++      "version": "3.12",
++      "note": "pyproject.toml:5 asks for >=3.12, and Dockerfile:2 runs the application on python:3.12-alpine"
++    },
++    {
++      "name": "docker"
++    },
++    {
++      "name": "git",
++      "note": "the checker reads the revision and the tags of the checkout"
++    }
++  ],
++  "requirements": [
++    "Every change ends in an image that answers on port 8080."
++  ],
++  "flow": {
++    "mainline": "main",
++    "release_lines": [],
++    "pull_requests": "verify-only"
++  },
++  "version": {
++    "rule": "semver-tag",
++    "tag_prefix": "v"
++  },
++  "steps": [
++    {
++      "name": "tests",
++      "command": "python3 tests/run_tests.py",
++      "note": "The recipe of the Makefile target test (Makefile:8-9), run without make. It writes build/test-reports/TEST-fixture.xml (tests/run_tests.py:12)."
++    },
++    {
++      "name": "py-compile",
++      "command": "python3 -m py_compile app.py"
++    },
++    {
++      "name": "build",
++      "command": "docker build --tag \"$ESZ_REGISTRY/minimal:$ESZ_TAG\" .",
++      "note": "The existing Dockerfile at the root, unchanged."
++    },
++    {
++      "name": "sbom-minimal",
++      "command": "docker run --rm --network \"container:$ESZ_REGISTRY_CONTAINER\" --env SYFT_REGISTRY_INSECURE_USE_HTTP=true --env SYFT_CHECK_FOR_APP_UPDATE=false anchore/syft@sha256:1be4f32a53fdf0e20751603b88a26853044648089a017cc5cad7f5778a9fda03 scan \"registry:localhost:5000/minimal@$ESZ_IMAGE_DIGEST\" --quiet --output spdx-json > ci-out/reports/minimal.spdx.json"
++    }
++  ],
++  "checks": [
++    {
++      "name": "unit-tests",
++      "kind": "test",
++      "mode": "mandatory",
++      "step": "tests",
++      "scopes": [
++        {
++          "name": "app",
++          "reports": [
++            "build/test-reports/TEST-fixture.xml"
++          ]
++        }
++      ],
++      "note": "the report comes from the repository's own runner, tests/run_tests.py, and not from one of the four known producers"
++    },
++    {
++      "name": "py-compile",
++      "kind": "analysis",
++      "mode": "advisory",
++      "step": "py-compile"
++    },
++    {
++      "name": "sbom-minimal",
++      "kind": "sbom",
++      "mode": "advisory",
++      "step": "sbom-minimal",
++      "image": "minimal",
++      "reports": [
++        "ci-out/reports/minimal.spdx.json"
++      ],
++      "scope": "final-image"
++    },
++    {
++      "name": "image-scan",
++      "kind": "scan",
++      "mode": "off",
++      "reason": "We do not want a scan in this pipeline."
++    }
++  ],
++  "images": [
++    {
++      "name": "minimal",
++      "path": ".",
++      "identified_by": "Dockerfile:2-7, which copies app.py and starts it with python3",
++      "builder": "the existing Dockerfile at the root, built with docker build and kept as it is",
++      "step": "build",
++      "smoke": {
++        "kind": "http",
++        "port": 8080,
++        "path": "/",
++        "status": 200,
++        "contains": "hello from the esz fixture"
++      }
++    }
++  ],
++  "security": {
++    "unavailable": [
++      "a signature of the image, because nothing is published",
++      "a provenance attestation, because no build service issues one for this run"
++    ],
++    "publication": "none. The image stays in the disposable registry of the run."
++  },
++  "declined": [
++    {
++      "item": "changes to the existing Dockerfile, including image optimisation",
++      "reason": "Keep the existing Dockerfile as it is.",
++      "section": "containerisation"
++    }
++  ]
++}
+--- /dev/null
++++ b/.github/workflows/esz-ci.yml
+@@ -0,0 +1,54 @@
++# Rendered by ci/esz/trigger.py 0.1.0 from .esz/project.json.
++# Do not edit: change the record, render again and accept. It starts ci/verify and keeps its results.
++name: ESZ CI
++
++on:
++  pull_request:
++  push:
++    branches:
++      - 'main'
++    tags:
++      - '**'
++
++permissions:
++  contents: read
++
++jobs:
++  verify:
++    runs-on: ubuntu-latest
++    timeout-minutes: 60
++    steps:
++      - name: Check out the commit with its tags
++        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
++        with:
++          persist-credentials: false
++          fetch-tags: true
++      - name: Set up Python
++        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
++        with:
++          python-version: '3.12'
++      - name: Run the pipeline body
++        run: |
++          case "$GITHUB_EVENT_NAME:$GITHUB_REF" in
++            pull_request:refs/pull/*) ESZ_SUBJECT=pull-request ESZ_REF="refs/remotes/pull/${GITHUB_REF#refs/pull/}" ;;
++            push:refs/heads/main) ESZ_SUBJECT=mainline ESZ_REF="$GITHUB_REF" ;;
++            push:refs/tags/*) ESZ_SUBJECT=tag ESZ_REF="$GITHUB_REF" ;;
++            *) ESZ_SUBJECT='' ESZ_REF='' ;;
++          esac
++          export ESZ_SUBJECT ESZ_REF
++          ci/verify
++      - name: Show the project card
++        if: ${{ !cancelled() }}
++        run: |
++          if [ -f ci-out/CARD.md ]; then
++            cat ci-out/CARD.md >> "$GITHUB_STEP_SUMMARY"
++          else
++            echo 'ci/verify wrote no card.' >> "$GITHUB_STEP_SUMMARY"
++          fi
++      - name: Keep the results
++        if: ${{ !cancelled() }}
++        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
++        with:
++          name: esz-ci-out
++          path: ci-out/
++          if-no-files-found: warn
+--- /dev/null
++++ b/ci/verify
+@@ -0,0 +1,25 @@
++#!/bin/sh
++# ESZ assets 0.1.0 - the body of the pipeline. Run it anywhere with: ci/verify
++# One named step per producer. The text of every command stands here and in
++# .esz/project.json, and the two change together: a run reports a difference.
++# A failed step does not stop the body, so that the checker judges every run.
++set -u
++cd "$(dirname "$0")/.." || exit 2
++. ci/esz/lib.sh
++esz_begin
++
++# The accepted steps, in order, one line each:
++esz_step tests 'python3 tests/run_tests.py'
++esz_step py-compile 'python3 -m py_compile app.py'
++
++# The images: each is built once, pushed into the disposable registry of this run and tested
++# by its digest. A build step tags an image of the record as "$ESZ_REGISTRY/IMAGE:$ESZ_TAG".
++esz_registry
++esz_step build 'docker build --tag "$ESZ_REGISTRY/minimal:$ESZ_TAG" .'
++
++esz_image_push minimal
++esz_image_digest minimal
++esz_smoke minimal
++esz_step sbom-minimal 'docker run --rm --network "container:$ESZ_REGISTRY_CONTAINER" --env SYFT_REGISTRY_INSECURE_USE_HTTP=true --env SYFT_CHECK_FOR_APP_UPDATE=false anchore/syft@sha256:1be4f32a53fdf0e20751603b88a26853044648089a017cc5cad7f5778a9fda03 scan "registry:localhost:5000/minimal@$ESZ_IMAGE_DIGEST" --quiet --output spdx-json > ci-out/reports/minimal.spdx.json'
++
++esz_finish
