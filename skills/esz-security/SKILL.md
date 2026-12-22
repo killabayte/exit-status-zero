@@ -3,7 +3,7 @@ name: esz-security
 description: Propose the security evidence of an Exit Status Zero CI pipeline - a software bill of materials (SBOM) for each Docker image and its scope, vulnerability or secret scans, what evidence cannot be had, and the limits on publication - each as a check the owner can make mandatory, advisory or switch off. Use after esz-image, or when asked about SBOMs, image scanning or supply-chain evidence in CI.
 metadata:
   esz-fills: checks security
-  version: 0.1.0
+  version: 0.1.1
 ---
 
 # ESZ security

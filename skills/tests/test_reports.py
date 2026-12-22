@@ -237,6 +237,90 @@ class ReadJUnit(unittest.TestCase):
                 self.assertEqual(check.read_junit(self.report(text)), (None, "unsupported report: " + reason))
 
 
+class PytestSubtests(unittest.TestCase):
+    """pytest counts every subtest and lists only the case that ran it."""
+    PASS = "pytest-subtests-pass.xml"
+
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.dir)
+
+    def changed(self, name, *pairs):
+        """A copy of a real report with some of its text replaced."""
+        path = os.path.join(self.dir, name)
+        with open(os.path.join(support.REPORTS, name), encoding="utf-8") as handle:
+            text = handle.read()
+        for old, new in pairs:
+            self.assertEqual(text.count(old), 1, old)
+            text = text.replace(old, new)
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(text)
+        return path
+
+    def test_each_real_report_is_read_and_the_difference_is_told(self):
+        for name, outcome, cases, unlisted in (
+                (self.PASS, "established", (3, 0, 0, 0), 6),  # two of the cases share the name test_loop
+                ("pytest-7-subtests-pass.xml", "established", (3, 0, 0, 0), 3),
+                ("pytest-subtests-fail.xml", "failed", (2, 1, 0, 0), 3),
+                ("pytest-subtests-skip.xml", "established", (1, 0, 1, 0), 3),
+                ("pytest-subtests-rerun.xml", "flaky", (2, 0, 0, 1), None),
+                ("pytest-pass.xml", "established", (2, 0, 0, 0), None)):
+            with self.subTest(name):
+                scope = scope_of(name)
+                self.assertEqual(scope["outcome"], outcome, scope["reasons"])
+                self.assertEqual(scope["cases"], dict(zip(("executed", "failed", "skipped", "flaky"), cases)))
+                self.assertEqual(scope["reports"][0].get("unlisted"), unlisted)
+        self.assertEqual(scope_of("pytest-subtests-fail.xml")["failed_cases"], ["test_breaks.test_breaks"])
+
+    def test_a_rerun_is_flaky_whatever_the_subtests_do_to_the_count(self):
+        for count in ("2", "3", "7"):  # less than the three listings, as many, and more
+            path = self.changed("pytest-subtests-rerun.xml", ('tests="3"', 'tests="%s"' % count))
+            self.assertEqual(dict(check.read_junit(path)[0]),
+                             {"test_flaky.test_flaky": "flaky", "test_flaky.test_loop": "passed"}, count)
+            self.assertEqual(judged([path])["outcome"], "flaky", count)
+
+    def test_two_cases_that_read_the_same_are_no_rerun(self):
+        path = os.path.join(self.dir, "names.xml")
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write('<testsuites name="pytest tests"><testsuite name="pytest" tests="2">'
+                         '<testcase classname="test_api" name="TestUser.test_ok"/>'
+                         '<testcase classname="test_api.TestUser" name="test_ok"/></testsuite></testsuites>')
+        self.assertEqual(check.read_junit(path), ([("test_api.TestUser.test_ok", "passed")] * 2, None))
+
+    def test_the_other_bounds_of_the_counts_stay(self):
+        skip = "pytest-subtests-skip.xml"  # two cases, one of them with two skipped subtests
+        self.assertIsNone(check.read_junit(self.changed(skip, ('tests="5"', 'tests="3"')))[1])
+        for pairs, reason in (([('tests="5"', 'tests="2"')], "declares 2 tests and shows 3"),
+                              ([('skipped="2"', 'skipped="3"')], "declares 3 skipped and shows 2"),
+                              ([('failures="0"', 'failures="1"')], "declares 1 failures and errors and shows 0")):
+            self.assertEqual(check.read_junit(self.changed(skip, *pairs)),
+                             (None, "malformed report: <testsuite> " + reason))
+        # a mark of a rerun, which pytest does not write, does not loosen them
+        path = self.changed(skip, ('tests="5"', 'tests="2"'), ('name="test_loop" time="0.005">',
+                                                               'name="test_loop" time="0.005"><flakyFailure/>'))
+        self.assertEqual(check.read_junit(path)[1], "malformed report: <testsuite> declares 2 tests and shows 3")
+        path = self.changed("pytest-empty.xml", ('tests="0"', 'tests="3"'))
+        self.assertEqual(check.read_junit(path)[1], "malformed report: <testsuite> declares 3 tests and shows 0")
+
+    def test_only_a_report_in_the_shape_of_pytest_may_count_more_than_it_lists(self):
+        named, suite, end = '<testsuites name="pytest tests">', '<testsuite name="pytest" ', "</testsuites>"
+        # the name of the suite is the project's choice, where the root has the name that pytest gives it
+        path = self.changed(self.PASS, (suite, '<testsuite name="unit" '))
+        self.assertEqual(judged([path])["outcome"], "established")
+        other = '<testsuite name="other" tests="1"><testcase classname="o" name="t"/></testsuite>'
+        for title, pairs in (
+                ("another root name", [(named, '<testsuites name="all tests">')]),
+                ("a root with counts of its own", [(named, '<testsuites name="pytest tests" tests="9">')]),
+                ("a second suite", [(end, other + end)]),
+                ("no root name and another suite name", [(named, "<testsuites>"), (suite, '<testsuite name="unit" ')]),
+                ("no root above the suite", [(named, ""), (end, "")])):
+            with self.subTest(title):
+                path = self.changed(self.PASS, *pairs)
+                self.assertEqual(check.read_junit(path)[1],
+                                 "malformed report: <testsuite> declares 9 tests and shows 3")
+                self.assertEqual(judged([path])["outcome"], "missing")
+
+
 class Freshness(unittest.TestCase):
     """Rules 2 and 4: a report counts for the step that wrote it, and only while it stays as that step left it."""
 

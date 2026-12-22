@@ -369,6 +369,10 @@
                       },
                       "kept": {
                         "type": "string"
+                      },
+                      "unlisted": {
+                        "type": "integer",
+                        "minimum": 1
                       }
                     }
                   }

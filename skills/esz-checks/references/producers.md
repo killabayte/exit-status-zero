@@ -36,6 +36,9 @@ A version pinned by the repository decides; verify every command by the first ru
   `build/test-reports/pytest.xml`.
 - Exit status 5 means no test was collected; the report then has `tests="0"` and the scope is missing.
 - Reruns (`pytest-rerunfailures`) list the case once per run.
+- Subtests (pytest 9, or the plugin `pytest-subtests`) are counted in the `tests` attribute and not listed as cases.
+  The checker reads this as it is, so do not rewrite the counts. The card says how many more pytest counted than it
+  lists. The report does not say what they were, and a case with a skipped subtest reads as skipped.
 
 ## Vitest
 

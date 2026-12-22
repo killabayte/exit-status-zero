@@ -3,7 +3,7 @@ name: esz-study
 description: Study a repository read-only for an Exit Status Zero CI pipeline and report every unit that could become a Docker image, its build tool, toolchain prerequisites, existing build, test and analysis commands, CI, Dockerfiles and release history, each with a locator. Use before proposing CI for a repository, or when asked "what does this repository build and how".
 metadata:
   esz-fills: unit prerequisites
-  version: 0.1.0
+  version: 0.1.1
 ---
 
 # ESZ study

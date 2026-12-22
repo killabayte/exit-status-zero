@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ESZ assets 0.1.0 - the checker and the card renderer of a generated pipeline.
+# ESZ assets 0.1.1 - the checker and the card renderer of a generated pipeline.
 # Copied into ci/esz/ by esz-init. Python 3.9 or later, standard library only.
 """Judge one run of ci/verify and render its card.
 
@@ -42,7 +42,7 @@ import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = "ci-out"
 PROJECT = ".esz/project.json"
@@ -547,7 +547,18 @@ def count_of(text):
     return int(text) if text and text.isascii() and text.isdigit() else None
 
 
-def contradiction(group, elements):
+def written_by_pytest(root):
+    """Whether this report has the shape that pytest writes: the exact root, and one suite in it.
+
+    pytest names the root and leaves the name of the suite to the project. Its older versions
+    (seen up to 8.0) name only the suite. Only the shape is known: what another tool wrote or
+    merged into the same shape is read as a report of pytest.
+    """
+    return root.tag == "testsuites" and len(root) == 1 and (
+        root.attrib == {"name": "pytest tests"} or not root.attrib and root[0].get("name") == "pytest")
+
+
+def contradiction(group, elements, pytest=False):
     """What a suite declares against the cases it shows: the reason it is no evidence, or None.
 
     A count is a plain number, it is never larger than what the suite shows, and without a
@@ -555,6 +566,11 @@ def contradiction(group, elements):
     from a plain count: Gradle counts a rerun that it merged into its case and shows it as a
     mark, pytest-rerunfailures lists a rerun again and counts the case once, and Surefire
     declares only the tests of its last rerun beside the marks of the earlier runs.
+
+    pytest counts every subtest as a test and shows them all in the one case that ran them: a
+    skipped one as a mark, a passed one not at all. So its count of tests has no upper bound
+    where cases are shown, and each mark of a skip was counted for itself. It writes no mark
+    of a rerun, so such a mark loosens nothing there.
     """
     declared = {}
     for name in ("tests", "failures", "errors", "skipped"):
@@ -563,16 +579,21 @@ def contradiction(group, elements):
         if value is not None and declared[name] is None:
             return "<%s> declares %s as %s, which is no number" % (group.tag, name, " ".join(value.split())[:20])
     marks = [child.tag for element in elements for child in element]
-    reruns = sum(1 for mark in marks if mark in RERUN_MARKS)
-    cases = len({(element.get("classname"), element.get("name")) for element in elements})
+    reruns = 0 if pytest else sum(1 for mark in marks if mark in RERUN_MARKS)
+    skips = {}
+    for element in elements:
+        case = (element.get("classname"), element.get("name"))
+        skips[case] = skips.get(case, 0) + len(element.findall("skipped"))
+    cases = sum(max(1, count) for count in skips.values()) if pytest else len(skips)
     most = {"tests": len(elements) + reruns,
             "failures and errors": sum(1 for mark in marks if mark in ("failure", "error")) + reruns,
-            "skipped": sum(1 for element in elements if element.find("skipped") is not None)}
+            "skipped": sum(skips.values()) if pytest else
+            sum(1 for element in elements if element.find("skipped") is not None)}
     claims = {"tests": declared["tests"] or 0,
               "failures and errors": (declared["failures"] or 0) + (declared["errors"] or 0),
               "skipped": declared["skipped"] or 0}
     for what in ("tests", "failures and errors", "skipped"):
-        if claims[what] > most[what]:
+        if claims[what] > most[what] and not (pytest and what == "tests" and elements):
             return "<%s> declares %d %s and shows %d" % (group.tag, claims[what], what, most[what])
     least = min(cases, 1) if reruns else cases
     if declared["tests"] is not None and declared["tests"] < least:
@@ -580,7 +601,7 @@ def contradiction(group, elements):
     return None
 
 
-def read_junit(path):
+def read_junit(path, report=None):
     """The cases of one report in the shape that Surefire, Failsafe, Gradle, pytest and Vitest write.
 
     Returns ([(case, state)], None) or (None, reason). The shape is one <testsuite>, or
@@ -590,7 +611,13 @@ def read_junit(path):
     failure is kept when a later listing is only skipped, and a pass after another run is
     flaky (Gradle lists the failed run first; pytest-rerunfailures lists it without a
     failure and counts it out of the suite's tests attribute; Surefire marks the case
-    with flakyFailure).
+    with flakyFailure). In a report of pytest a second listing is taken for a rerun whatever
+    the counts say, because a subtest can fill the gap that the rerun left in them.
+
+    What pytest counts beyond the cases it lists is written to report["unlisted"], the entry
+    of this report in the result. It is the difference of two numbers: the report does not
+    say what was counted. A case with a skipped subtest reads as skipped, although the test
+    around it may have passed: the report does not tell the two apart.
     """
     try:
         with open(path, "rb") as handle:
@@ -618,10 +645,11 @@ def read_junit(path):
     suites = [root] if root.tag == "testsuite" else root.findall("testsuite")
     listed = [suite.findall("testcase") for suite in suites]
     groups = list(zip(suites, listed))
+    pytest = written_by_pytest(root)
     if root.tag == "testsuites":
         groups.append((root, [element for elements in listed for element in elements]))
     for group, elements in groups:
-        trouble = contradiction(group, elements)
+        trouble = contradiction(group, elements, pytest)
         if trouble:
             return None, "malformed report: " + trouble
     cases = []
@@ -631,18 +659,22 @@ def read_junit(path):
             marks = {child.tag for child in element}
             state = ("failed" if marks & {"failure", "error"} else "skipped" if "skipped" in marks
                      else "flaky" if marks & RERUN_MARKS else "passed")
-            name = ".".join(part for part in (element.get("classname"), element.get("name")) if part)
-            runs.setdefault(name, []).append(state)
+            case = (element.get("classname"), element.get("name"))
+            name = ".".join(part for part in case if part)
+            # Two cases of pytest can read the same once their class and name are joined, and are no rerun.
+            runs.setdefault((name, case if pytest else None), []).append(state)
         declared = count_of(suite.get("tests"))
-        surplus = declared is not None and declared < len(elements)
-        for name, states in runs.items():
+        rerun = pytest or declared is not None and declared < len(elements)
+        if report is not None and pytest and declared is not None and declared > len(elements):
+            report["unlisted"] = declared - len(elements)
+        for (name, _), states in runs.items():
             final = states[-1]
-            if final == "passed" and len(states) > 1 and (surplus or set(states[:-1]) & {"failed", "flaky"}):
+            if final == "passed" and len(states) > 1 and (rerun or set(states[:-1]) & {"failed", "flaky"}):
                 final = "flaky"
             elif final == "skipped":
-                # A listing that was skipped never hides a run of the same case. Where the suite lists
-                # more than it counts, an earlier listing without a mark is a rerun and no pass.
-                earlier = ("failed", "flaky") if surplus else ("failed", "flaky", "passed")
+                # A listing that was skipped never hides a run of the same case. Where a second listing
+                # is a rerun, an earlier listing without a mark is the run that was repeated and no pass.
+                earlier = ("failed", "flaky") if rerun else ("failed", "flaky", "passed")
                 final = next((state for state in earlier if state in states), final)
             cases.append((name, final))
     return cases, None
@@ -684,7 +716,7 @@ def judge_scope(scope, claimant, seen, shared=None):
                     disputed[state].append("%s in %s" % (name, item["path"]))
         if item["state"] != "fresh":
             continue
-        cases, problem = read_junit(item["path"])
+        cases, problem = read_junit(item["path"], item)
         if problem:
             item["state"], item["problem"] = "unreadable", problem
             unusable.append("%s: %s" % (item["path"], problem))
@@ -1441,6 +1473,16 @@ def md(value):
     return text if len(text) <= 300 else text[:297] + "..."
 
 
+def scope_facts(scope):
+    """What the card says of the cases of one scope. The surplus of each report is added up: a report
+    that counts less than it lists, because of reruns, takes nothing off the others."""
+    cases, unlisted = scope["cases"], sum(item.get("unlisted", 0) for item in scope["reports"])
+    return "%s: %d ran, %d failed, %d skipped%s" % (
+        scope["name"], cases["executed"], cases["failed"], cases["skipped"],
+        ", and %d more counted than listed by pytest, as with subtests (surplus per report, added up)" % unlisted
+        if unlisted else "")
+
+
 def render_card(project, result):
     """Rule 12: fixed sections, and every line says accepted, declined or observed."""
     lines, section = [], [None]
@@ -1474,9 +1516,7 @@ def render_card(project, result):
                 check["name"], check["kind"], check["mode"], check["step"], detail,
                 " - " + md(check["note"]) if "note" in check else ""))
             seen = next(item for item in result["checks"] if item["name"] == check["name"])
-            facts = ["%s: %d ran, %d failed, %d skipped" % (scope["name"], scope["cases"]["executed"],
-                                                           scope["cases"]["failed"], scope["cases"]["skipped"])
-                     for scope in seen.get("scopes", ())]
+            facts = [scope_facts(scope) for scope in seen.get("scopes", ())]
             if seen.get("subject"):
                 facts.append("names %s, the runnable manifest of image %s (%s)"
                              % (seen["subject"], seen["image"], seen["format"]))

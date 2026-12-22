@@ -3,7 +3,7 @@ name: esz-init
 description: Set up or refresh an Exit Status Zero CI pipeline in a repository. Studies the project once, settles the owner's choices, and presents one proposal and one diff - ci/verify, .esz/project.json and a GitHub Actions trigger - for a pipeline that runs without a model and ends in a tested Docker image. Use for "set up CI with ESZ", "esz init", "generate a CI pipeline for this repository", or "refresh the ESZ pipeline".
 metadata:
   esz-fills: schema generated_by steps
-  version: 0.1.0
+  version: 0.1.1
 ---
 
 # ESZ init
