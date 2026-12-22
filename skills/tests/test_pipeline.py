@@ -25,6 +25,14 @@ def image_results(result, name="minimal"):
     return [found[key]["established"] for key in ("built_from_checkout", "digest_resolved", "smoke_passed")]
 
 
+def resolved_from(image):
+    """The digest that the checker resolved: the index around the manifest, where the builder wrote one.
+
+    Docker 29 pushes an index with the image and its provenance, Docker 20.10 the image alone.
+    """
+    return image["index"] or image["manifest"]
+
+
 class WithDocker(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.mkdtemp()
@@ -231,9 +239,9 @@ class Pipeline(WithDocker):
             pushed_later = [item.split("@")[1] for item in json.load(handle)]
         image = result["images"][0]
         self.assertEqual(len(pushed_later), 1)  # the tag was moved to another image before the smoke test
-        self.assertNotEqual(pushed_later[0], image["manifest"])
+        self.assertNotEqual(pushed_later[0], image["pushed"])
         self.assertEqual(image["smoke"]["digest"], image["manifest"])
-        self.assertEqual(image["pushed"], image["manifest"])
+        self.assertEqual(image["pushed"], resolved_from(image))
         self.assertIn("hello from the esz fixture", image["smoke"]["body_start"])
         self.assertNotIn("impostor", image["smoke"]["body_start"])
 
@@ -387,9 +395,9 @@ class SeveralImages(WithDocker):
                 result, card, images = self.run_services(path, 0)
                 with open(note, encoding="utf-8") as handle:
                     now_tagged = [item.split("@")[1] for item in json.load(handle) if "/vets@" in item]
-                self.assertEqual(now_tagged, [images["owners"]["manifest"]])  # the tag of vets was really moved
+                self.assertEqual(now_tagged, [images["owners"]["pushed"]])  # the tag of vets was really moved
                 self.assertNotEqual(images["vets"]["manifest"], images["owners"]["manifest"])
-                self.assertEqual(images["vets"]["pushed"], images["vets"]["manifest"])
+                self.assertEqual(images["vets"]["pushed"], resolved_from(images["vets"]))
                 self.assertEqual(images["vets"]["smoke"]["digest"], images["vets"]["manifest"])
                 self.assertIn("the vets service of the esz fixture", images["vets"]["smoke"]["body_start"])
                 self.assertEqual((image_results(result, "owners"), image_results(result, "vets")),
