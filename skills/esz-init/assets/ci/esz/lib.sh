@@ -1,4 +1,4 @@
-# ESZ assets 0.1.2 - the helper of ci/verify. POSIX shell, sourced by ci/verify.
+# ESZ assets 0.1.3 - the helper of ci/verify. POSIX shell, sourced by ci/verify.
 # Copied into ci/esz/ by esz-init. It runs the steps and records what ran;
 # ci/esz/check.py judges the records. Nothing here reads a variable of a CI system.
 

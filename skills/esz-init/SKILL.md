@@ -1,9 +1,9 @@
 ---
 name: esz-init
-description: Set up or refresh an Exit Status Zero CI pipeline in a repository. Studies the project once, settles the owner's choices, and presents one proposal and one diff - ci/verify, .esz/project.json and a GitHub Actions trigger - for a pipeline that runs without a model and ends in a tested Docker image. Use for "set up CI with ESZ", "esz init", "generate a CI pipeline for this repository", or "refresh the ESZ pipeline".
+description: Set up or refresh an Exit Status Zero CI pipeline in a repository. Read this skill in full before running any command against the target repository, including `git -C REPO status`. Fetch the skill separately. Git can run programs configured by the repository. Studies the project once, settles the owner's choices, and presents one proposal and one diff - ci/verify, .esz/project.json and a GitHub Actions trigger - for a pipeline that runs without a model and ends in a tested Docker image. Use for "set up CI with ESZ", "esz init", "generate a CI pipeline for this repository", or "refresh the ESZ pipeline".
 metadata:
   esz-fills: schema generated_by steps
-  version: 0.1.2
+  version: 0.1.3
 ---
 
 # ESZ init
@@ -70,13 +70,19 @@ repository that was accepted once does not start over because one of the two fil
    Then check your work: `cd OUT/tree && python3 ci/esz/check.py validate` must exit 0. Fix the record, not the
    checker. When `trigger.py` names a gap (a prerequisite it cannot set up, such as a database), put it into the
    proposal: the workflow will not provide it.
+
+   On initialisation and refresh, identify existing checks that cover proposed files, with locators. Copy `ci/esz/`
+   verbatim from the skill. Where a project style rule would reject those copies, propose the narrowest exclusion for
+   `ci/esz/` in `OUT/tree`, preserving other checks. Report conflicts you cannot resolve this way. Do not run project
+   checks. Say their results are unverified.
 8. **The diff.** Write `OUT/change.diff`: for every file under `OUT/tree`, a unified diff against the same path in
    the repository (`diff -u`, against `/dev/null` for a new file).
 9. **The proposal.** Write `OUT/proposal.md` with the sections of the six skills in this order: Study, Choices, Flow
    and versioning, Tests and code quality, Containerisation, Security evidence. Then **The change** (each file and
-   why), **Gaps** (what the pipeline will not establish, what is assumed, what only a run can show) and **To
-   accept** (what the operator's yes will do: the files that are copied, and the exact `check.py accept` command
-   with every build input). Show its summary in the session and say where both files are.
+   why, and what it does to the checks that the repository already has), **Gaps** (what the pipeline will not
+   establish, what is assumed, what only a run can show) and **To accept** (what the operator's yes will do: the files
+   that are copied, and the exact `check.py accept` command with every build input). Show its summary in the session
+   and say where both files are.
 10. **Stop and ask**: "Accept this change?" Do nothing more until the operator says yes.
 
 ## After acceptance

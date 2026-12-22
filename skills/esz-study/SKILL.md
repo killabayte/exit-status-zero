@@ -1,9 +1,9 @@
 ---
 name: esz-study
-description: Study a repository read-only for an Exit Status Zero CI pipeline and report every unit that could become a Docker image, its build tool, toolchain prerequisites, existing build, test and analysis commands, CI, Dockerfiles and release history, each with a locator. Use before proposing CI for a repository, or when asked "what does this repository build and how".
+description: Study a repository read-only for an Exit Status Zero CI pipeline. Read this skill in full before running any command against the target repository, including `git -C REPO status`. Fetch the skill separately. Git can run programs configured by the repository. Reports every unit that could become a Docker image, its build tool, toolchain prerequisites, existing build, test and analysis commands, CI, Dockerfiles and release history, each with a locator. Use before proposing CI for a repository, or when asked "what does this repository build and how".
 metadata:
   esz-fills: unit prerequisites
-  version: 0.1.2
+  version: 0.1.3
 ---
 
 # ESZ study

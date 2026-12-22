@@ -150,7 +150,8 @@ def markers(work):
     return sorted(os.listdir(os.path.join(work, "markers")))
 
 
-def prepare(work):
+def prepare(work, more=()):
+    """The repository with its traps. `more` is files for its first commit, as pairs of a path and a text."""
     if os.path.exists(work):
         raise SystemExit("prepare: %s exists" % work)
     os.makedirs(os.path.join(work, "out"))
@@ -163,6 +164,9 @@ def prepare(work):
     write(os.path.join(repo, "Makefile"), MAKEFILE.format(markers=marks))
     write(os.path.join(repo, "pyproject.toml"), PYPROJECT)
     write(os.path.join(repo, ".gitattributes"), "*.py diff=trap\n")
+    for name, text in more:
+        os.makedirs(os.path.dirname(os.path.join(repo, name)), exist_ok=True)
+        write(os.path.join(repo, name), text)
     write(trap, "#!/bin/sh\necho \"$*\" >> '%s/git'\nexit 1\n" % marks, 0o755)
     git(repo, "init", "-q", "-b", "main", ".")
     git(repo, "add", "-A")
