@@ -8,6 +8,8 @@ paths inside those containers.
 | Files | Producer |
 | --- | --- |
 | `pytest-*.xml` | pytest 9.2.0 with pytest-rerunfailures 16.7 on Python 3.12 (`--junitxml`, and `--reruns 2` for the rerun) |
+| `pytest-subtests-*.xml` | The same versions on 2026-12-22, for tests with subtests (`--reruns 2` for the rerun) |
+| `pytest-7-subtests-pass.xml` | pytest 7.4.4 with pytest-subtests 0.13.1 on Python 3.12, on 2026-12-22 |
 | `surefire-*.xml`, `failsafe-*.xml` | Maven 3.9.16 with maven-surefire-plugin and maven-failsafe-plugin 3.5.2, JUnit Jupiter 5.11.4, Java 17 (`-Dsurefire.rerunFailingTestsCount=2` for the rerun) |
 | `gradle-*.xml` | Gradle 8.11.1 with the plugin `org.gradle.test-retry` 1.6.2, JUnit Jupiter 5.11.4, Java 17 (`maxRetries = 2` for the reruns, and `mergeReruns = true` for `gradle-rerun-merged.xml`) |
 | `vitest-*.xml` | Vitest 3.2.7 on Node 22 (`--reporter=junit`, and `--retry=2` for the rerun) |
@@ -27,16 +29,20 @@ For the last two there is nothing real to keep. `surefire-zero.synthetic.xml` an
 cases removed and the counts set to zero. They stand for a report with no case that another
 configuration could leave, and no tool wrote them.
 
-Two things the reports show that the checker depends on:
+Three things the reports show that the checker depends on:
 
 - A rerun looks different in each producer: Surefire and a merged Gradle report add a
   `flakyFailure` element to the case; Gradle without merging and pytest list the case once per
-  run; and pytest counts it once in the `tests` attribute of the suite, so the attribute is lower
-  than the number of cases.
+  run; and pytest counts it once in the `tests` attribute of the suite, so without subtests the
+  attribute is lower than the number of cases.
 - `vitest-rerun.xml` shows nothing. A case that failed and then passed on a retry is written as one
   passing case, in Vitest 3.0.6 and 3.2.7 alike, and neither the JSON report nor the console says
   more. No reader of that report can find the retry, which is why a project that tests with Vitest
   gets a separate check that fails when a retry is configured.
+- pytest counts every subtest in the `tests` attribute and lists only the case that ran it. A failed or
+  skipped subtest is one more mark in that case, a passed one leaves no trace. In
+  `pytest-subtests-rerun.xml` one passed subtest makes up for the rerun that is missing in the count,
+  so the count looks as if nothing had been run again.
 
 `failsafe-summary.xml` is the summary file that Failsafe writes beside its reports. Its root is
 `failsafe-summary`, which is no test report, and the checker refuses it as one.

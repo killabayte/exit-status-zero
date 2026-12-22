@@ -153,6 +153,18 @@ class Verdict(Body):
         self.assertIn("check unit-tests: failed", result["verdict"]["not_established"][0])
         self.assertIn("- [observed] This run: NOT established - check unit-tests: failed", card)
 
+    def test_the_card_tells_what_pytest_counted_and_did_not_list(self):
+        report = os.path.join(support.REPORTS, "pytest-subtests-pass.xml")
+        self.change_record(lambda item: support.by_name(item["steps"], "unit-tests").update(
+            command="mkdir -p build/test-reports && cp %s build/test-reports/TEST-pytest.xml" % shell_quote(report)))
+        code, result, card, output = self.run_body()
+        self.assertEqual(code, 0, output)
+        self.assert_valid_result_and_card(result, card)
+        scope = support.by_name(result["checks"], "unit-tests")["scopes"][0]
+        self.assertEqual((scope["cases"]["executed"], scope["reports"][0]["unlisted"]), (3, 6))
+        self.assertIn("- [observed] `unit-tests`: established - unit: 3 ran, 0 failed, 0 skipped, and 6 more counted "
+                      "than listed by pytest, as with subtests (surplus per report, added up)", card)
+
     def test_an_advisory_failure_is_listed_and_does_not_fail_the_run(self):
         self.mode("unit-tests", "advisory")
         support.edit(self.project, "tests/test_app.py", *BREAK_ONE_TEST)

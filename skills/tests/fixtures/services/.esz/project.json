@@ -1,8 +1,8 @@
 {
   "schema": "esz.project/1",
   "generated_by": {
-    "skills": "0.1.0",
-    "templates": "0.1.0"
+    "skills": "0.1.1",
+    "templates": "0.1.1"
   },
   "unit": {
     "name": "services",
