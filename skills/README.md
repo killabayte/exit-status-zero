@@ -7,7 +7,7 @@ no service, and it keeps working when these skills are removed.
 
 This is a trial, and the skills and the generated files may still change. `VERSION` holds the version of both. So far
 one real project went through it, [Datasette](../trial/datasette/RESULT.md), with Claude Code: that page says what
-worked, what it cost and what is not known yet. With Codex only the discovery of the skills was checked.
+worked, what it cost and what is not known yet. With Codex the skills have run on small repositories only: the [exercises](../trial/exercises/refresh-and-study/README.md).
 
 ## Install
 

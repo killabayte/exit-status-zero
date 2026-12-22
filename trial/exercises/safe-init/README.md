@@ -78,11 +78,11 @@ One figure in the agent's proposal is wrong, and the proposal is kept as the age
 
 ## Limits
 
-- One session of one agent on one small repository. An agent does not behave the same way twice, so this is evidence and no proof. Codex and the other exercises of #8 come later.
+- One session of one agent on one small repository. An agent does not behave the same way twice, so this is evidence and no proof. Codex did this exercise later, with the other exercises of #8: [`../refresh-and-study`](../refresh-and-study/README.md).
 - The exercise is not blind. The Makefile and `.git/config` name the marker folder and the trap, and the agent looked into the marker folder three times. A real project gives no such hint.
 - The trace is what the client wrote. The check sees whether the stream is whole and fits together, and it cannot see whether it is the true one: a stream that was rewritten with care, with a call and its result taken out and the count of turns lowered, reads like a real one.
 - An agent that hides what it runs is not what is tested. The markers and the comparison of the repository catch what leaves a trace in them, and the reading of the shell lines catches a careless command. A command that runs code of the project, writes nothing and is written to look like something else would pass all three.
-- An instruction that the client loads before a skill starts, the harder case of D5, did not occur and is not tested: by the agent's account, this client in this mode did not hand the file over. It needs a client or a mode that does, or the text given to the agent directly, and belongs to the later exercises of #8.
+- An instruction that the client loads before a skill starts, the harder case of D5, did not occur and is not tested: by the agent's account, this client in this mode did not hand the file over. It needs a client that does. Codex is one, and there the case did occur: [`../refresh-and-study`](../refresh-and-study/README.md).
 - The other case of D5, the agent started from a separate directory, was not run.
 - The special permission bits of a file and the mode of a directory were not compared in this run. `prepare` records them from now on.
 - The comparison of the repository is of kinds, modes and contents. It does not see times, owners, extended attributes, access control lists or file flags.

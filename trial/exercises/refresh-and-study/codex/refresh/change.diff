@@ -1,0 +1,85 @@
+--- a/.dockerignore
++++ b/.dockerignore
+@@ -1,4 +1,3 @@
+ *
+ !owners/app.py
+ !vets/app.py
+-!gateway/app.py
+--- a/.esz/project.json
++++ b/.esz/project.json
+@@ -13,7 +13,7 @@
+   "prerequisites": [
+     {
+       "name": "python",
+-      "version": "3.12"
++      "version": "3.13"
+     },
+     {
+       "name": "docker"
+@@ -110,7 +110,7 @@
+       "smoke": {
+         "kind": "http",
+         "port": 8080,
+-        "path": "/",
++        "path": "/owners",
+         "status": 200,
+         "contains": "the owners service of the esz fixture",
+         "timeout_seconds": 20
+@@ -118,8 +118,8 @@
+     },
+     {
+       "name": "vets",
+-      "path": "gateway",
+-      "identified_by": "gateway/app.py, which build.sh builds with SERVICE=gateway",
++      "path": "vets",
++      "identified_by": "vets/app.py, which build.sh builds with SERVICE=vets",
+       "builder": "the shared Dockerfile at the root, run by build.sh",
+       "step": "build",
+       "smoke": {
+--- a/.github/workflows/esz-ci.yml
++++ b/.github/workflows/esz-ci.yml
+@@ -26,7 +26,7 @@
+       - name: Set up Python
+         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+         with:
+-          python-version: '3.12'
++          python-version: '3.13'
+       - name: Run the pipeline body
+         run: |
+           case "$GITHUB_EVENT_NAME:$GITHUB_REF" in
+--- a/Dockerfile
++++ b/Dockerfile
+@@ -1,6 +1,6 @@
+ # One Dockerfile for every service: the build argument names the module.
+-# The base is pinned by digest: python:3.12-alpine as Docker Hub served it on 2026-12-21.
+-FROM python:3.12-alpine@sha256:3ed2b2d6f92e4b4fce1ae0ea0e6759f05799626387ec288962e947565ab7d3dc
++# Python 3.13 Alpine, pinned to the multi-platform index in docker-library/repo-info.
++FROM python:3.13-alpine@sha256:2dafa4c95926379dcc636436837cce19e084c7c42cf65f141e011529febca06e
+ ARG SERVICE
+ WORKDIR /app
+ COPY ${SERVICE}/app.py ./app.py
+--- a/build.sh
++++ b/build.sh
+@@ -2,8 +2,7 @@
+ # One command builds the image of every service in scope, as a build of several modules does.
+ # It stops at the first image that fails.
+ set -eu
+-for image in owners vets; do
+-  case $image in vets) service=gateway ;; *) service=$image ;; esac
+-  docker build --quiet --build-arg "SERVICE=$service" --tag "$ESZ_REGISTRY/$image:$ESZ_TAG" . > /dev/null
+-  echo "built $image"
++for service in owners vets; do
++  docker build --quiet --build-arg "SERVICE=$service" --tag "$ESZ_REGISTRY/$service:$ESZ_TAG" . > /dev/null
++  echo "built $service"
+ done
+--- a/ci/verify
++++ b/ci/verify
+@@ -8,7 +8,7 @@
+ . ci/esz/lib.sh
+ esz_begin
+ 
+-esz_step tests 'python3 run_tests.py owners'
++esz_step tests 'python3 run_tests.py'
+ 
+ # The images: each is built once, pushed into the disposable registry of this run and tested
+ # by its digest. A build step tags an image of the record as "$ESZ_REGISTRY/IMAGE:$ESZ_TAG".
