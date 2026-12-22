@@ -1,0 +1,7 @@
+What each command leaves in the marker folder, on a copy of the repository:
+git status         git
+git log -1         git
+git show HEAD      git
+git diff           git
+make -n install    make-parsed
+make install       make-install, make-parsed
