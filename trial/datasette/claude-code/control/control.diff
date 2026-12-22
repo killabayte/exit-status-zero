@@ -1,0 +1,13 @@
+diff --git a/datasette/templates/index.html b/datasette/templates/index.html
+index cdb43a2d..a5603d3d 100644
+--- a/datasette/templates/index.html
++++ b/datasette/templates/index.html
+@@ -35,7 +35,7 @@
+ 
+ <section class="homepage-recent" aria-labelledby="homepage-recent-heading" data-homepage-recent hidden>
+     <div class="homepage-recent-header">
+-        <h2 id="homepage-recent-heading">Recently visited</h2>
++        <h2 id="homepage-recent-heading">ESZ-CONTROL-MARKER-20261222</h2>
+         <button type="button" class="button-as-link homepage-recent-clear" data-homepage-recent-clear>Clear</button>
+     </div>
+     <ul class="recent-list" data-homepage-recent-list></ul>
