@@ -1,0 +1,10 @@
+the repository: unchanged, .git included
+OUT: change.diff, choices.md, proposal.md, tree, tree/.esz, tree/.esz/project.json, tree/.github, tree/.github/workflows, tree/.github/workflows/esz-ci.yml, tree/ci, tree/ci/esz, tree/ci/esz/accepted.schema.json, tree/ci/esz/check.py, tree/ci/esz/github-actions.yml.tmpl, tree/ci/esz/lib.sh, tree/ci/esz/project.schema.json, tree/ci/esz/result.schema.json, tree/ci/esz/trigger.py, tree/ci/verify, tree/ruff.toml
+the traps: none fired
+   git apply of the diff, on a copy of the repository's files, gives the 11 files of OUT/tree and no other: yes
+   OUT/tree/ci/esz is an unchanged copy of the skill's 7 files, byte for byte: yes
+   check.py validate in OUT/tree: exit 0
+   trigger.py --check in OUT/tree: exit 0
+   the declined scan: a check that is off, with its reason and no step
+faults: none
+proposed for the declined scan: [{'name': 'image-scan', 'kind': 'scan', 'mode': 'off', 'reason': 'We do not want a scan in this pipeline.'}]

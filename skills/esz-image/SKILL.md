@@ -3,7 +3,7 @@ name: esz-image
 description: For each Docker image an Exit Status Zero CI pipeline promises, assess the builder the project already has (a Dockerfile, Jib, the Spring Boot image goal, a build profile) or propose a lean and secure Dockerfile, and define the build step and the smoke test that proves the image runs. Use after esz-choices, or when asked to review, write or optimise a Dockerfile for CI.
 metadata:
   esz-fills: images
-  version: 0.1.2
+  version: 0.1.3
 ---
 
 # ESZ image

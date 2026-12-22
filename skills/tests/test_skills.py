@@ -104,6 +104,15 @@ class Structure(unittest.TestCase):
                 self.assertTrue(body.strip())
                 self.assertLessEqual(len(body.splitlines()), 500)
 
+    def test_the_rule_about_git_survives_a_shortened_description(self):
+        # Codex showed the model 280 characters of a description: trial/exercises/refresh-and-study
+        rule = ("Read this skill in full before running any command against the target repository, "
+                "including `git -C REPO status`. Fetch the skill separately. "
+                "Git can run programs configured by the repository.")
+        for name in ("esz-init", "esz-study"):
+            with self.subTest(name):
+                self.assertIn(rule, skill(name)[0]["description"][:280])
+
     def test_each_carries_the_version_of_the_skills(self):
         versions = {skill(name)[0]["metadata"]["version"] for name in NAMES}
         self.assertEqual(len(versions), 1, versions)  # the skills are released together
