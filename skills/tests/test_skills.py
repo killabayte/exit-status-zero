@@ -113,6 +113,13 @@ class Structure(unittest.TestCase):
             with self.subTest(name):
                 self.assertIn(rule, skill(name)[0]["description"][:280])
 
+    def test_the_boundary_asks_for_a_temporary_directory_of_its_own(self):
+        # an agent took a fixed name in the shared place and removed a file there that was not its own: trial/jillclimb
+        text = " ".join(skill("esz-init")[1].split())
+        boundary = text[text.index("## The boundary"):text.index("## Initialise")]
+        self.assertIn("a new temporary directory outside the repository that `mktemp -d` gave you", boundary)
+        self.assertIn("change and remove only what you created", boundary)
+
     def test_the_copied_files_carry_the_license(self):
         with open(os.path.join(support.ESZ, "LICENSE"), "rb") as copy:
             with open(os.path.join(support.ESZ, *[os.pardir] * 5, "LICENSE"), "rb") as original:

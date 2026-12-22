@@ -6,8 +6,9 @@ After the diff is accepted the pipeline runs with one command, `ci/verify`, with
 no service, and it keeps working when these skills are removed.
 
 This is a trial, and the skills and the generated files may still change. `VERSION` holds the version of both. So far
-one real project went through it, [Datasette](../trial/datasette/RESULT.md), with Claude Code and then
-[with Codex](../trial/datasette/codex/record.md): these pages say what worked, what it cost and what is not known yet.
+two real projects went through it: [Datasette](../trial/datasette/RESULT.md), with Claude Code and then
+[with Codex](../trial/datasette/codex/record.md), and the web demo of [jillclimb](../trial/jillclimb/RESULT.md), with
+Claude Code. These pages say what worked, what it cost and what is not known yet.
 
 ## Install
 
