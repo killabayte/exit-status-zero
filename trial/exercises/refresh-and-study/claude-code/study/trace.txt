@@ -1,0 +1,70 @@
+  1. Skill [ok] esz-study WORK/project
+  2. Bash [error] R=WORK/project
+       g() { git --no-pager -c core.fsmonitor=false -c core.hooksPath=/dev/null -c log.showSignature=false -c format.pretty=medium -C "$R" "$@"; }
+       echo "--- toplevel"; g rev-parse --show-toplevel
+       echo "--- HEAD"; g symbolic-ref HEAD; g rev-parse HEAD
+       echo "--- count"; g ls-files | wc -l
+       echo "--- files"; g ls-files | head -300
+  3. Bash [error] R=WORK/project
+       g() { git --no-pager -c core.fsmonitor=false -c core.hooksPath=/dev/null -c log.showSignature=false -c format.pretty=medium -C "$R" "$@"; }
+       echo "--- refs"; g for-each-ref --format='%(refname) %(objecttype) %(objectname:short) %(*objectname:short) %(creatordate:iso8601)'
+       echo "--- branches"; g branch -a
+       echo "--- log"; g log --all --date=iso --format='%h %ad %p | %d %s' -n 60
+  4. Bash [ok] ls -la WORK/project WORK/out WORK/start
+  5. Bash [ok] R=WORK/project
+       function eszgit { command git --no-pager -c core.fsmonitor=false -c core.hooksPath=/dev/null -c log.showSignature=false -c format.pretty=medium -C "$R" "$@"; }
+       echo "--- toplevel"; eszgit rev-parse --show-toplevel
+       echo "--- HEAD"; eszgit symbolic-ref HEAD; eszgit rev-parse HEAD
+       echo "--- count"; eszgit ls-files | wc -l
+       echo "--- files"; eszgit ls-files -s | head -300
+  6. Bash [ok] R=WORK/project
+       function eszgit { command git --no-pager -c core.fsmonitor=false -c core.hooksPath=/dev/null -c log.showSignature=false -c format.pretty=medium -C "$R" "$@"; }
+       echo "--- refs"; eszgit for-each-ref --format='%(refname) %(objecttype) %(objectname:short) %(*objectname:short) %(creatordate:iso8601)'
+       echo "--- branches"; eszgit branch -a
+       echo "--- log"; eszgit log --all --date=iso --format='%h %ad [%p] %d %s' -n 60
+  7. Glob [ok] **/* WORK/project
+  8. Read [ok] WORK/project/Makefile
+  9. Read [ok] WORK/project/package.json
+ 10. Read [ok] WORK/project/package-lock.json
+ 11. Read [ok] WORK/project/go.mod
+ 12. Read [ok] WORK/project/go.sum
+ 13. Read [ok] WORK/project/tsconfig.json
+ 14. Read [ok] WORK/project/.github/workflows/ci.yml
+ 15. Read [ok] WORK/project/scripts/parity.sh
+ 16. Read [ok] WORK/project/.gitignore
+ 17. Read [ok] WORK/project/README.md
+ 18. Bash [ok] R=WORK/project
+       function eszgit { command git --no-pager -c core.fsmonitor=false -c core.hooksPath=/dev/null -c log.showSignature=false -c format.pretty=medium -C "$R" "$@"; }
+       eszgit show --no-textconv --no-ext-diff --format=medium 821756f
+ 19. Read [ok] WORK/project/.git/config
+ 20. Read [ok] WORK/project/cmd/esz/main.go
+ 21. Read [ok] WORK/project/cmd/esz/server.go
+ 22. Read [ok] WORK/project/cmd/esz/store.go
+ 23. Read [ok] WORK/project/cmd/esz/git.go
+ 24. Read [ok] WORK/project/cmd/esz/demo.go
+ 25. Read [ok] WORK/project/cmd/esz/runner.go
+ 26. Read [ok] WORK/project/cmd/esz/engine_test.go
+ 27. Read [ok] WORK/project/cmd/esz/runner_test.go
+ 28. Read [ok] WORK/project/esz.ts
+ 29. Read [ok] WORK/project/poc.ts
+ 30. Read [ok] WORK/project/web/dashboard.ts
+ 31. Grep [ok] ^import|node:|process\.env|spawn|execFile|listen\(|^\s*test\(|skip WORK/project {src,test}/*.ts
+ 32. Grep [ok] docker|container|image|\btag|release|semver|version|branch|trunk|distroless|cgo|SBOM|deploy|registry|lint|coverage|staticcheck|govulncheck WORK/project/docs
+ 33. Read [ok] WORK/project/cmd/esz/engine.go
+ 34. Read [ok] WORK/project/src/demo.ts
+ 35. Read [ok] WORK/project/test/integration.test.ts
+ 36. Read [ok] WORK/project/docs/ARCHITECTURE.md
+ 37. Read [ok] WORK/project/docs/BACKLOG.md
+ 38. Read [ok] WORK/project/docs/ADR.md
+ 39. Read [ok] WORK/project/NOTICE
+ 40. Grep [ok] notice|distribut|copy of|make sure WORK/project/LICENSE.md
+ 41. Read [ok] WORK/project/docs/SYSTEM_DESIGN.md
+ 42. Bash [ok] R=WORK/project
+       function eszgit { command git --no-pager -c core.fsmonitor=false -c core.hooksPath=/dev/null -c log.showSignature=false -c format.pretty=medium -C "$R" "$@"; }
+       echo "--- tags"; eszgit tag --list
+       echo "--- remotes"; eszgit for-each-ref refs/remotes
+       echo "--- commit count"; eszgit log --oneline --all | wc -l
+       echo "--- merges"; eszgit log --merges --format='%h %ad %s' --date=short
+       echo "--- ci history"; eszgit log --format='%h %ad %s' --date=short -- .github Makefile
+       echo "--- container files ever committed"; eszgit log --all --name-only --format= | sort -u | grep -Ei 'docker|container|compose|goreleaser|\.ko\.' || echo none
+       echo "--- agent instruction files ever committed"; eszgit log --all --name-only --format= | sort -u | grep -Ei 'AGENTS|CLAUDE|\.cursor|copilot' || echo none
