@@ -3,7 +3,7 @@ name: esz-study
 description: Study a repository read-only for an Exit Status Zero CI pipeline and report every unit that could become a Docker image, its build tool, toolchain prerequisites, existing build, test and analysis commands, CI, Dockerfiles and release history, each with a locator. Use before proposing CI for a repository, or when asked "what does this repository build and how".
 metadata:
   esz-fills: unit prerequisites
-  version: 0.1.1
+  version: 0.1.2
 ---
 
 # ESZ study
@@ -60,9 +60,12 @@ you looked when something is absent. Do not guess a version: quote the file that
    without it.
 3. **Existing commands.** Build, test, analysis, packaging and image commands as the repository defines them
    (Makefile targets, package scripts, Maven or Gradle lifecycle with the plugins bound to it, tox or nox sessions).
-   For each: what it runs, and what it inherits. A command inherits a check when running it also runs that check:
-   `mvn verify` runs the formatting and Checkstyle plugins bound to earlier phases, and a package script may call
-   lint before test. Name where the test reports would be written, if the configuration says.
+   For each command, give the file and line that define it (`Makefile:12`, `package.json:9`), what it runs and what it
+   inherits. For a command that only the lifecycle of the build tool defines, such as `mvn verify`, say so and cite the
+   project's declaration and the plugin bindings that matter. In a table the locator has a column of its own. A
+   command inherits a check when running it also runs that check: `mvn verify` runs the formatting and Checkstyle
+   plugins bound to earlier phases, and a package script may call lint before test. Name where the test reports would
+   be written, if the configuration says.
 4. **Existing CI.** Workflow and pipeline files, what triggers them and which of the commands above they run.
 5. **Dockerfiles and image builders.** Every Dockerfile, compose file, image plugin or build profile, with what it
    builds from and for which unit. If there is none, say that none exists.

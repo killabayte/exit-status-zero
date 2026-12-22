@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ESZ assets 0.1.1 - the checker and the card renderer of a generated pipeline.
+# ESZ assets 0.1.2 - the checker and the card renderer of a generated pipeline.
 # Copied into ci/esz/ by esz-init. Python 3.9 or later, standard library only.
 """Judge one run of ci/verify and render its card.
 
@@ -42,7 +42,7 @@ import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 
-VERSION = "0.1.1"
+VERSION = "0.1.2"
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = "ci-out"
 PROJECT = ".esz/project.json"

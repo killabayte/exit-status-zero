@@ -3,7 +3,7 @@ name: esz-checks
 description: Propose the tests and code analysis of an Exit Status Zero CI pipeline - the actual command that produces each check, what that command inherits, the scope of each test check, its mode (mandatory, advisory or off) and the reports that prove it ran. Use after esz-choices, or when asked which tests and linters CI should run and how their results are proved.
 metadata:
   esz-fills: checks
-  version: 0.1.1
+  version: 0.1.2
 ---
 
 # ESZ checks
