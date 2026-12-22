@@ -1,0 +1,11 @@
+diff --git a/ruff.toml b/ruff.toml
+--- a/ruff.toml
++++ b/ruff.toml
+@@ -2,3 +2,7 @@
+ 
+ [lint]
+ select = ["E501"]
++
++[lint.per-file-ignores]
++# Keep the vendored ESZ helpers identical to their upstream templates.
++"ci/esz/*.py" = ["E501"]
