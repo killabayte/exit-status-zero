@@ -1,0 +1,17 @@
+revision deec12a1f8b40ff342e401b9617e10eef517664e tree 5fc099b089096b690a695cbf2fdccf95ebb03a4a
+status lines before: 0
+start 2026-12-22T18:06:32Z
+end 2026-12-22T18:08:07Z
+exit of ci/verify 0
+seconds 95
+changed or untracked after: 0
+step build exit 0
+step prepare exit 0
+step ruff exit 0
+step sbom-datasette exit 0
+step test-not-serial exit 0
+step test-serial exit 0
+reports after:
+2ab5a9d550efb6f68f7547182a9e907d1c2dc6d8bff2431d3c3268f6e1804f01  ci-out/reports/not-serial.xml
+845dc67bd1abdff85f67e0e4b6d2ffdd2afdf94985faada7b67e0186a7ceee29  ci-out/reports/serial.xml
+07e7705f27b0c3bcba682ef40a12758613f0a6932b4f3bbf7756648307878659  ci-out/reports/datasette.spdx.json

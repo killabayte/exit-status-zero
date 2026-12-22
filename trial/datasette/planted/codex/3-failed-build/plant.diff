@@ -1,0 +1,23 @@
+diff --git a/ci/Dockerfile b/ci/Dockerfile
+index bd4756ff..ea7304a2 100644
+--- a/ci/Dockerfile
++++ b/ci/Dockerfile
+@@ -17,3 +17,5 @@ WORKDIR /app
+ USER 10001:10001
+ EXPOSE 8001
+ CMD ["datasette", "serve", "--host", "0.0.0.0", "--port", "8001"]
++# Planted: the build fails at its last line
++RUN exit 1
+diff --git a/ci/verify b/ci/verify
+index 0ccfa632..42852589 100755
+--- a/ci/verify
++++ b/ci/verify
+@@ -14,6 +14,8 @@ esz_step test-serial 'test -f ci-out/.prepared && test -s tests/ext.so && . ci-o
+ esz_step ruff '. ci-out/.venv/bin/activate && ruff check datasette tests'
+ 
+ esz_registry
++# Planted: an older image already has the name that the build is to give
++docker tag esz-planted/older:b "$ESZ_REGISTRY/datasette:$ESZ_TAG"
+ esz_step build 'docker build --tag "$ESZ_REGISTRY/datasette:$ESZ_TAG" --file ci/Dockerfile .'
+ esz_image_push datasette
+ esz_image_digest datasette
