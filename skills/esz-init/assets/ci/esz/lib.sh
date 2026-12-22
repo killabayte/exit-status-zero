@@ -1,6 +1,8 @@
-# ESZ assets 0.1.3 - the helper of ci/verify. POSIX shell, sourced by ci/verify.
+# ESZ assets 0.1.4 - the helper of ci/verify. POSIX shell, sourced by ci/verify.
 # Copied into ci/esz/ by esz-init. It runs the steps and records what ran;
 # ci/esz/check.py judges the records. Nothing here reads a variable of a CI system.
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Jaroslav Konstanntine Kostiannicus. The license is in ci/esz/LICENSE.
 
 ESZ_OUT=ci-out
 # What the helper sets is never inherited from the caller.

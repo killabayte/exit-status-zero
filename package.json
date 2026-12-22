@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "Local delivery evidence and approval gates for coding agents",
-  "license": "SEE LICENSE IN LICENSE.md",
+  "license": "Apache-2.0",
   "type": "module",
   "engines": { "node": ">=24.12.0" },
   "scripts": {

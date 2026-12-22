@@ -3,7 +3,7 @@ name: esz-choices
 description: Settle with the owner of a repository what its Exit Status Zero CI pipeline promises - the confirmed requirements and priorities, which unit and which images are in scope, and what is declined - and record each answer in the owner's words. Use after esz-study, or when the owner changes a requirement or declines a check.
 metadata:
   esz-fills: requirements out_of_scope declined
-  version: 0.1.3
+  version: 0.1.4
 ---
 
 # ESZ choices

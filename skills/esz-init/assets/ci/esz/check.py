@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-# ESZ assets 0.1.3 - the checker and the card renderer of a generated pipeline.
+# ESZ assets 0.1.4 - the checker and the card renderer of a generated pipeline.
 # Copied into ci/esz/ by esz-init. Python 3.9 or later, standard library only.
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Jaroslav Konstanntine Kostiannicus. The license is in ci/esz/LICENSE.
 """Judge one run of ci/verify and render its card.
 
 ci/esz/lib.sh calls these subcommands, in this order:
@@ -42,7 +44,7 @@ import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 
-VERSION = "0.1.3"
+VERSION = "0.1.4"
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = "ci-out"
 PROJECT = ".esz/project.json"
