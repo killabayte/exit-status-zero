@@ -6,8 +6,8 @@ After the diff is accepted the pipeline runs with one command, `ci/verify`, with
 no service, and it keeps working when these skills are removed.
 
 This is a trial, and the skills and the generated files may still change. `VERSION` holds the version of both. So far
-one real project went through it, [Datasette](../trial/datasette/RESULT.md), with Claude Code: that page says what
-worked, what it cost and what is not known yet. With Codex the skills have run on small repositories only: the [exercises](../trial/exercises/refresh-and-study/README.md).
+one real project went through it, [Datasette](../trial/datasette/RESULT.md), with Claude Code and then
+[with Codex](../trial/datasette/codex/record.md): these pages say what worked, what it cost and what is not known yet.
 
 ## Install
 
