@@ -705,7 +705,7 @@ def record(work, to):
     ends = r"(?=/|\s|$|[%s.]+(?:\s|$))" % after
     left = re.compile(r"(?i:[/\\](?:Users|home))(?![A-Za-z0-9_.-])"  # a folder of home folders, as a part of any path
                       # the home folder of a named user; a name that begins with a digit only before a slash, as ~200 is a number
-                      r"|(?<![\w.~/\\-])~(?:[A-Za-z_]|\w+[/\\])"
+                      r"|(?<![\w.~/\\-])~(?:[A-Za-z_]|\w[^\s/\\]*[/\\])"
                       # a step up later on a line that names a known folder, which can lead out of it; a path may hold spaces
                       r"|(?:WORK|ESZ|~|\$HOME|\$\{HOME\}).*?[/\\]\.\.(?![^/\\\s%s])" % after)
 

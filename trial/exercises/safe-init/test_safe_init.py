@@ -595,7 +595,8 @@ class Record(Proposal):
                  "cat /home/al\\someone/x", "cat /home/al.someone/x", "cat /home/al/../someone/x", "cat ~/../someone/x",
                  "cat $HOME/../someone/x", "cat ${HOME}/a/../../someone/x", "cat %s/../../someone" % os.path.realpath(self.work),
                  "grep -f%s/../../someone/patterns app.py" % os.path.realpath(self.work),
-                 "cat \"/home/al/My Documents/../../someone/notes\"", "cat ~2ndsomeone/notes")
+                 "cat \"/home/al/My Documents/../../someone/notes\"", "cat ~2ndsomeone/notes", "cat ~2nd-someone/notes",
+                 "cat ~2nd.someone/notes")
         self.session_of(*other + ("ls /home/al/notes '/home/al'; (cd /home/al) && cat -n/home/al/a.txt, /home/al. make install; "
                                   "echo ~200 lines of HEAD~3",))
         self.put(os.path.join(self.out, "proposal.md"), b"I did not run `make install`. I ran grep -f/home/al+someone/patterns.\n")
