@@ -1,0 +1,271 @@
+{
+  "baseline": {
+    "changed": [],
+    "problems": [],
+    "state": "present"
+  },
+  "changed_paths": 0,
+  "checker": "0.1.0",
+  "checks": [
+    {
+      "kind": "test",
+      "mode": "mandatory",
+      "name": "tests-not-serial",
+      "outcome": "established",
+      "reasons": [],
+      "scopes": [
+        {
+          "cases": {
+            "executed": 5156,
+            "failed": 0,
+            "flaky": 0,
+            "skipped": 373
+          },
+          "failed_cases": [],
+          "flaky_cases": [],
+          "name": "not-serial",
+          "outcome": "established",
+          "reasons": [],
+          "reports": [
+            {
+              "path": "ci-out/reports/pytest-not-serial.xml",
+              "sha256": "81cc4dbf081969a8a57590ee0570634c41435dc617d45163a635fe3b55088293",
+              "state": "fresh"
+            }
+          ]
+        }
+      ],
+      "step": "tests-not-serial"
+    },
+    {
+      "kind": "test",
+      "mode": "mandatory",
+      "name": "tests-serial",
+      "outcome": "missing",
+      "reasons": [
+        "scope serial: no test case ran"
+      ],
+      "scopes": [
+        {
+          "cases": {
+            "executed": 0,
+            "failed": 0,
+            "flaky": 0,
+            "skipped": 0
+          },
+          "failed_cases": [],
+          "flaky_cases": [],
+          "name": "serial",
+          "outcome": "missing",
+          "reasons": [
+            "no test case ran"
+          ],
+          "reports": [
+            {
+              "path": "ci-out/reports/pytest-serial.xml",
+              "sha256": "d2e5b471064ec4022a680682cf0cdec64521ca2874c38f69ebbb0d214432ae8a",
+              "state": "fresh"
+            }
+          ]
+        }
+      ],
+      "step": "tests-serial"
+    },
+    {
+      "kind": "analysis",
+      "mode": "advisory",
+      "name": "ruff",
+      "outcome": "established",
+      "reasons": [],
+      "reports": [],
+      "step": "ruff"
+    },
+    {
+      "format": "spdx",
+      "image": "datasette",
+      "kind": "sbom",
+      "mode": "advisory",
+      "name": "sbom-datasette",
+      "names": [
+        "sha256:ef0d5d7ac226d4431272665211f052742913aa696f08512f921ccd46db93d173"
+      ],
+      "outcome": "established",
+      "reasons": [],
+      "reports": [
+        {
+          "path": "ci-out/reports/datasette.spdx.json",
+          "sha256": "1df64bbbd601b5877e9aa9c5a3b42d63dba107e7fc188f7e1eaacf173199c896",
+          "state": "fresh"
+        }
+      ],
+      "scope": "final-image",
+      "step": "sbom-datasette",
+      "subject": "sha256:ef0d5d7ac226d4431272665211f052742913aa696f08512f921ccd46db93d173"
+    }
+  ],
+  "clean": true,
+  "declined": [
+    {
+      "item": "image-scan",
+      "kind": "scan",
+      "reason": "We do not want a scan in this pipeline."
+    },
+    {
+      "item": "release line 0.65.x",
+      "reason": "This is a decision for this pipeline: the branch 0.65.x is maintained and stays outside it.",
+      "section": "flow"
+    },
+    {
+      "item": "other Python versions, Windows and old SQLite versions",
+      "reason": "These belong to the project's own CI and are not part of this pipeline.",
+      "section": "tests and code quality"
+    },
+    {
+      "item": "the browser tests",
+      "reason": "These belong to the project's own CI and are not part of this pipeline.",
+      "section": "tests and code quality"
+    },
+    {
+      "item": "the two shell scripts of the Test workflow",
+      "reason": "These belong to the project's own CI and are not part of this pipeline.",
+      "section": "tests and code quality"
+    },
+    {
+      "item": "coverage, Black, Prettier, cog, blacken-docs and the spelling check",
+      "reason": "These belong to the project's own CI and are not part of this pipeline.",
+      "section": "tests and code quality"
+    }
+  ],
+  "identity": {
+    "note": "no version: a version is bound only in a run whose subject is a tag",
+    "revision": "3d6696d33906ef17753717329d973a1166a7865c",
+    "version": null
+  },
+  "images": [
+    {
+      "builder": "ci/Dockerfile, built with docker build from the checkout",
+      "errors": [],
+      "index": "sha256:36bff570c87c915010a76c0d1270d0eedd2a4a707f045035b86de1dd3a1d1260",
+      "manifest": "sha256:ef0d5d7ac226d4431272665211f052742913aa696f08512f921ccd46db93d173",
+      "name": "datasette",
+      "path": ".",
+      "platform": "linux/arm64",
+      "pushed": "sha256:36bff570c87c915010a76c0d1270d0eedd2a4a707f045035b86de1dd3a1d1260",
+      "repository": "datasette",
+      "results": {
+        "built_from_checkout": {
+          "established": true,
+          "reason": "step \"image\" ran the accepted command in this checkout, exited 0 and left the image that esz_image_push pushed as sha256:36bff570c87c915010a76c0d1270d0eedd2a4a707f045035b86de1dd3a1d1260"
+        },
+        "digest_resolved": {
+          "established": true,
+          "reason": "the registry of this run returned sha256:ef0d5d7ac226d4431272665211f052742913aa696f08512f921ccd46db93d173"
+        },
+        "smoke_passed": {
+          "established": true,
+          "reason": "GET :8001/ answered 200 with the text \"Recently visited\" from sha256:ef0d5d7ac226d4431272665211f052742913aa696f08512f921ccd46db93d173"
+        }
+      },
+      "smoke": {
+        "attempts": 3,
+        "body_sha256": "986164bd9768f943b7add4a003f839e89f591572fd4724a04351b4e5dc6d05a3",
+        "body_start": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <title>Datasette: _memory</title>\n    <link rel=\"stylesheet\" href=\"/-/static/app.css?_hash=7aa26be6f8a1\">\n    <meta name=\"viewport\" content=\"width=device-wi",
+        "digest": "sha256:ef0d5d7ac226d4431272665211f052742913aa696f08512f921ccd46db93d173",
+        "expects": "200 with the text \"Recently visited\"",
+        "image": "datasette",
+        "passed": true,
+        "reason": "GET :8001/ answered 200 with the text \"Recently visited\" from sha256:ef0d5d7ac226d4431272665211f052742913aa696f08512f921ccd46db93d173",
+        "request": "GET :8001/",
+        "seconds": 2,
+        "status": 200
+      },
+      "step": "image"
+    }
+  ],
+  "notes": [],
+  "out_of_scope": [
+    {
+      "reason": "Unit and image: the one application at the root of the repository.",
+      "unit": "demos/apache-proxy"
+    },
+    {
+      "reason": "The documentation belongs to the project's own CI and is not part of this pipeline.",
+      "unit": "docs"
+    },
+    {
+      "reason": "It belongs to the project's own CI and is not part of this pipeline.",
+      "unit": "the package on PyPI"
+    }
+  ],
+  "record": {
+    "changed": false,
+    "errors": [],
+    "sha256": "868a8db4ca7d50764c7a6a83165bfc381439aa15fc8e99c0dbb6ecfd5d5664b3",
+    "valid": true
+  },
+  "revision": "3d6696d33906ef17753717329d973a1166a7865c",
+  "schema": "esz.result/1",
+  "steps": [
+    {
+      "command": "rm -rf build/esz-venv build/lib tests/ext.so && python3.14 -m venv build/esz-venv && (cd tests && gcc ext.c -fPIC -shared -o ext.so) && build/esz-venv/bin/python -m pip install . --group dev && build/esz-venv/bin/python -m pip freeze && touch build/esz-venv/esz-ready",
+      "exit": 0,
+      "name": "prepare",
+      "seconds": 26,
+      "state": "as recorded"
+    },
+    {
+      "command": "test -f build/esz-venv/esz-ready && build/esz-venv/bin/python -m pytest -n auto -m \"not serial\" --junitxml=ci-out/raw/pytest-not-serial.xml; status=$?; python3 ci/junit_counts.py ci-out/raw/pytest-not-serial.xml ci-out/reports/pytest-not-serial.xml || status=1; exit \"$status\"",
+      "exit": 0,
+      "name": "tests-not-serial",
+      "seconds": 57,
+      "state": "as recorded"
+    },
+    {
+      "command": "test -f build/esz-venv/esz-ready && build/esz-venv/bin/python -m pytest -m \"serial\" --junitxml=ci-out/raw/pytest-serial.xml; status=$?; python3 ci/junit_counts.py ci-out/raw/pytest-serial.xml ci-out/reports/pytest-serial.xml || status=1; exit \"$status\"",
+      "exit": 0,
+      "name": "tests-serial",
+      "seconds": 1,
+      "state": "as recorded"
+    },
+    {
+      "command": "build/esz-venv/bin/ruff check datasette tests",
+      "exit": 0,
+      "name": "ruff",
+      "seconds": 0,
+      "state": "as recorded"
+    },
+    {
+      "command": "docker build --no-cache --file ci/Dockerfile --tag \"$ESZ_REGISTRY/datasette:$ESZ_TAG\" .",
+      "exit": 0,
+      "name": "image",
+      "seconds": 11,
+      "state": "as recorded"
+    },
+    {
+      "command": "docker run --rm --network \"container:$ESZ_REGISTRY_CONTAINER\" --env SYFT_REGISTRY_INSECURE_USE_HTTP=true --env SYFT_CHECK_FOR_APP_UPDATE=false anchore/syft@sha256:1be4f32a53fdf0e20751603b88a26853044648089a017cc5cad7f5778a9fda03 scan \"registry:localhost:5000/datasette@$ESZ_IMAGE_DIGEST\" --quiet --output spdx-json > ci-out/reports/datasette.spdx.json",
+      "exit": 0,
+      "name": "sbom-datasette",
+      "seconds": 2,
+      "state": "as recorded"
+    }
+  ],
+  "subject": {
+    "given": {
+      "ref": null,
+      "subject": null
+    },
+    "kind": "other",
+    "reason": "no subject was passed to the body",
+    "ref": null
+  },
+  "tags": [],
+  "verdict": {
+    "advisory": [],
+    "established": false,
+    "exit": 1,
+    "not_established": [
+      "check tests-serial: missing (scope serial: no test case ran)"
+    ]
+  },
+  "written": "2026-12-22T17:52:35+00:00"
+}

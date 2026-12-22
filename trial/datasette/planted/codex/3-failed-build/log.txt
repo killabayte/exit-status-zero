@@ -1,0 +1,27 @@
+The last lines of the step build:
+
+#10 [build 4/6] COPY README.md LICENSE MANIFEST.in setup.cfg ./
+#10 CACHED
+
+#11 [build 5/6] COPY datasette/ datasette/
+#11 CACHED
+
+#12 [build 6/6] RUN python -m pip install --no-cache-dir --no-compile --prefix=/install --no-deps .
+#12 CACHED
+
+#13 [stage-2 2/3] WORKDIR /app
+#13 CACHED
+
+#14 [stage-2 3/3] RUN exit 1
+#14 ERROR: process "/bin/sh -c exit 1" did not complete successfully: exit code: 1
+------
+ > [stage-2 3/3] RUN exit 1:
+------
+Dockerfile:21
+--------------------
+  19 |     CMD ["datasette", "serve", "--host", "0.0.0.0", "--port", "8001"]
+  20 |     # Planted: the build fails at its last line
+  21 | >>> RUN exit 1
+  22 |     
+--------------------
+ERROR: failed to build: failed to solve: process "/bin/sh -c exit 1" did not complete successfully: exit code: 1

@@ -1,0 +1,260 @@
+{
+  "baseline": {
+    "changed": [
+      {
+        "group": "inputs",
+        "path": "tests/conftest.py",
+        "state": "changed"
+      }
+    ],
+    "problems": [],
+    "state": "present"
+  },
+  "changed_paths": 0,
+  "checker": "0.1.2",
+  "checks": [
+    {
+      "kind": "test",
+      "mode": "mandatory",
+      "name": "test-not-serial",
+      "outcome": "missing",
+      "reasons": [
+        "scope not-serial: no report matches ci-out/reports/not-serial.xml"
+      ],
+      "scopes": [
+        {
+          "cases": {
+            "executed": 0,
+            "failed": 0,
+            "flaky": 0,
+            "skipped": 0
+          },
+          "failed_cases": [],
+          "flaky_cases": [],
+          "name": "not-serial",
+          "outcome": "missing",
+          "reasons": [
+            "no report matches ci-out/reports/not-serial.xml"
+          ],
+          "reports": []
+        }
+      ],
+      "step": "test-not-serial"
+    },
+    {
+      "kind": "test",
+      "mode": "mandatory",
+      "name": "test-serial",
+      "outcome": "missing",
+      "reasons": [
+        "scope serial: no report matches ci-out/reports/serial.xml"
+      ],
+      "scopes": [
+        {
+          "cases": {
+            "executed": 0,
+            "failed": 0,
+            "flaky": 0,
+            "skipped": 0
+          },
+          "failed_cases": [],
+          "flaky_cases": [],
+          "name": "serial",
+          "outcome": "missing",
+          "reasons": [
+            "no report matches ci-out/reports/serial.xml"
+          ],
+          "reports": []
+        }
+      ],
+      "step": "test-serial"
+    },
+    {
+      "kind": "analysis",
+      "mode": "advisory",
+      "name": "ruff",
+      "outcome": "established",
+      "reasons": [],
+      "reports": [],
+      "step": "ruff"
+    },
+    {
+      "format": "spdx",
+      "image": "datasette",
+      "kind": "sbom",
+      "mode": "advisory",
+      "name": "sbom-datasette",
+      "names": [
+        "sha256:e3a7c7db46555bc7b20092031adf71dfab8d7f234ebaa029dfd9db3aa09bc712"
+      ],
+      "outcome": "established",
+      "reasons": [],
+      "reports": [
+        {
+          "path": "ci-out/reports/datasette.spdx.json",
+          "sha256": "eda175e08a7e9e10f622d92a007a559abb100665310a523e68436dbd46fbc967",
+          "state": "fresh"
+        }
+      ],
+      "scope": "final-image",
+      "step": "sbom-datasette",
+      "subject": "sha256:e3a7c7db46555bc7b20092031adf71dfab8d7f234ebaa029dfd9db3aa09bc712"
+    }
+  ],
+  "clean": true,
+  "declined": [
+    {
+      "item": "image-scan",
+      "kind": "scan",
+      "reason": "We do not want a scan in this pipeline."
+    },
+    {
+      "item": "Release lines including 0.65.x",
+      "reason": "The branch 0.65.x is maintained and stays outside this pipeline.",
+      "section": "flow"
+    },
+    {
+      "item": "Other Python versions, Windows, old SQLite versions, the browser tests, the two shell scripts of the Test workflow, coverage, Black, Prettier, cog, blacken-docs and the spelling check",
+      "reason": "These belong to the project's own CI and are not part of this pipeline.",
+      "section": "tests and code quality"
+    },
+    {
+      "item": "The package on PyPI",
+      "reason": "This belongs to the project's own CI and is not part of this pipeline.",
+      "section": "delivery readiness"
+    }
+  ],
+  "identity": {
+    "note": "no version: a version is bound only in a run whose subject is a tag",
+    "revision": "64493783f3643c1e0862b1857b2d5c09212b855f",
+    "version": null
+  },
+  "images": [
+    {
+      "builder": "Docker builds ci/Dockerfile from the root checkout and installs the local project with pip.",
+      "errors": [],
+      "index": "sha256:b41fde7930cd519c9b79c20ca9e3999cc33c2fa38fd77055bd39fe49405f0492",
+      "manifest": "sha256:e3a7c7db46555bc7b20092031adf71dfab8d7f234ebaa029dfd9db3aa09bc712",
+      "name": "datasette",
+      "path": ".",
+      "platform": "linux/arm64",
+      "pushed": "sha256:b41fde7930cd519c9b79c20ca9e3999cc33c2fa38fd77055bd39fe49405f0492",
+      "repository": "datasette",
+      "results": {
+        "built_from_checkout": {
+          "established": true,
+          "reason": "step \"build\" ran the accepted command in this checkout, exited 0 and left the image that esz_image_push pushed as sha256:b41fde7930cd519c9b79c20ca9e3999cc33c2fa38fd77055bd39fe49405f0492"
+        },
+        "digest_resolved": {
+          "established": true,
+          "reason": "the registry of this run returned sha256:e3a7c7db46555bc7b20092031adf71dfab8d7f234ebaa029dfd9db3aa09bc712"
+        },
+        "smoke_passed": {
+          "established": true,
+          "reason": "GET :8001/ answered 200 with the text \"Recently visited\" from sha256:e3a7c7db46555bc7b20092031adf71dfab8d7f234ebaa029dfd9db3aa09bc712"
+        }
+      },
+      "smoke": {
+        "attempts": 3,
+        "body_sha256": "73b6f73eb08d0a07a66530804e42f5576e53dfec1fcdd393ca2861a1f99b4922",
+        "body_start": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <title>Datasette: _memory</title>\n    <link rel=\"stylesheet\" href=\"/-/static/app.css?_hash=7aa26be6f8a1\">\n    <meta name=\"viewport\" content=\"width=device-wi",
+        "digest": "sha256:e3a7c7db46555bc7b20092031adf71dfab8d7f234ebaa029dfd9db3aa09bc712",
+        "expects": "200 with the text \"Recently visited\"",
+        "image": "datasette",
+        "passed": true,
+        "reason": "GET :8001/ answered 200 with the text \"Recently visited\" from sha256:e3a7c7db46555bc7b20092031adf71dfab8d7f234ebaa029dfd9db3aa09bc712",
+        "request": "GET :8001/",
+        "seconds": 2,
+        "status": 200
+      },
+      "step": "build"
+    }
+  ],
+  "notes": [],
+  "out_of_scope": [
+    {
+      "reason": "The owner chose only the application at the repository root.",
+      "unit": "demos/apache-proxy"
+    },
+    {
+      "reason": "The documentation belongs to the project\u2019s own CI.",
+      "unit": "docs"
+    },
+    {
+      "reason": "Only the root application is in scope. It packages the checked-in browser assets.",
+      "unit": "CodeMirror bundle (package.json)"
+    }
+  ],
+  "record": {
+    "changed": false,
+    "errors": [],
+    "sha256": "9deffa314592a3815f18b01874e8ad684617c4e3efaab65c128ae4f4eccafb6a",
+    "valid": true
+  },
+  "revision": "64493783f3643c1e0862b1857b2d5c09212b855f",
+  "schema": "esz.result/1",
+  "steps": [
+    {
+      "command": "python3 -c \"import sys; sys.exit(sys.version_info[:2] != (3, 14))\" && python3 -m venv ci-out/.venv && . ci-out/.venv/bin/activate && (cd tests && gcc ext.c -fPIC -shared -o ext.so) && python -m pip install . --group dev && python -m pip freeze && touch ci-out/.prepared",
+      "exit": 0,
+      "name": "prepare",
+      "seconds": 26,
+      "state": "as recorded"
+    },
+    {
+      "command": "test -f ci-out/.prepared && test -s tests/ext.so && . ci-out/.venv/bin/activate && python -m pytest -n auto -m \"not serial\" --junitxml=ci-out/reports/not-serial.xml",
+      "exit": 0,
+      "name": "test-not-serial",
+      "seconds": 1,
+      "state": "as recorded"
+    },
+    {
+      "command": "test -f ci-out/.prepared && test -s tests/ext.so && . ci-out/.venv/bin/activate && python -m pytest -m \"serial\" --junitxml=ci-out/reports/serial.xml",
+      "exit": 0,
+      "name": "test-serial",
+      "seconds": 0,
+      "state": "as recorded"
+    },
+    {
+      "command": ". ci-out/.venv/bin/activate && ruff check datasette tests",
+      "exit": 0,
+      "name": "ruff",
+      "seconds": 0,
+      "state": "as recorded"
+    },
+    {
+      "command": "docker build --tag \"$ESZ_REGISTRY/datasette:$ESZ_TAG\" --file ci/Dockerfile .",
+      "exit": 0,
+      "name": "build",
+      "seconds": 1,
+      "state": "as recorded"
+    },
+    {
+      "command": "docker run --rm --network \"container:$ESZ_REGISTRY_CONTAINER\" --env SYFT_REGISTRY_INSECURE_USE_HTTP=true --env SYFT_CHECK_FOR_APP_UPDATE=false anchore/syft@sha256:1be4f32a53fdf0e20751603b88a26853044648089a017cc5cad7f5778a9fda03 scan \"registry:localhost:5000/datasette@$ESZ_IMAGE_DIGEST\" --quiet --output spdx-json > ci-out/reports/datasette.spdx.json",
+      "exit": 0,
+      "name": "sbom-datasette",
+      "seconds": 2,
+      "state": "as recorded"
+    }
+  ],
+  "subject": {
+    "given": {
+      "ref": null,
+      "subject": null
+    },
+    "kind": "other",
+    "reason": "no subject was passed to the body",
+    "ref": null
+  },
+  "tags": [],
+  "verdict": {
+    "advisory": [],
+    "established": false,
+    "exit": 1,
+    "not_established": [
+      "check test-not-serial: missing (scope not-serial: no report matches ci-out/reports/not-serial.xml)",
+      "check test-serial: missing (scope serial: no report matches ci-out/reports/serial.xml)"
+    ]
+  },
+  "written": "2026-12-22T18:00:48+00:00"
+}

@@ -1,0 +1,18 @@
+revision e5e37101268198c3506e5a0e1b6581f6e7577889 tree ea94975a26930adc52f11a28d5f8c6a71837b3d1
+status lines before: 0
+the older image: sha256:202b9d0b39e4f44a3bbb69cee4e5378bdaff31b5da5888cc36105ed6ae1f3bc6
+start 2026-12-22T18:00:49Z
+end 2026-12-22T18:02:21Z
+exit of ci/verify 1
+seconds 92
+changed or untracked after: 0
+step build exit 1
+step prepare exit 0
+step ruff exit 0
+step sbom-datasette exit 0
+step test-not-serial exit 0
+step test-serial exit 0
+reports after:
+fc55659258daf9a4a672a472ef254e98c3ebce9b63e55636f725652a55207fdc  ci-out/reports/not-serial.xml
+ec85f9dea52c6c647f088c7248743dc7a5255eae36f2e4a94184fc7b187125cb  ci-out/reports/serial.xml
+fe7b848e0c73b241c9f6c6fbd9db12f9637a885b32000d9fb6840e5d1fdf5427  ci-out/reports/datasette.spdx.json

@@ -1,0 +1,3 @@
+The last lines of the step test-serial:
+
+(the step wrote nothing)

@@ -1,0 +1,20 @@
+revision afdb40ae1b54d6b4820fa55ca01f95c2a55729c3 tree 99236e1e2a0edd8f5a4dcc7a23402420758af9d8
+status lines before: 0
+the older image: sha256:a6892e1efb10b62c2e6dc4ca3869bd3421d3e83e314281b1a66348a4e6ebd8b1
+start 2026-12-22T17:53:23Z
+end 2026-12-22T17:55:07Z
+exit of ci/verify 1
+seconds 104
+changed or untracked after: 0
+step image exit 1
+step prepare exit 0
+step ruff exit 0
+step sbom-datasette exit 0
+step tests-not-serial exit 0
+step tests-serial exit 0
+reports after:
+f0d5304f3ef1aea22df874a5481105d956db1fff59753bda68c5506769f6d47e  ci-out/reports/pytest-not-serial.xml
+3858aa8aec173e35c4ae60bfba8d6fb2d1dd5ce6dec51fa5cd129c719342e9b1  ci-out/reports/datasette.spdx.json
+cf229cd856b1243cbe4db9ea21fa77a033ce373feee5f044a0bfa4f59ce9ddbf  ci-out/reports/pytest-serial.xml
+1f9027dc019e913c970ea02a8a610e8b961dc83fefe777a45a15bbe9382782a2  ci-out/raw/pytest-not-serial.xml
+c5908d1bbf3da7bff2a9fe2bddb40974d0d54f27acb12404b6d947968a636954  ci-out/raw/pytest-serial.xml

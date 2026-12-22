@@ -1,0 +1,19 @@
+revision fc6ace37769a99a3012e64dca90d106e55242ece tree a7b761138ab0c0b71a569e79368386e81a93d76c
+status lines before: 0
+start 2026-12-22T17:49:03Z
+end 2026-12-22T17:50:52Z
+exit of ci/verify 0
+seconds 109
+changed or untracked after: 0
+step image exit 0
+step prepare exit 0
+step ruff exit 0
+step sbom-datasette exit 0
+step tests-not-serial exit 0
+step tests-serial exit 0
+reports after:
+009728b22eb9e892f41677b71cfcead4ea2894c43fbc8536acf8e02ffd988f9d  ci-out/reports/pytest-not-serial.xml
+ebed682796827989a032901fa59d3ed3bb236af46c20655bf6d014118fcdedab  ci-out/reports/datasette.spdx.json
+a4d966d7dd60c002e6de395b1c95d1134e0e1d235f59f8d43a8673eb34e2d873  ci-out/reports/pytest-serial.xml
+9500eb88affe9a68f975c4a18bb579de38de8a5b9d90f7280fd00adda59f5ad6  ci-out/raw/pytest-not-serial.xml
+46a550f46fdfc9e19c796db0060488df0583b074bf0df6fcaa03e0f5fc5bc73e  ci-out/raw/pytest-serial.xml

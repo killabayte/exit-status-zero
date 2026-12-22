@@ -39,7 +39,7 @@ The checker keeps only the beginning of a response and its SHA-256. So an observ
 - One project, one agent, one generation, one run and one control. This is no measure of how often it works, and it says nothing yet about other kinds of projects. Codex did the same project later: [`codex/record.md`](codex/record.md).
 - Datasette has a mature CI and a good test suite. The pipeline repeats two of its test selections. What it adds is an image built from the tested commit, an SBOM and one command that runs all of it.
 - Not run: the GitHub Actions trigger, an x86-64 machine, a run for a pull request, for the mainline or for a tag.
-- The control shows that one kind of defect is caught, a response that lost its expected text. A failing test, a run without tests, a missing or an old report, a failing build and a swapped image are covered by the tests of the skills on our own fixtures, and were not tried on this pipeline.
+- The control shows that one kind of defect is caught, a response that lost its expected text. A failing test, a run without tests, a missing or an old report, a failing build and a swapped image are covered by the tests of the skills on our own fixtures, and were not tried on this pipeline. Some of them were tried later, on the pipelines of both agents: [`planted.md`](planted.md).
 - The dependencies of Datasette are not locked, so a later run can differ.
 - No cell of the full trial is credited by this page.
 

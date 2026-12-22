@@ -1,0 +1,23 @@
+diff --git a/ci/Dockerfile b/ci/Dockerfile
+index 7a90b56b..ae226ae8 100644
+--- a/ci/Dockerfile
++++ b/ci/Dockerfile
+@@ -15,3 +15,5 @@ COPY --from=build /install /usr/local
+ USER datasette
+ EXPOSE 8001
+ CMD ["datasette", "serve", "--host", "0.0.0.0", "--port", "8001"]
++# Planted: the build fails at its last line
++RUN exit 1
+diff --git a/ci/verify b/ci/verify
+index aaf3ed46..9caa6946 100755
+--- a/ci/verify
++++ b/ci/verify
+@@ -16,6 +16,8 @@ esz_step ruff 'build/esz-venv/bin/ruff check datasette tests'
+ 
+ # The image: built once, pushed into the disposable registry of this run and tested by its digest.
+ esz_registry
++# Planted: an older image already has the name that the build is to give
++docker tag esz-planted/older:a "$ESZ_REGISTRY/datasette:$ESZ_TAG"
+ esz_step image 'docker build --no-cache --file ci/Dockerfile --tag "$ESZ_REGISTRY/datasette:$ESZ_TAG" .'
+ esz_image_push datasette
+ esz_image_digest datasette
