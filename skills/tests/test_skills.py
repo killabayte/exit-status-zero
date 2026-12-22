@@ -308,5 +308,282 @@ class Structure(unittest.TestCase):
                 self.assertEqual(run(form, *command), (0, True))
 
 
+
+class Install(unittest.TestCase):
+    """install.sh in a home of its own."""
+
+    def setUp(self):
+        self.home = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.home)
+        self.targets = [os.path.join(self.home, ".claude", "skills"), os.path.join(self.home, ".agents", "skills")]
+
+    def install(self, *args, script=os.path.join(support.SKILLS, "install.sh"), **env):
+        given = {name: value for name, value in os.environ.items() if not name.startswith("ESZ_")}
+        return subprocess.run(["sh", script] + list(args), env=dict(given, HOME=self.home, **env),
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, encoding="utf-8")
+
+    def checkout(self, *path, skills=("esz-init",)):
+        """A checkout of its own with the given skills: the path of its script."""
+        folder = os.path.join(self.home, *path)
+        for name in skills:
+            os.makedirs(os.path.join(folder, name))
+            support.write(os.path.join(folder, name), "SKILL.md", "a skill\n")
+        return shutil.copy(os.path.join(support.SKILLS, "install.sh"), folder)
+
+    def tools(self, **scripts):
+        """A PATH on which each named program is first the given shell script."""
+        folder = tempfile.mkdtemp(dir=self.home)
+        for name, script in scripts.items():
+            support.write(folder, name, "#!/bin/sh\n%s\n" % script)
+            os.chmod(os.path.join(folder, name), 0o755)
+        return folder + os.pathsep + os.environ["PATH"]
+
+    def test_it_links_every_skill_for_both_agents_and_takes_the_links_away_again(self):
+        done = self.install()
+        self.assertEqual((done.returncode, done.stderr), (0, ""))
+        for target in self.targets:
+            self.assertEqual(sorted(os.listdir(target)), NAMES)
+            for name in NAMES:
+                self.assertTrue(os.path.islink(os.path.join(target, name)))
+                self.assertEqual(front_matter(os.path.join(target, name, "SKILL.md"))[0]["name"], name)
+        again = self.install()
+        self.assertEqual((again.returncode, again.stdout.count("kept"), again.stdout.count("linked")), (0, 14, 0))
+        self.assertEqual(self.install("--uninstall").returncode, 0)
+        for target in self.targets:
+            self.assertEqual(os.listdir(target), [])
+        for args in (("--force",), ("--uninstall", "--force")):
+            self.assertEqual(self.install(*args).returncode, 2)
+
+    @unittest.skipIf(os.geteuid() == 0, "root removes it from a read-only directory all the same")
+    def test_a_link_that_cannot_be_removed_is_a_failure(self):
+        self.assertEqual(self.install().returncode, 0)
+        os.chmod(self.targets[0], 0o555)
+        self.addCleanup(os.chmod, self.targets[0], 0o755)
+        self.assertEqual(self.install("--uninstall").returncode, 1)
+        self.assertEqual((sorted(os.listdir(self.targets[0])), os.listdir(self.targets[1])), (NAMES, []))
+
+    def test_a_name_that_is_taken_while_it_runs_is_not_linked_into(self):
+        # The look finds nothing, and the name is a folder when ln starts.
+        taken = 'case $2 in */esz-checks) mkdir esz-checks;; esac; exec %s "$@"' % shutil.which("ln")
+        done = self.install(PATH=self.tools(ln=taken))
+        self.assertEqual((done.returncode, done.stdout.count("linked")), (1, 12))
+        for target in self.targets:
+            self.assertEqual(os.listdir(os.path.join(target, "esz-checks")), [])
+
+    def test_the_checkout_is_the_one_that_holds_the_script(self):
+        # a/to is a link to b/sub, so a/to/../skills is b/skills, and the shell alone would read it as a/skills
+        script = self.checkout("a", "skills")
+        self.checkout("b", "skills")
+        os.mkdir(os.path.join(self.home, "b", "sub"))
+        os.symlink(os.path.join(self.home, "b", "sub"), os.path.join(self.home, "a", "to"))
+        self.assertEqual(self.install(script=script).returncode, 0)
+        # and a newline at the end of its name is part of it
+        for other in (os.path.join(self.home, "a", "to", "..", "skills", "install.sh"), self.checkout("a", "skills\n")):
+            done = self.install("--uninstall", script=other)
+            self.assertEqual((done.returncode, [os.listdir(target) for target in self.targets]),
+                             (1, [["esz-init"]] * 2))
+
+    @unittest.skipIf(os.geteuid() == 0, "root reads every directory")
+    def test_skills_that_cannot_be_listed_are_not_installed(self):
+        script = self.checkout("checkout", skills=("esz-init", "esz-closed"))
+        checkout = os.path.dirname(script)
+        for path, mode in ((checkout, 0o111), (os.path.join(checkout, "esz-closed"), 0)):
+            self.addCleanup(os.chmod, path, 0o755)
+            os.chmod(path, mode)
+            done = self.install(script=script)
+            os.chmod(path, 0o755)
+            self.assertIn("read", done.stderr)
+            if path == checkout:
+                self.assertEqual((done.returncode, os.path.exists(self.targets[0])), (2, False))
+            else:
+                self.assertEqual((done.returncode, os.listdir(self.targets[0])), (1, ["esz-init"]))
+
+    def test_a_link_that_cannot_be_read_is_a_failure(self):
+        script = self.checkout("checkout", skills=("esz-old",))
+        os.makedirs(self.targets[0])
+        os.symlink(os.path.join(os.path.realpath(os.path.dirname(script)), "esz-old"),
+                   os.path.join(self.targets[0], "esz-old"))
+        shutil.rmtree(os.path.join(os.path.dirname(script), "esz-old"))
+        done = self.install("--uninstall", script=script, PATH=self.tools(readlink="exit 1"))
+        self.assertEqual((done.returncode, os.listdir(self.targets[0])), (1, ["esz-old"]))
+        self.assertIn("esz-old cannot be read", done.stderr)
+
+    @unittest.skipIf(os.geteuid() == 0, "root reads every directory")
+    def test_a_link_to_a_directory_that_cannot_be_reached_is_a_failure(self):
+        closed = os.path.join(self.home, "closed")
+        os.makedirs(os.path.join(closed, "skills"))
+        os.mkdir(os.path.dirname(self.targets[0]))
+        os.symlink(os.path.join(closed, "skills"), self.targets[0])
+        self.assertEqual(self.install().returncode, 0)
+        os.chmod(closed, 0)
+        self.addCleanup(os.chmod, closed, 0o755)
+        for end in ("", "/", "//", "/."):
+            done = self.install("--uninstall", ESZ_CLAUDE_SKILLS=self.targets[0] + end)
+            self.assertEqual(done.returncode, 1, end)
+            self.assertIn("cannot be read", done.stderr)
+
+    # A stand-in for mv: what the script looked at is replaced right before it is moved.
+    REPLACE = 'case $1:$(pwd -P) in esz-checks:*/%s) rm "$1"; %s;; esac; ' + '%s "$@"' % shutil.which("mv")
+
+    def replaced(self, by, **tools):
+        """Uninstall, while the link of esz-checks is replaced after the script looked at it."""
+        shutil.rmtree(self.targets[0], ignore_errors=True)
+        self.assertEqual(self.install().returncode, 0)
+        link = os.path.join(self.targets[0], "esz-checks")
+        done = self.install("--uninstall", PATH=self.tools(mv=self.REPLACE % (".claude/skills", by), **tools))
+        self.assertEqual((done.returncode, os.listdir(self.targets[1])), (1, []))
+        return link, done.stderr
+
+    def content(self, path):
+        """What stands at a path: the target of a link, the names in a folder, or the text of a file."""
+        if os.path.islink(path):
+            return os.readlink(path)
+        return os.listdir(path) if os.path.isdir(path) else support.read(*os.path.split(path))
+
+    REPLACED = (('echo mine > "$1"', "mine\n"), ('ln -s /elsewhere "$1"', "/elsewhere"))
+
+    def set_aside(self, link, said):
+        """Where the message says that what was there is now."""
+        return re.search("esz: %s was replaced meanwhile, and what was there could not go back: it is (.+)\n"
+                         % re.escape(link), said).group(1)
+
+    def test_what_replaces_a_link_while_it_is_removed_goes_back_to_its_place(self):
+        for by, content in self.REPLACED:
+            with self.subTest(by):
+                link, said = self.replaced(by)
+                self.assertEqual(said, "esz: %s was replaced meanwhile and is not a link to this checkout: left alone\n"
+                                 % link)
+                self.assertEqual((os.listdir(self.targets[0]), self.content(link)), (["esz-checks"], content))
+
+    def test_what_cannot_go_back_is_kept_and_named(self):
+        link = os.path.join(self.targets[0], "esz-checks")
+        # its name is taken again, by an empty folder, right before the way back
+        again = 'case $1 in -P) mkdir esz-checks;; esac; exec %s "$@"' % shutil.which("ln")
+        for by, content in self.REPLACED:
+            with self.subTest(by):
+                _, said = self.replaced(by, ln=again)
+                self.assertEqual((self.content(link), self.content(self.set_aside(link, said))), ([], content))
+
+    def test_a_folder_that_replaces_a_link_is_kept_and_named(self):
+        # It never goes back, so that it can replace nothing. A newline at the end of a path is named too.
+        agent = os.path.join(os.path.realpath(self.home), "agent\n")
+        os.mkdir(agent)
+        os.mkdir(os.path.dirname(self.targets[0]))
+        os.symlink(agent, self.targets[0])
+        self.assertEqual(self.install().returncode, 0)
+        done = self.install("--uninstall", PATH=self.tools(
+            mv=self.REPLACE % ("agent", 'mkdir "$1" "$1/mine"')))
+        aside, = os.listdir(agent)
+        self.assertEqual(os.listdir(os.path.join(agent, aside, "esz-checks")), ["mine"])
+        self.assertEqual((done.returncode, done.stderr), (1, "esz: %s/esz-checks was replaced meanwhile, and what was "
+                         "there could not go back: it is %s/%s/esz-checks\n" % (self.targets[0], agent, aside)))
+
+    def test_a_directory_whose_path_changes_meanwhile_hides_nothing(self):
+        first, second = os.path.join(self.home, "first"), os.path.join(self.home, "second")
+        for path in (first, second, os.path.dirname(self.targets[0])):
+            os.mkdir(path)
+        os.symlink(first, self.targets[0])
+        self.assertEqual(self.install().returncode, 0)
+        done = self.install("--uninstall", PATH=self.tools(
+            mv=self.REPLACE % ("first", 'echo mine > "$1"') + '; ln -sfn "%s" "%s"' % (second, self.targets[0])))
+        self.assertEqual((done.returncode, os.listdir(first), os.listdir(second)), (1, ["esz-checks"], []))
+        self.assertEqual(self.content(os.path.join(first, "esz-checks")), "mine\n")
+
+    @unittest.skipIf(os.geteuid() == 0, "root reads every directory")
+    def test_a_directory_that_cannot_be_read_is_a_failure_and_a_missing_one_is_not(self):
+        self.assertEqual(self.install("--uninstall").returncode, 0)  # neither is there
+        parent = os.path.dirname(self.targets[0])
+        for path, mode in ((self.targets[0], 0o000), (self.targets[0], 0o300), (self.targets[0], 0o600),
+                           (parent, 0o000), (parent, 0o600)):
+            with self.subTest("%s %o" % (os.path.basename(path), mode)):
+                self.assertEqual(self.install().returncode, 0)
+                os.chmod(path, mode)
+                try:
+                    done = self.install("--uninstall")
+                finally:
+                    os.chmod(path, 0o755)
+                self.assertEqual((done.returncode, os.listdir(self.targets[1])), (1, []))
+                self.assertIn(self.targets[0] + " cannot be read", done.stderr)
+                self.assertEqual(sorted(os.listdir(self.targets[0])), NAMES)
+
+    @unittest.skipIf(os.geteuid() == 0, "root reads every directory")
+    def test_a_directory_that_is_closed_meanwhile_is_a_failure(self):
+        for mode in ("600", "300"):
+            with self.subTest(mode):
+                self.assertEqual(self.install().returncode, 0)
+                try:  # right after the first link is gone
+                    done = self.install("--uninstall", PATH=self.tools(
+                        rmdir='%s "$@"; chmod %s .' % (shutil.which("rmdir"), mode)))
+                finally:
+                    for target in self.targets:
+                        os.chmod(target, 0o755)
+                self.assertEqual(done.returncode, 1)
+                for target in self.targets:
+                    self.assertIn(target + " cannot be read", done.stderr)
+
+    def test_a_link_with_another_spelling_is_the_same_where_the_file_system_says_so(self):
+        if not os.path.exists(os.path.join(self.home, "..", os.path.basename(self.home).swapcase())):
+            self.skipTest("this file system tells upper from lower case")
+        self.assertEqual(self.install().returncode, 0)
+        for old, new in (("esz-checks", "esz-Checks"), ("esz-image", "ESZ-image")):
+            os.rename(os.path.join(self.targets[0], old), os.path.join(self.targets[0], new))
+        self.assertEqual(self.install().stdout.count("kept"), 14)
+        self.assertEqual(self.install("--uninstall").returncode, 0)
+        self.assertEqual([os.listdir(target) for target in self.targets], [[], []])
+
+    def test_a_foreign_link_with_almost_our_target_is_left_alone(self):
+        foreign = {"esz-image": os.path.join(os.path.realpath(support.SKILLS), "ESZ-image"),
+                   "esz-checks": "/elsewhere/ESZ-Checks", "esz-init": "/elsewhere/esz-init"}
+        os.makedirs(self.targets[0])
+        for name, target in foreign.items():
+            os.symlink(target, os.path.join(self.targets[0], name))
+        for args, count in (((), 7), (("--uninstall",), 3)):
+            done = self.install(*args)
+            self.assertEqual((done.returncode, len(os.listdir(self.targets[0]))), (1, count))
+            for name, target in foreign.items():
+                path = os.path.join(self.targets[0], name)
+                self.assertEqual(os.readlink(path), target)
+                self.assertIn(path + " exists and is not a link to this checkout: left alone", done.stderr)
+
+    def test_a_link_to_a_skill_that_left_the_checkout_is_removed_too(self):
+        script = self.checkout("checkout", skills=("esz-init", "esz-old"))
+        checkout = os.path.dirname(script)
+        self.assertEqual(self.install(script=script).returncode, 0)
+        self.assertEqual(sorted(os.listdir(self.targets[0])), ["esz-init", "esz-old"])
+        shutil.rmtree(os.path.join(checkout, "esz-old"))
+        os.remove(os.path.join(checkout, "esz-init", "SKILL.md"))
+        self.assertEqual(self.install("--uninstall", script=script).returncode, 0)
+        self.assertEqual([os.listdir(target) for target in self.targets], [[], []])
+        self.assertEqual(self.install(script=script).returncode, 2)  # and nothing to install is no success
+
+    def test_a_signal_in_the_middle_of_a_removal_leaves_nothing_half_done(self):
+        self.assertEqual(self.install().returncode, 0)
+        done = self.install("--uninstall", PATH=self.tools(mv='kill -TERM "$PPID"; exec %s "$@"' % shutil.which("mv")))
+        self.assertEqual((done.returncode, done.stderr), (0, ""))
+        self.assertEqual([os.listdir(target) for target in self.targets], [[], []])
+
+    def test_it_leaves_alone_what_is_not_its_own_link(self):
+        other = os.path.join(self.home, "other-checkout", "esz-image")
+        folder, link, dangling, newline = [os.path.join(self.targets[0], name) for name in (
+            "esz-study", "esz-image", "esz-init", "esz-checks")]
+        for path in (folder, other):
+            os.makedirs(path)
+            support.write(path, "SKILL.md", "someone else's\n")
+        os.symlink(other, link)
+        os.symlink(os.path.join(self.home, "gone"), dangling)
+        os.symlink(os.path.join(os.path.realpath(support.SKILLS), "esz-checks\n"), newline)  # almost ours
+        for args, left in (((), NAMES), (("--uninstall",), ["esz-checks", "esz-image", "esz-init", "esz-study"])):
+            done = self.install(*args)
+            self.assertEqual(done.returncode, 1)
+            for path in (folder, link, dangling, newline):
+                self.assertIn(path + " exists and is not a link to this checkout: left alone", done.stderr)
+            self.assertEqual(sorted(os.listdir(self.targets[0])), left)
+            self.assertEqual((os.readlink(link), os.readlink(dangling)), (other, os.path.join(self.home, "gone")))
+            for path in (folder, other):
+                self.assertEqual(os.listdir(path), ["SKILL.md"])
+                self.assertEqual(support.read(path, "SKILL.md"), "someone else's\n")
+        self.assertFalse(os.path.exists(os.path.join(self.home, "gone")))
+
+
 if __name__ == "__main__":
     unittest.main()

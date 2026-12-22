@@ -6,6 +6,8 @@ Exit Status Zero coordinates a change from one issue to an approved Git source b
 
 **Status · Go pilot.** One binary contains the workflow engine, CLI, process runner and local inspection server. SQLite works offline. PostgreSQL enables a shared ledger. GitHub Actions runs this repository's tests. The product works with local Git and has no mandatory forge, hosted CI system or model account.
 
+**CI skills.** Separate from the pilot, seven skills let a coding agent study a repository once and propose a CI pipeline that then runs without a model. [Install and use them](skills/README.md).
+
 ## Start with the offline demo
 
 Build on Linux with Go 1.26, a C compiler for the SQLite driver, Git and a POSIX shell. The first build downloads the two Go modules. After building, the demo needs the binary, Git and a shell. No Node installation or database server is required.
