@@ -79,8 +79,6 @@ Use only trusted repositories, checks and adapters. A detached worktree and proc
 
 ## License
 
-This project is source-available under the [PolyForm Shield License 1.0.0](LICENSE.md).
+Exit Status Zero is open source under the [Apache License 2.0](LICENSE).
 
-You may use and adapt the software for permitted purposes. The license excludes using it to provide a competing product or service, even for free. Redistribution is subject to the license and its [notice requirements](NOTICE).
-
-See the [full terms](LICENSE.md) for definitions and exceptions.
+The files that the CI skills copy into a project's `ci/esz/` are under the same license, and a copy of it goes with them. It covers those files only and changes nothing about the license of the project.

@@ -113,6 +113,16 @@ class Structure(unittest.TestCase):
             with self.subTest(name):
                 self.assertIn(rule, skill(name)[0]["description"][:280])
 
+    def test_the_copied_files_carry_the_license(self):
+        with open(os.path.join(support.ESZ, "LICENSE"), "rb") as copy:
+            with open(os.path.join(support.ESZ, *[os.pardir] * 5, "LICENSE"), "rb") as original:
+                self.assertEqual(copy.read(), original.read())
+        for name in ("check.py", "lib.sh", "trigger.py"):
+            with open(os.path.join(support.ESZ, name), encoding="utf-8") as handle:
+                head = handle.read(700)
+            self.assertIn("# SPDX-License-Identifier: Apache-2.0\n", head, name)
+            self.assertIn("The license is in ci/esz/LICENSE.\n", head, name)
+
     def test_each_carries_the_version_of_the_skills(self):
         versions = {skill(name)[0]["metadata"]["version"] for name in NAMES}
         self.assertEqual(len(versions), 1, versions)  # the skills are released together

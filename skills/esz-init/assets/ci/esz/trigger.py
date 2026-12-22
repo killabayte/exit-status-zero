@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-# ESZ assets 0.1.3 - the renderer of the trigger for GitHub Actions.
+# ESZ assets 0.1.4 - the renderer of the trigger for GitHub Actions.
 # Copied into ci/esz/ by esz-init. Python 3.9 or later, standard library only.
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Jaroslav Konstanntine Kostiannicus. The license is in ci/esz/LICENSE.
 """Render .github/workflows/esz-ci.yml from the template beside this file and .esz/project.json.
 
   trigger.py            write the workflow
