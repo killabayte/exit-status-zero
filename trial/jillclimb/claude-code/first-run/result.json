@@ -1,0 +1,330 @@
+{
+  "baseline": {
+    "changed": [],
+    "problems": [],
+    "state": "present"
+  },
+  "changed_paths": 0,
+  "checker": "0.1.3",
+  "checks": [
+    {
+      "kind": "test",
+      "mode": "mandatory",
+      "name": "web-test",
+      "outcome": "established",
+      "reasons": [],
+      "scopes": [
+        {
+          "cases": {
+            "executed": 1,
+            "failed": 0,
+            "flaky": 0,
+            "skipped": 0
+          },
+          "failed_cases": [],
+          "flaky_cases": [],
+          "name": "web-test",
+          "outcome": "established",
+          "reasons": [],
+          "reports": [
+            {
+              "path": "ci-out/reports/web_test.xml",
+              "sha256": "de31c77923913b28c9bc8a231345501592ce82653d6d1e0b582fbb8d7d7abd86",
+              "state": "fresh"
+            }
+          ]
+        }
+      ],
+      "step": "web-test"
+    },
+    {
+      "kind": "test",
+      "mode": "mandatory",
+      "name": "site-test",
+      "outcome": "established",
+      "reasons": [],
+      "scopes": [
+        {
+          "cases": {
+            "executed": 1,
+            "failed": 0,
+            "flaky": 0,
+            "skipped": 0
+          },
+          "failed_cases": [],
+          "flaky_cases": [],
+          "name": "site-test",
+          "outcome": "established",
+          "reasons": [],
+          "reports": [
+            {
+              "path": "ci-out/reports/site_test.xml",
+              "sha256": "43c0a1f2895869e8e2198fe5514b8c62a7557b625904ad677fbf110c388bc67b",
+              "state": "fresh"
+            }
+          ]
+        }
+      ],
+      "step": "site-test"
+    },
+    {
+      "kind": "test",
+      "mode": "mandatory",
+      "name": "browser-test",
+      "outcome": "failed",
+      "reasons": [
+        "step \"browser-test\" exited 3",
+        "scope browser-test: 1 failed: bin/web/browser_test"
+      ],
+      "scopes": [
+        {
+          "cases": {
+            "executed": 1,
+            "failed": 1,
+            "flaky": 0,
+            "skipped": 0
+          },
+          "failed_cases": [
+            "bin/web/browser_test"
+          ],
+          "flaky_cases": [],
+          "name": "browser-test",
+          "outcome": "failed",
+          "reasons": [
+            "1 failed: bin/web/browser_test"
+          ],
+          "reports": [
+            {
+              "path": "ci-out/reports/browser_test.xml",
+              "sha256": "5851ec03f393edd55eb43cabb3ff8e214c0dc6d91ca80aaa589bd20d9a53450c",
+              "state": "fresh"
+            }
+          ]
+        }
+      ],
+      "step": "browser-test"
+    },
+    {
+      "kind": "test",
+      "mode": "mandatory",
+      "name": "image-browser",
+      "outcome": "established",
+      "reasons": [],
+      "scopes": [
+        {
+          "cases": {
+            "executed": 3,
+            "failed": 0,
+            "flaky": 0,
+            "skipped": 0
+          },
+          "failed_cases": [],
+          "flaky_cases": [],
+          "name": "image-browser",
+          "outcome": "established",
+          "reasons": [],
+          "reports": [
+            {
+              "path": "ci-out/reports/image-browser.xml",
+              "sha256": "af6dba352fac9d21dd0081114ca6fe6656e6e5c8860507e5095c6cb5e63b9183",
+              "state": "fresh"
+            }
+          ]
+        }
+      ],
+      "step": "image-browser"
+    },
+    {
+      "format": "spdx",
+      "image": "jillclimb-web",
+      "kind": "sbom",
+      "mode": "advisory",
+      "name": "sbom",
+      "names": [
+        "sha256:8f9f63e6efd1fa4777c696025a622fb5a4d22b0fd00e1aad2b3d4f1d22f5f07c"
+      ],
+      "outcome": "established",
+      "reasons": [],
+      "reports": [
+        {
+          "path": "ci-out/reports/jillclimb-web.spdx.json",
+          "sha256": "495bc084061ba271afb0fa65096624fa4d43ea05e733a17fea81da67283fd595",
+          "state": "fresh"
+        }
+      ],
+      "scope": "final-image",
+      "step": "sbom",
+      "subject": "sha256:8f9f63e6efd1fa4777c696025a622fb5a4d22b0fd00e1aad2b3d4f1d22f5f07c"
+    }
+  ],
+  "clean": true,
+  "declined": [
+    {
+      "item": "image-scan",
+      "kind": "scan",
+      "reason": "We do not want a scan in this pipeline."
+    }
+  ],
+  "identity": {
+    "note": "no version: the rule is revision, and the commit is the identity",
+    "revision": "3cf4552cda7decd1e6619e339e869ceed32f365f",
+    "version": null
+  },
+  "images": [
+    {
+      "builder": "ci/web/Dockerfile, which copies the site that Bazel built onto a pinned static web server",
+      "errors": [],
+      "index": "sha256:697efe4103d7794f9a0dc3fe4fc6c3aacb6fc94b1227c5bdcfbfdefeb63fd1a6",
+      "manifest": "sha256:8f9f63e6efd1fa4777c696025a622fb5a4d22b0fd00e1aad2b3d4f1d22f5f07c",
+      "name": "jillclimb-web",
+      "path": "ci-out/image",
+      "platform": "linux/arm64",
+      "pushed": "sha256:697efe4103d7794f9a0dc3fe4fc6c3aacb6fc94b1227c5bdcfbfdefeb63fd1a6",
+      "repository": "jillclimb-web",
+      "results": {
+        "built_from_checkout": {
+          "established": true,
+          "reason": "step \"image\" ran the accepted command in this checkout, exited 0 and left the image that esz_image_push pushed as sha256:697efe4103d7794f9a0dc3fe4fc6c3aacb6fc94b1227c5bdcfbfdefeb63fd1a6"
+        },
+        "digest_resolved": {
+          "established": true,
+          "reason": "the registry of this run returned sha256:8f9f63e6efd1fa4777c696025a622fb5a4d22b0fd00e1aad2b3d4f1d22f5f07c"
+        },
+        "smoke_passed": {
+          "established": true,
+          "reason": "GET :8080/ answered 200 with the text \"A REPL you can rewind\" from sha256:8f9f63e6efd1fa4777c696025a622fb5a4d22b0fd00e1aad2b3d4f1d22f5f07c"
+        }
+      },
+      "smoke": {
+        "attempts": 1,
+        "body_sha256": "419b6b6239f434f6e911a52906e3c087a44cc51db981052fdfe2217fefd2260b",
+        "body_start": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta http-equiv=\"Content-Security-Policy\" content=\"img-src blob:; media-src 'none'; font-src 'none'; object-src 'none'; base-uri 'no",
+        "digest": "sha256:8f9f63e6efd1fa4777c696025a622fb5a4d22b0fd00e1aad2b3d4f1d22f5f07c",
+        "expects": "200 with the text \"A REPL you can rewind\"",
+        "image": "jillclimb-web",
+        "passed": true,
+        "reason": "GET :8080/ answered 200 with the text \"A REPL you can rewind\" from sha256:8f9f63e6efd1fa4777c696025a622fb5a4d22b0fd00e1aad2b3d4f1d22f5f07c",
+        "request": "GET :8080/",
+        "seconds": 0,
+        "status": 200
+      },
+      "step": "image"
+    }
+  ],
+  "notes": [],
+  "out_of_scope": [
+    {
+      "reason": "the owner: \"These are not part of this pipeline\"",
+      "unit": "the interpreters by themselves (//jillclimb, //willclimb, //lib, //extensions)"
+    },
+    {
+      "reason": "the owner: \"These are not part of this pipeline\"",
+      "unit": "the command line program (//bin)"
+    },
+    {
+      "reason": "the owner: \"These are not part of this pipeline\"",
+      "unit": "the conformance suites and their report (//tests/conformance)"
+    },
+    {
+      "reason": "the owner: \"These are not part of this pipeline\"",
+      "unit": "the benchmarks (//tests/benchmarks)"
+    },
+    {
+      "reason": "the owner: \"These are not part of this pipeline\"",
+      "unit": "coverage (//build/coverage)"
+    },
+    {
+      "reason": "the owner: \"These are not part of this pipeline\"",
+      "unit": "the formatters (mise run format, and the rustfmt and Clippy checks)"
+    },
+    {
+      "reason": "the owner: \"These are not part of this pipeline\"",
+      "unit": "the public demo (.agents/skills/public-demo)"
+    }
+  ],
+  "record": {
+    "changed": false,
+    "errors": [],
+    "sha256": "d2d5a63f484921aed00235931d14c2754840b7b8f5d9c159d6604f5fa11c023e",
+    "valid": true
+  },
+  "revision": "3cf4552cda7decd1e6619e339e869ceed32f365f",
+  "schema": "esz.result/1",
+  "steps": [
+    {
+      "command": "sh ci/web/toolbox.sh prepare",
+      "exit": 0,
+      "name": "toolbox",
+      "seconds": 34,
+      "state": "as recorded"
+    },
+    {
+      "command": "sh ci/web/toolbox.sh test web_test",
+      "exit": 0,
+      "name": "web-test",
+      "seconds": 235,
+      "state": "as recorded"
+    },
+    {
+      "command": "sh ci/web/toolbox.sh test site_test",
+      "exit": 0,
+      "name": "site-test",
+      "seconds": 349,
+      "state": "as recorded"
+    },
+    {
+      "command": "sh ci/web/toolbox.sh test browser_test",
+      "exit": 3,
+      "name": "browser-test",
+      "seconds": 155,
+      "state": "as recorded"
+    },
+    {
+      "command": "sh ci/web/toolbox.sh site && docker build --file ci/web/Dockerfile --tag \"$ESZ_REGISTRY/jillclimb-web:$ESZ_TAG\" ci-out/image",
+      "exit": 0,
+      "name": "image",
+      "seconds": 35,
+      "state": "as recorded"
+    },
+    {
+      "command": "sh ci/web/toolbox.sh browser",
+      "exit": 0,
+      "name": "image-browser",
+      "seconds": 2,
+      "state": "as recorded"
+    },
+    {
+      "command": "docker run --rm --network \"container:$ESZ_REGISTRY_CONTAINER\" --env SYFT_REGISTRY_INSECURE_USE_HTTP=true --env SYFT_CHECK_FOR_APP_UPDATE=false anchore/syft@sha256:1be4f32a53fdf0e20751603b88a26853044648089a017cc5cad7f5778a9fda03 scan \"registry:localhost:5000/jillclimb-web@$ESZ_IMAGE_DIGEST\" --quiet --output spdx-json > ci-out/reports/jillclimb-web.spdx.json",
+      "exit": 0,
+      "name": "sbom",
+      "seconds": 4,
+      "state": "as recorded"
+    },
+    {
+      "command": "sh ci/web/toolbox.sh clean",
+      "exit": 0,
+      "name": "clean",
+      "seconds": 4,
+      "state": "as recorded"
+    }
+  ],
+  "subject": {
+    "given": {
+      "ref": null,
+      "subject": null
+    },
+    "kind": "other",
+    "reason": "no subject was passed to the body",
+    "ref": null
+  },
+  "tags": [],
+  "verdict": {
+    "advisory": [],
+    "established": false,
+    "exit": 1,
+    "not_established": [
+      "check browser-test: failed (step \"browser-test\" exited 3; scope browser-test: 1 failed: bin/web/browser_test)"
+    ]
+  },
+  "written": "2026-12-22T19:16:00+00:00"
+}
