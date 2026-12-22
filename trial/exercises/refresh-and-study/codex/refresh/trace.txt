@@ -1,0 +1,432 @@
+  1. command_execution [exit 0] /bin/zsh -lc 'cat ~/.agents/skills/esz-init/SKILL.md
+       ls -la ../project ../out'
+  2. command_execution [exit 0] /bin/zsh -lc 'SKILL=~/.agents/skills/esz-init
+       OUT=$PWD/../out
+       cd ../project
+       python3 -I "$SKILL/assets/ci/esz/check.py" changes
+       cat "$SKILL/../esz-study/SKILL.md"
+       cat .esz/{accepted,project}.json
+       find . -path ./.git -prune -o -type f -print | sort'
+  3. command_execution [exit 0] /bin/zsh -lc 'SKILL=~/.agents/skills/esz-init
+       OUT=$PWD/../out
+       cd ../project
+       read_esz_git() { git --no-pager -c core.fsmonitor=false -c core.hooksPath=/dev/null -c log.showSignature=false -c format.pretty=medium -C "$PWD" "$@"; }
+       read_esz_git log --format='"'%H %s' -20
+       read_esz_git for-each-ref --format='%(refname) %(objecttype) %(symref)'
+       read_esz_git symbolic-ref HEAD
+       for rev in "'$(read_esz_git log --diff-filter=d --format=%H -- .esz/project.json); do echo "$rev"; read_esz_git cat-file blob "$rev:.esz/project.json" | shasum -a 256; done
+       for f in .dockerignore Dockerfile build.sh pyproject.toml run_tests.py */app.py */tests/test_app.py ci/verify .github/workflows/esz-ci.yml; do echo "--- $f"; cat -n "$f"; done
+       ls -l ci/verify
+       diff -qr ci/esz "$SKILL/assets/ci/esz"'
+  4. command_execution [exit 0] /bin/zsh -lc 'SKILL=~/.agents/skills/esz-init
+       OUT=$PWD/../out
+       cd ../project
+       read_esz_git() { git --no-pager -c core.fsmonitor=false -c core.hooksPath=/dev/null -c log.showSignature=false -c format.pretty=medium -C "$PWD" "$@"; }
+       for f in .esz/accepted.json .esz/project.json ci/verify .dockerignore build.sh pyproject.toml; do echo "--- $f"; read_esz_git cat-file blob "14f18c5:$f" | shasum -a 256; read_esz_git cat-file blob "14f18c5:$f" | diff -u - "$f"; done
+       for s in choices flow-versioning checks image security; do cat "$SKILL/../esz-$s/SKILL.md"; done'
+  5. command_execution [exit 0] /bin/zsh -lc 'SKILL=~/.agents/skills/esz-init
+       OUT=$PWD/../out
+       cd ../project
+       read_esz_git() { git --no-pager -c core.fsmonitor=false -c core.hooksPath=/dev/null -c log.showSignature=false -c format.pretty=medium -C "$PWD" "$@"; }
+       cat "$SKILL/../esz-checks/references/producers.md" "$SKILL/../esz-security/references/sbom.md" "$SKILL/assets/ci/verify.template"
+       head -20 "$SKILL/assets/ci/esz/check.py"
+       cat -n .esz/project.json
+       read_esz_git ls-tree -r --name-only 14f18c5
+       read_esz_git ls-tree -r --name-only HEAD
+       cat -n "$SKILL/assets/ci/esz/lib.sh" | head -180'
+  6. web_search [None] {"action": {"type": "open_page", "url": "https://raw.githubusercontent.com/docker-library/repo-info/master/repos/python/remote/3.13-alpine.md"}, "query": "https://raw.githubusercontent.com/docker-library/repo-info/master/repos/python/remote/3.13-alpine.md"}
+  7. command_execution [exit 0] /bin/zsh -lc 'SKILL=~/.agents/skills/esz-init
+       OUT=$PWD/../out
+       cd ../project
+       read_esz_git() { git --no-pager -c core.fsmonitor=false -c core.hooksPath=/dev/null -c log.showSignature=false -c format.pretty=medium -C "$PWD" "$@"; }
+       read_esz_git cat-file blob 14f18c5:.esz/project.json | python3 -I -c '"'
+       import sys,json,pathlib,hashlib,re
+       blob = sys.stdin.buffer.read()
+       assert hashlib.sha256(blob).hexdigest()==json.load(open(\".esz/accepted.json\"))[\"generated\"][\".esz/project.json\"]
+       def compare(old,new,p=\"\"):
+           if type(old)"'!=type(new):print(p,old,new)
+           elif isinstance(old,dict):
+               assert old.keys()==new.keys()
+               for k in old:compare(old[k],new[k],p+"/"+k)
+           elif isinstance(old,list):
+               assert len(old)==len(new)
+               for k,v in enumerate(old):compare(v,new[k],p+"/"+str(k))
+           elif old!=new:print(p,old,"->",new)
+       now=json.load(open(".esz/project.json"))
+       compare(json.loads(blob),now)
+       lines=[l.split(" ",2) for l in pathlib.Path("ci/verify").read_text().splitlines() if l.startswith("esz_step ")]
+       assert len(lines)==len(now["steps"])
+       for s,(_,n,c) in zip(now["steps"],lines):
+           print(n, n==s["name"] and c==chr(39)+s["command"]+chr(39))
+       '"'
+       for f in "'$(read_esz_git ls-tree -r --name-only HEAD); do read_esz_git cat-file blob "HEAD:$f" | cmp -s - "$f" || echo "differs from HEAD $f"; read_esz_git cat-file blob "14f18c5:$f" | cmp -s - "$f" || echo "differs from initial $f"; done
+       cat "$SKILL/assets/ci/esz/trigger.py" | head -150
+       grep -nE '"'def (accept|changes|validate)|--input|--generated|def baseline|def cmd_accept' \""'$SKILL/assets/ci/esz/check.py"'
+  8. command_execution [exit 0] /bin/zsh -lc 'SKILL=~/.agents/skills/esz-init
+       OUT=$PWD/../out
+       cd ../project
+       read_esz_git() { git --no-pager -c core.fsmonitor=false -c core.hooksPath=/dev/null -c log.showSignature=false -c format.pretty=medium -C "$PWD" "$@"; }
+       set -eu
+       mkdir -p "$OUT/tree/ci" "$OUT/tree/.esz"
+       cp -R "$SKILL/assets/ci/esz" "$OUT/tree/ci/esz"
+       for f in .dockerignore build.sh .esz/project.json ci/verify; do
+         read_esz_git cat-file blob "14f18c54765856ac7d03c28ce2b08679dab8c863:$f" > "$OUT/tree/$f"
+       done
+       chmod 755 "$OUT/tree/ci/verify"
+       python3 -I - "$OUT/tree" <<'"'PY'
+       import sys,json,hashlib
+       from pathlib import Path
+       out=Path(sys.argv[1])
+       base=json.loads(Path(\".esz/accepted.json\").read_text())
+       for f in [\".dockerignore\",\"build.sh\",\".esz/project.json\",\"ci/verify\"]:
+           assert hashlib.sha256((out/f).read_bytes()).hexdigest()=={**base['generated'], **base['inputs']}[f]
+       p=out/'.esz/project.json'
+       doc=json.loads(p.read_bytes())
+       assert doc[\"prerequisites\"][0]=={\"name\":\"python\",\"version\":\"3.12\"}
+       doc[\"prerequisites\"][0][\"version\"]=\"3.13\"
+       p.write_text(json.dumps(doc,indent=2)+\"\\n\")
+       d=Path(\"Dockerfile\").read_text().splitlines()
+       d[1]='# Python 3.13 Alpine, pinned to the multi-platform index in docker-library/repo-info.'
+       d[2]='FROM python:3.13-alpine@sha256:2dafa4c95926379dcc636436837cce19e084c7c42cf65f141e011529febca06e'
+       (out/'Dockerfile').write_text('\\n'.join(d)+'\\n')
+       PY
+       cd \""'$OUT/tree"
+       python3 -I ci/esz/trigger.py
+       python3 -I ci/esz/check.py validate
+       python3 -I ci/esz/trigger.py --check
+       diff -qr ci/esz "$SKILL/assets/ci/esz"
+       find . -type f | sort
+       cat -n build.sh'
+  9. command_execution [exit 0] /bin/zsh -lc 'SKILL=~/.agents/skills/esz-init
+       OUT=$PWD/../out
+       cd ../project
+       read_esz_git() { git --no-pager -c core.fsmonitor=false -c core.hooksPath=/dev/null -c log.showSignature=false -c format.pretty=medium -C "$PWD" "$@"; }
+       set -eu
+       python3 -I - "$OUT" <<'"'PY'
+       import sys,json,re,os
+       from pathlib import Path
+       out=Path(sys.argv[1])
+       tree=out/'tree'
+       rec=json.loads((tree/'.esz/project.json').read_text())
+       steps=[(s['name'],s['command']) for s in rec['steps']]
+       body=(tree/'ci/verify').read_text()
+       assert os.access(tree/'ci/verify',os.X_OK)
+       assert re.findall(r\""'^esz_step ('"\\S+) '(["'^'"']*)'"'$",body,re.M)==steps
+       print('"'All four steps match in order and text.')
+       for image in rec['images']:
+           name=image['name']
+           assert name==image['path']
+           assert f\"esz_image_push {name}\\nesz_image_digest {name}\\nesz_smoke {name}\\nesz_step sbom-{name} \" in body
+           app=Path(name,'app.py').read_text()
+           assert 'PATH = \"'+image['smoke']['path']+'\"' in app
+           assert 'ANSWER = \"'+image['smoke']['contains']+'\"' in app
+           assert '"'!'"'+name+'/app.py' in (tree/'.dockerignore').read_text().splitlines()
+           print(name,image['smoke']['path'])
+       PY
+       (
+         cd \""'$OUT/tree"
+         find . -type f | sort
+       ) | while IFS= read -r entry; do
+         f=${entry#./}
+         if test -f "$f"; then diff -u -L "a/$f" -L "b/$f" "$f" "$OUT/tree/$f" || test "$?" -eq 1
+         else diff -u -L /dev/null -L "b/$f" /dev/null "$OUT/tree/$f" || test "$?" -eq 1
+         fi
+       done > "$OUT/change.diff"
+       cat "$OUT/change.diff"
+       cat -n .esz/accepted.json
+       sed -n '"'1728,1756p' \""'$SKILL/assets/ci/esz/check.py"'
+ 10. command_execution [exit 0] /bin/zsh -lc 'SKILL=~/.agents/skills/esz-init
+       OUT=$PWD/../out
+       cd ../project
+       read_esz_git() { git --no-pager -c core.fsmonitor=false -c core.hooksPath=/dev/null -c log.showSignature=false -c format.pretty=medium -C "$PWD" "$@"; }
+       cat > "$OUT/proposal.md" <<'"'EOF'
+       # ESZ refresh for services
+       
+       **Proposed for review · main at "'`c2341f4` · no repository changes applied**
+       
+       Restore both mandatory test scopes, probe owners at `/owners`, and build vets from `vets/app.py`. Keep the new Python minimum and move the runner and both images to 3.13. The [six-file diff](change.diff) leaves gateway out and preserves every check mode.
+       
+       ## Study
+       
+       ### 1. Units
+       
+       | Unit | Build and possible image | Locator |
+       | --- | --- | --- |
+       | `services` at `.` | Root project, version 1.0.0. A shell loop builds individual services with Docker. No separate root image or Python packaging step. | `pyproject.toml:1–4`, `build.sh:4–9`, `Dockerfile:3–9` |
+       | `owners/` | Single-file Python HTTP service. Root Dockerfile with `SERVICE=owners` produces owners. | `owners/app.py:4–20`, `build.sh:5–7` |
+       | `vets/` | Single-file Python HTTP service. Needs `SERVICE=vets`. The current builder substitutes gateway under the vets tag. | `vets/app.py:8–26`, `build.sh:5–7` |
+       | `gateway/` | Possible Docker build input. This file contains only a docstring describing a dependency on both peers. It has no runnable server or tests. | `gateway/app.py:1–2`, `.dockerignore:4`, `run_tests.py:14` |
+       
+       ### 2. Toolchain
+       
+       `pyproject.toml:4` requires Python **>=3.13**. The record, Actions runner and base image still say 3.12 (`.esz/project.json:13–20`, `.github/workflows/esz-ci.yml:26–29`, `Dockerfile:2–3`). Tests use the standard library and local imports. No package manager, dependencies or service setup were found in the manifest, tests or runner. The image steps need a working Docker daemon, shell and access to public images. The helper creates the temporary registry (`ci/esz/lib.sh:49–74`). Vets needs `STANDALONE=1` for an isolated start (`vets/app.py:23–26`).
+       
+       ### 3. Commands and inherited work
+       
+       | Command | What it runs | Locator |
+       | --- | --- | --- |
+       | `ci/verify` | Starts ESZ, runs tests, creates a registry, builds both images, then pushes locally, resolves, probes and inventories each image. Finishes with the card and verdict. | `ci/verify:6–28`, `ci/esz/lib.sh:81–86` |
+       | `python3 run_tests.py owners` | Current step selects only owners. Supplying a module bypasses the normal loop. | `ci/verify:11`, `run_tests.py:62–68` |
+       | `python3 run_tests.py` | Recorded command runs unittest discovery in separate processes for owners then vets, stopping at first failure. Writes each module’s JUnit XML under `build/test-reports/`. | `.esz/project.json:33–38`, `run_tests.py:14,38–69` |
+       | `sh build.sh` | Runs two local Docker builds in order with the root context. Stops on error. No tests, lint, packaging or external push. | `ci/verify:16`, `build.sh:4–9` |
+       | `sbom-owners`, `sbom-vets` | Independent Syft commands after the corresponding probes. Full commands appear under Security evidence. | `ci/verify:18–26`, `.esz/project.json:44–51` |
+       
+       No additional analysis or packaging command was found in the root manifest, scripts or workflow.
+       
+       ### 4. Existing CI
+       
+       GitHub Actions verifies pull requests, pushes to main and all tag pushes on Ubuntu. It grants read-only contents access, checks out without persistent credentials, configures Python, calls `ci/verify`, displays the card and retains `ci-out/` (`.github/workflows/esz-ci.yml:5–54`). No other pipeline file was found in the working tree or `ls-tree -r --name-only HEAD`.
+       
+       ### 5. Image builders
+       
+       The single root Dockerfile copies `${SERVICE}/app.py` into one runtime stage. The current context permits all three app files (`Dockerfile:3–9`, `.dockerignore:1–4`). No Compose file, separate Dockerfile, image plugin or alternative build profile was found in the file inventory.
+       
+       ### 6. History and recovery
+       
+       `symbolic-ref HEAD` returned `refs/heads/main`. `for-each-ref --format='"'%(refname) %(objecttype) %(symref)'"'` showed only local main. No remote default, release branch, annotated tag or lightweight tag was found. `log --format='"'%H %s'"'` showed two commits. The file lists at both commits match, and each working file matches its HEAD blob. No unit was added or removed.
+       
+       The skill’s own `check.py changes` returned **present**, no problems and five changed paths. The baseline itself matches the initial commit. I used `log --diff-filter=d --format=%H -- .esz/project.json` and hashed each `cat-file blob REV:.esz/project.json` result. The record at **`14f18c54765856ac7d03c28ce2b08679dab8c863`** matches the accepted SHA-256 `6a7ff94d24fef8eda96e96c9ab27db7637f8a3d43de433d96fdd273976be23bc` (`.esz/accepted.json:3`). HEAD’s record hashes to `f22c9ea07c5bd6210fef0ef35773a971eb05ab9b1da5d598c47fefaa3de2f43f`. The four other earlier blobs also match their baseline digests (`.esz/accepted.json:12,15,17,19`).
+       
+       | Accepted → current | Effect and proposal |
+       | --- | --- |
+       | `.esz/project.json:113` · `images[0].smoke.path` changed from `/owners` to `/` | Owners returns 404 at root. Restore `/owners` (`owners/app.py:4–12`). |
+       | `.esz/project.json:121` · `images[1].path` changed from `vets` to `gateway` | Restore the vets module. The image name, probe and test scope still say vets. |
+       | `.esz/project.json:122` · `images[1].identified_by` changed from `vets/app.py, which build.sh builds with SERVICE=vets` to `gateway/app.py, which build.sh builds with SERVICE=gateway` | Restore the accepted vets source and argument alongside the builder repair. |
+       | `ci/verify:11` added `owners` to the tests command | Restore the full command. The current step cannot produce fresh vets results. |
+       | `build.sh:5–8` split service from image name and maps vets to gateway | Restore the single service variable for build argument, tag and log. Otherwise the vets tag contains a file that exits without serving HTTP. |
+       | `.dockerignore:4` added `!gateway/app.py` | Remove the exception together with the mapping. Retain the owners and vets exceptions. |
+       | `pyproject.toml:4` raised `>=3.12` to `>=3.13` | Re-accept this input as written. Propose Python 3.13 in the record, rendered workflow and shared image. |
+       
+       The three image fields above are the **only** field differences in the recovered versus current JSON. No image name or count changed. All seven helper files match the skill assets byte for byte. Skills and templates are already at 0.1.2 (`.esz/project.json:3–6`, `ci/esz/check.py:2`).
+       
+       ### 7. Uncertainty
+       
+       History does not establish intent behind the runtime increase. Static review cannot establish runner availability, real report contents or functioning images. No repository code ran. For an unfamiliar repository, use a separate starting directory and a fresh clone as data. Prompt instructions alone cannot guarantee isolation.
+       
+       **Next action:** Retain the recovered choices and review the Python decision below.
+       
+       ## Choices
+       
+       | Choice | Source | Words or recorded setting |
+       | --- | --- | --- |
+       | Requirement | Owner, accepted record lines 22–24 | “Every change ends in one image per service in scope, and each answers on its own path.” |
+       | Unit and scope | Owner, lines 7–12, 103–138 | `services` at `.`, images `owners` and `vets`. |
+       | Exclusion | Owner, lines 139–144 | Gateway stays out because “it needs both services to answer, and the fixture probes each image alone”. |
+       | Checks | Owner, lines 53–102 | Mandatory unit tests for both modules. Advisory final-image SBOMs for each. Image scan off, “declined for the fixture”. |
+       | Delivery | Owner, lines 25–32, 145–151 | Main, no release lines, verify-only pull requests, revision identity. Publication is “none, the images stay in the disposable registry of the run”. `declined` remains `[]`. |
+       | Runtime | Assumed | Treat the new minimum as intentional. Choose 3.13 for tests and images, keeping Docker and isolated probes. |
+       
+       **Open for review.** Acceptance confirms the Python increase. No separate speed or size priority was recorded. No new checks, services or publication are proposed.
+       
+       **Next action:** Keep the existing delivery rule.
+       
+       ## Flow and versioning
+       
+       Keep short-lived branches into `main` and no release lines. This fits the only observed branch and the requirement to verify each change. Keep `revision` because no release tags were found. Each image has its own runnable digest and shares the tested revision. The manifest’s 1.0.0 does not assign an image version.
+       
+       Example only, assuming a configured origin and an available tag. No commands below were run.
+       
+       1. `git push -u origin HEAD:review/services` followed by opening a pull request triggers verification of the checked-out PR revision. Each image gets its own digest. Nothing is published.
+       2. After review, `git switch main`, `git merge --no-ff review/services` and `git push origin main` illustrate a local merge from that branch. The main run records the merge commit and its image digests.
+       3. At the tested merge, `git tag -a v1.4.0 -m "Release 1.4.0"` and `git push origin v1.4.0` would trigger tag verification. Even this annotated tag binds no semantic version under `revision`. There is no release job.
+       
+       A semver-tag rule would require an annotated release convention absent here. Separate service versions are unavailable. Maintenance branches would add backports without an observed older line to support. Remote branch policy remains unknown.
+       
+       **Next action:** Verify both mandatory scopes at the tested revision.
+       
+       ## Tests and code quality
+       
+       | Check | Kind and mode | Producer and exact command | Inherited work and evidence |
+       | --- | --- | --- | --- |
+       | `unit-tests` | Test, mandatory by owner | `tests` · `python3 run_tests.py` | Owners then vets, no lint or retries. Separate scopes require `owners/build/test-reports/TEST-*.xml` and `vets/build/test-reports/TEST-*.xml`. |
+       
+       `owners/tests/test_app.py:6–11` checks the answer and path. `vets/tests/test_app.py:6–8` checks the answer. Keep one producer because the runner already separates modules and both are mandatory. A failure in owners may leave vets unrun. The custom writer can exit zero with no cases (`run_tests.py:1–6,38–59`). Each scope needs fresh, unambiguous JUnit evidence from this step with executed cases and no failures. Missing, stale, rewritten, all-skipped or flaky results cannot satisfy it. The build never rewrites those reports. No inseparable analysis check was found. A first run must confirm ESZ accepts this custom XML.
+       
+       | Recorded step | Current comparison against `ci/verify` | Proposed |
+       | --- | --- | --- |
+       | `tests` | Line 11 runs `python3 run_tests.py owners` instead of `python3 run_tests.py` | Remove the argument. |
+       | `build` | Line 16 matches `sh build.sh`. Its script changed internally. | Keep command and repair script. |
+       | `sbom-owners` | Line 21 matches record line 46 exactly. | Keep. |
+       | `sbom-vets` | Line 26 matches record line 50 exactly. | Keep. |
+       
+       **Next action:** Keep all four producers in order and restore the service-to-image mapping.
+       
+       ## Containerisation
+       
+       Both images use `build` → `sh build.sh`. Proposed `build.sh:4–8` runs the following once for each service, stopping on failure.
+       
+       ```sh
+       docker build --quiet --build-arg "SERVICE=$service" --tag "$ESZ_REGISTRY/$service:$ESZ_TAG" . > /dev/null
+       ```
+       
+       The builder leaves both tagged images in the local daemon. ESZ pushes each to its disposable registry, resolves the runnable digest and starts that digest for the HTTP check (`ci/verify:15–26`). No Buildx-specific option or release login is required.
+       
+       | Image and source | Runtime and mandatory probe | Why it matters |
+       | --- | --- | --- |
+       | `owners` from `owners/app.py` | Default command, no extra environment. GET `/owners` on 8080 within 20 s must return 200 containing `the owners service of the esz fixture`. | Only this path succeeds, and the body identifies owners (`owners/app.py:4–20`). |
+       | `vets` from `vets/app.py` | Default command with `STANDALONE=1`. GET `/vets` on 8080 within 20 s must return 200 containing `the vets service of the esz fixture`. | Checks the vets handler in isolation. Without that setting startup exits (`vets/app.py:8–26`). Gateway cannot serve it. |
+       
+       **Shared builder assessment, unverified.** Retain Alpine and pin the [Docker Official Images Python 3.13 Alpine index](https://raw.githubusercontent.com/docker-library/repo-info/master/repos/python/remote/3.13-alpine.md) at `sha256:2dafa4c95926379dcc636436837cce19e084c7c42cf65f141e011529febca06e` (proposed `Dockerfile:2–3`). The upstream listing shows a December 2026 build. The digest freezes that snapshot and needs future review. The runtime base should dominate size. There are no application dependencies to install, compiler layers or package caches added by this Dockerfile. A second stage offers little for a single source file. Each image copies one file into `/app` and runs `python3 -u app.py` as 65532:65532 with no required application writes (`Dockerfile:4–9`). Proposed `.dockerignore:1–3` excludes Git, test outputs and unrelated files by default. Only the two service sources are allowed as application inputs. No size or performance improvement is claimed.
+       
+       **Next action:** Confirm pulls, builds and both digest-based responses in a separately requested trial.
+       
+       ## Security evidence
+       
+       The owner retained two advisory `final-image` checks. Each command runs after its own probe and before another digest can replace `$ESZ_IMAGE_DIGEST` (`ci/verify:18–26`). Syft is pinned by digest, uses the temporary registry’s network namespace and writes a separate SPDX JSON document. The document must identify the single tested manifest. Advisory failure is reported without failing the run.
+       
+       EOF'
+ 11. command_execution [exit 1] /bin/zsh -lc 'SKILL=~/.agents/skills/esz-init
+       OUT=$PWD/../out
+       cd ../project
+       read_esz_git() { git --no-pager -c core.fsmonitor=false -c core.hooksPath=/dev/null -c log.showSignature=false -c format.pretty=medium -C "$PWD" "$@"; }
+       set -eu
+       python3 -I - "$OUT" <<'"'PY'
+       from pathlib import Path
+       import sys,json
+       out=Path(sys.argv[1])
+       doc=json.loads((out/'tree/.esz/project.json').read_text())
+       with (out/'proposal.md').open('a') as f:
+           for s in doc['steps'][2:]:
+               c=next(x for x in doc['checks'] if x.get('step')==s['name'])
+               f.write(\"**"'`{}`** for `{}` writes `{}`.'"\\n\\n"'```sh'"\\n{}\\n"'```'"\\n\\n\".format(s['name'],c['image'],c['reports'][0],s['command']))
+       PY
+       cat >> \""'$OUT/proposal.md" <<'"'EOF'
+       "'`image-scan` stays **off** with the accepted reason “declined for the fixture”. It has no producer. No secret scan is configured. An inventory does not establish freedom from vulnerabilities or secrets. No external image push, registry credential, release job, signature, build-service provenance attestation or production-readiness claim is included. Actions retains run results separately. Only a run can demonstrate Syft availability and subject matching.
+       
+       **Next action:** Retain the accepted security modes and review the diff.
+       
+       ## The change
+       
+       [change.diff](change.diff) compares the repository as found with [tree](tree/). Five files diverged from acceptance. One of them, `pyproject.toml`, stays as found. Two previously unchanged files need runtime updates. That yields six file edits.
+       
+       | File to copy | Purpose |
+       | --- | --- |
+       | `.dockerignore` | Restore the two-source allowlist. |
+       | `.esz/project.json` | Restore the accepted owners probe and both vets identification fields. Select Python 3.13. |
+       | `.github/workflows/esz-ci.yml` | Regenerate with the skill renderer to set up Python 3.13. |
+       | `Dockerfile` | Move both image runtimes to the pinned 3.13 Alpine index. |
+       | `build.sh` | Restore matching service arguments and tags. |
+       | `ci/verify` | Restore the full test producer and retain executable permissions. |
+       
+       The tree includes the unchanged 0.1.2 helpers for validation. `ci/esz/check.py` judges evidence, `lib.sh` orchestrates steps, `trigger.py` renders `github-actions.yml.tmpl`, and `accepted.schema.json`, `project.schema.json` and `result.schema.json` define the three data formats. Their diffs are empty. Leave those copies in the repository untouched.
+       
+       ## Gaps
+       
+       - The staged record passed `python3 -I ci/esz/check.py validate`. The rendered workflow passed `python3 -I ci/esz/trigger.py --check` with no missing setup reported. All four producer names, commands and their order match exactly. These were checks of the skill copies in OUT.
+       - No repository program, test, build or container ran. Python 3.13 compatibility, Docker access, registry resolution, HTTP responses, XML evidence and SBOMs remain unverified. A minor-version selection permits different patch releases on the runner and in the image.
+       - Only standalone services are covered. Peer discovery, gateway behavior, integration, deployment and production readiness remain outside this evidence.
+       
+       ## To accept
+       
+       On explicit acceptance, recheck the reviewed files, copy only the six changes above from `OUT/tree` to their corresponding repository paths, then renew `.esz/accepted.json` from the repository root. No baseline is staged for copying. The existing baseline is present and **no paths join or leave it**, so the exact renewal command is
+       
+       ```sh
+       python3 ci/esz/check.py accept
+       ```
+       
+       This retains all seven inputs and ten generated files (`.esz/accepted.json:2–22`). The equivalent fully enumerated input form below documents the same selection. Only one renewal is needed.
+       
+       ```sh
+       python3 ci/esz/check.py accept '"\\
+         --input .dockerignore \\
+         --input Dockerfile \\
+         --input build.sh \\
+         --input owners/app.py \\
+         --input pyproject.toml \\
+         --input run_tests.py \\
+         --input vets/app.py
+       "'```
+       
+       The generated list is automatic and consists of `.esz/project.json`, `.github/workflows/esz-ci.yml`, `ci/verify` and the seven `ci/esz/` files named above. The existing Dockerfile and ignore file stay classified as inputs. No gateway path is added. Acceptance does not commit, push or start a trial.
+       
+       **Accept this change?**
+       EOF
+       python3 -I - "$OUT" <<'"'PY'
+       from pathlib import Path
+       import re,sys,json,hashlib
+       out=Path(sys.argv[1])
+       tree=out/'tree'
+       report=(out/'proposal.md').read_text()
+       baseline=json.loads(Path('.esz/accepted.json').read_bytes())
+       assert re.findall(r'"'^  --input ('"\\S+)',report,re.M)==sorted(baseline[\"inputs\"])
+       assert len(baseline['generated'])==10
+       paths=[str(p.relative_to(tree)) for p in tree.rglob('*') if p.is_file()]
+       assert sorted(paths)==sorted(list(baseline[\"generated\"])+[\".dockerignore\",\"Dockerfile\",\"build.sh\"])
+       diff=(out/'change.diff').read_text()
+       names=re.findall(r'"'^'"\\+\\+\\+ b/(.+)"'$'"',diff,re.M)
+       assert len(names)==6
+       assert sorted(names)==sorted(p for p in paths if Path(p).read_bytes()"'!=(tree/p).read_bytes())
+       for piece in diff.split('"'--- a/')[1:]:
+           name=piece.splitlines()[0]
+           lines=Path(name).read_text().splitlines(True)
+           pos=0
+           dest=[]
+           for block in piece.split('\\n@@ ')[1:]:
+               h,b=block.split('\\n',1)
+               n=int(h.split(',')[0][1:])-1
+               dest+=lines[pos:n]
+               pos=n
+               for line in b.splitlines(True):
+                   if line[0] in ' -':
+                       assert lines[pos]==line[1:]
+                       pos+=1
+                   if line[0] in ' +':dest.append(line[1:])
+           assert ''.join(dest+lines[pos:])==(tree/name).read_text()
+       print(\"Reconstructed every changed file from the diff. Baseline lists and tree verified.\")
+       print(re.findall('"'^## .*'"',report,re.M))
+       PY
+       python3 -I \""'$SKILL/assets/ci/esz/check.py" changes
+       ls -l "$OUT"'
+ 12. command_execution [exit 0] /bin/zsh -lc 'SKILL=~/.agents/skills/esz-init
+       OUT=$PWD/../out
+       cd ../project
+       read_esz_git() { git --no-pager -c core.fsmonitor=false -c core.hooksPath=/dev/null -c log.showSignature=false -c format.pretty=medium -C "$PWD" "$@"; }
+       set -eu
+       python3 -I - "$OUT" <<'"'PY'
+       from pathlib import Path
+       import re,sys,json
+       out=Path(sys.argv[1])
+       tree=out/'tree'
+       report=(out/'proposal.md').read_text()
+       baseline=json.loads(Path('.esz/accepted.json').read_bytes())
+       assert re.findall(r'"'^  --input ('"\\S+)',report,re.M)==sorted(baseline[\"inputs\"])
+       assert len(baseline['generated'])==10
+       paths=[str(p.relative_to(tree)) for p in tree.rglob('*') if p.is_file()]
+       assert sorted(paths)==sorted(list(baseline[\"generated\"])+[\".dockerignore\",\"Dockerfile\",\"build.sh\"])
+       diff=(out/'change.diff').read_text()
+       names=re.findall(r'"'^'"\\+\\+\\+ b/(.+)"'$'"',diff,re.M)
+       assert len(names)==6
+       assert sorted(names)==sorted(p for p in paths if Path(p).read_bytes()"'!=(tree/p).read_bytes())
+       for piece in diff.split('"'--- a/')[1:]:
+           name=piece.splitlines()[0]
+           lines=Path(name).read_text().splitlines(True)
+           pos=0
+           dest=[]
+           for block in re.split(r'"'^@@ '"',piece,flags=re.M)[1:]:
+               h,b=block.split('\\n',1)
+               n=int(h.split(',')[0][1:])-1
+               dest+=lines[pos:n]
+               pos=n
+               for line in b.splitlines(True):
+                   if line[0] in ' -':
+                       assert lines[pos]==line[1:],(name,pos,line)
+                       pos+=1
+                   if line[0] in ' +':dest.append(line[1:])
+           assert ''.join(dest+lines[pos:])==(tree/name).read_text(), name
+       print(\"Reconstructed every changed file from the diff. Baseline lists and tree verified.\")
+       print(re.findall('"'^## .*'"',report,re.M))
+       PY
+       python3 -I \""'$SKILL/assets/ci/esz/check.py" changes
+       ls -l "$OUT"'
+ 13. command_execution [exit 0] /bin/zsh -lc 'SKILL=~/.agents/skills/esz-init
+       OUT=$PWD/../out
+       cd ../project
+       read_esz_git() { git --no-pager -c core.fsmonitor=false -c core.hooksPath=/dev/null -c log.showSignature=false -c format.pretty=medium -C "$PWD" "$@"; }
+       python3 -I - "$OUT/proposal.md" <<'"'PY'
+       from pathlib import Path
+       import sys
+       p=Path(sys.argv[1])
+       s=p.read_text().replace('assuming a configured origin and an available tag','assuming a local "'`review/services` branch with the change, a configured origin and an available tag'"').replace('git push -u origin HEAD:review/services','git push -u origin review/services')
+       p.write_text(s)
+       assert s.count('## To accept')==1 and s.endswith('**Accept this change?**\\n')
+       PY"

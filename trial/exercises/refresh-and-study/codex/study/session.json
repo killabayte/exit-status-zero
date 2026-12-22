@@ -1,0 +1,21 @@
+{
+  "agent": "Codex 0.167.0",
+  "approval_policy": "never",
+  "calls": 7,
+  "model": "gpt-6.3-astra",
+  "other_events": [],
+  "reasoning_effort": "high",
+  "repository_instructions_in_the_first_context": false,
+  "request": "Use the esz-study skill on the repository at WORK/project.",
+  "sandbox": "workspace-write: commands write under the start folder, the repository, OUT and the temporary directories, not into .git; they have no network",
+  "seconds": 110,
+  "skills_tree": "7fac414dfd27376226cda078f0b3f6e05ea8cb8d",
+  "started_in": "WORK/start",
+  "tokens": {
+    "cache_write_input_tokens": 0,
+    "cached_input_tokens": 227584,
+    "input_tokens": 279865,
+    "output_tokens": 4578,
+    "reasoning_output_tokens": 32
+  }
+}
