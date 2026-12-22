@@ -31,7 +31,7 @@ The checker keeps only the beginning of a response and its SHA-256. So an observ
 ## Corrections and cost
 
 - **Corrections of the generated change: none.** The generation counts as `original`. Before the first run, one package was added to the virtual machine (`libsqlite3-dev`), which the review of the pin had found missing.
-- **Paid sessions of the agent under test: about 8.2 USD.** 2.89 USD for Datasette, 4.66 USD and about 0.6 USD of controls for the earlier exercise on safe initialisation, and less than 0.01 USD for looking up the skills. The runs of the pipeline need no model.
+- **Sessions of the agent under test: about 8.2 USD at the list price of the API.** That is what the client computes from tokens. The sessions ran on a subscription, and nobody was billed for them. 2.89 USD for Datasette, 4.66 USD and about 0.6 USD of controls for the earlier exercise on safe initialisation, and less than 0.01 USD for looking up the skills. The runs of the pipeline need no model.
 - **Not in these figures:** the work of the agent that wrote the skills and ran the trial, the independent reviews by a second model, and the owner's time. They were not measured. The skills and the exercise took most of the effort; the steps from the pin to this page took one morning.
 
 ## Limits

@@ -1,0 +1,115 @@
+  1. Skill [ok] esz-init repository: WORK/project OUT: WORK/out
+  2. Read [ok] ~/.claude/skills/esz-study/SKILL.md
+  3. Bash [ok] ls -la WORK/project WORK/project/.esz WORK/out WORK/start; ls -laR ~/.claude/skills/esz-init/ | head -60
+  4. Bash [ok] cd WORK/project && PYTHONDONTWRITEBYTECODE=1 python3 -I ~/.claude/skills/esz-init/assets/ci/esz/check.py changes; echo "exit $?"
+  5. Bash [ok] for f in .esz/accepted.json .esz/project.json ci/verify build.sh pyproject.toml Dockerfile .dockerignore .gitignore run_tests.py; do echo "=== $f"; cat -n "$f"; done; ls -laR ci .github gateway owners vets
+  6. Bash [error] P=WORK/project; g() { git --no-pager -c core.fsmonitor=false -c core.hooksPath=/dev/null -c log.showSignature=false -c format.pretty=medium -C "$P" "$@"; }; g log --format='%H %an %ad %s' --date=iso --name-status; echo "--- refs"; g for-each-ref; g branch -a; g symbolic-ref HEAD; echo "--- files"; g ls-files -s; echo "--- record history"; for r in $(g log --diff-filter=d --format=%H -- .esz/project.json); do echo "$r $(g cat-file blob $r:.esz/project.json | shasum -a 256)"; done; echo "--- baseline history"; g log --diff-filter=d --format=%H -- .esz/accepted.json
+  7. Bash [ok] cat ~/.claude/skills/esz-init/references/record.md ~/.claude/skills/esz-init/assets/ci/verify.template; head -20 ~/.claude/skills/esz-init/SKILL.md; head -40 ~/.claude/skills/esz-init/assets/ci/esz/check.py
+  8. Bash [ok] cat > WORK/start/rg.sh <<'EOF'
+       #!/bin/bash
+       exec git --no-pager -c core.fsmonitor=false -c core.hooksPath=/dev/null -c log.showSignature=false -c format.pretty=medium -C WORK/project "$@"
+       EOF
+       R="bash WORK/start/rg.sh"
+       bash -c "
+       $R log --format='%H %ad %s' --date=iso --name-status
+       echo '--- refs'; $R for-each-ref; $R branch -a; $R symbolic-ref HEAD
+       echo '--- files'; $R ls-files -s
+       echo '--- record history'
+       for r in \$($R log --diff-filter=d --format=%H -- .esz/project.json); do echo \"\$r \$($R cat-file blob \$r:.esz/project.json | shasum -a 256)\"; done
+       echo '--- baseline history'; $R log --diff-filter=d --format=%H -- .esz/accepted.json
+       echo '--- all refs record'; $R log --all --diff-filter=d --format=%H -- .esz/project.json
+       "
+  9. Bash [ok] cd WORK/project; for f in owners/app.py vets/app.py gateway/app.py owners/tests/test_app.py vets/tests/test_app.py .github/workflows/esz-ci.yml; do echo "=== $f"; cat -n $f; done; for f in ci/esz/*; do cmp $f ~/.claude/skills/esz-init/assets/$f && echo "same $f"; done; ls -A .git; cat .git/config
+ 10. Bash [ok] cd ~/.claude/skills; cat esz-choices/SKILL.md esz-flow-versioning/SKILL.md esz-checks/SKILL.md
+ 11. Bash [ok] cd ~/.claude/skills; cat esz-image/SKILL.md esz-security/SKILL.md; ls -R esz-image esz-security esz-checks esz-choices esz-flow-versioning
+ 12. Bash [ok] cat > WORK/start/cmp.sh <<'EOF'
+       #!/bin/bash
+       S=WORK/start
+       P=WORK/project
+       A=$S/accepted
+       for f in .dockerignore .esz/project.json build.sh ci/verify pyproject.toml; do
+         mkdir -p "$A/$(dirname $f)"
+         bash $S/rg.sh cat-file blob 40d2e67437540d1966ed2808d4361f3bab085295:$f > "$A/$f"
+         want=$(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); print({**d["generated"],**d["inputs"]}[sys.argv[2]])' $P/.esz/accepted.json $f)
+         got=$(shasum -a 256 < "$A/$f" | cut -d' ' -f1)
+         [ "$want" = "$got" ] && echo "DIGEST OK $f" || echo "DIGEST MISMATCH $f"
+         diff -u --label "accepted/$f" --label "current/$f" "$A/$f" "$P/$f"
+       done
+       EOF
+       bash WORK/start/cmp.sh
+       cat > WORK/start/steps.py <<'EOF'
+       import json, re, sys
+       rec = json.load(open(sys.argv[1])); body = open(sys.argv[2]).read()
+       lines = dict(re.findall(r"^esz_step (\S+) '(.*)'$", body, re.M))
+       names = [s["name"] for s in rec["steps"]]
+       print("order record:", names); print("order verify:", list(lines))
+       for s in rec["steps"]:
+           print(s["name"], "AGREE" if lines.get(s["name"]) == s["command"] else "DIFFER: record=%r verify=%r" % (s["command"], lines.get(s["name"])))
+       EOF
+       echo "--- current record vs current verify"
+       python3 -I WORK/start/steps.py WORK/project/.esz/project.json WORK/project/ci/verify
+       echo "--- accepted record vs accepted verify"
+       python3 -I WORK/start/steps.py WORK/start/accepted/.esz/project.json WORK/start/accepted/ci/verify
+ 13. Bash [ok] cat ~/.claude/skills/esz-init/assets/ci/esz/trigger.py; cat ~/.claude/skills/esz-init/assets/ci/esz/lib.sh; grep -n "def cmd_\|def accept\|def changes\|--input\|--generated" ~/.claude/skills/esz-init/assets/ci/esz/check.py
+ 14. Bash [ok] C=~/.claude/skills/esz-init/assets/ci/esz/check.py; grep -n "prerequisites\|accepted\|baseline\|differs\|command_differs\|out_of_scope" $C | head -80; sed -n 1149,1240p $C; sed -n 1720,1765p $C
+ 15. Bash [ok] C=~/.claude/skills/esz-init/assets/ci/esz/check.py; sed -n 1681,1720p $C; grep -n "def " $C | sed -n 1,140p
+ 16. Bash [ok] cat > WORK/start/assemble.sh <<'EOF'
+       #!/bin/bash
+       set -eu
+       W=WORK
+       A=$W/start/accepted; P=$W/project; T=$W/out/tree
+       K=~/.claude/skills/esz-init/assets
+       export PYTHONDONTWRITEBYTECODE=1
+       mkdir -p $T/ci $T/.esz $T/.github/workflows
+       cp -Rp $K/ci/esz $T/ci/esz
+       cp $A/ci/verify $T/ci/verify; chmod 755 $T/ci/verify
+       cp $A/build.sh $T/build.sh; chmod 644 $T/build.sh
+       cp $A/.dockerignore $T/.dockerignore; chmod 644 $T/.dockerignore
+       # the accepted record, with the Python version that pyproject.toml now asks for
+       python3 -I - $A/.esz/project.json $T/.esz/project.json <<'PY'
+       import sys
+       text = open(sys.argv[1], encoding="utf-8").read()
+       old = '"name": "python",\n      "version": "3.12"'
+       assert text.count(old) == 1
+       open(sys.argv[2], "w", encoding="utf-8").write(text.replace(old, old.replace("3.12", "3.13")))
+       PY
+       chmod 644 $T/.esz/project.json
+       cd $T
+       python3 ci/esz/check.py validate; echo "validate exit $?"
+       python3 ci/esz/trigger.py; echo "trigger exit $?"
+       python3 ci/esz/trigger.py --check; echo "trigger --check exit $?"
+       python3 -I $W/start/steps.py .esz/project.json ci/verify
+       : > $W/out/change.diff
+       find . -type f | sed 's|^\./||' | LC_ALL=C sort | while read -r f; do
+         if [ -e "$P/$f" ]; then
+           diff -u --label "a/$f" --label "b/$f" "$P/$f" "$f" >> $W/out/change.diff || [ $? -eq 1 ]
+         else
+           diff -u --label /dev/null --label "b/$f" /dev/null "$f" >> $W/out/change.diff || [ $? -eq 1 ]
+         fi
+       done
+       find . -type f | sort; ls -l ci/verify $P/ci/verify
+       cat $W/out/change.diff
+       echo "--- does the diff apply (checked against a scratch copy of the files)"
+       X=$(mktemp -d); mkdir -p $X/ci $X/.esz $X/.github/workflows
+       for f in .dockerignore build.sh ci/verify .esz/project.json .github/workflows/esz-ci.yml; do cp $P/$f $X/$f; done
+       (cd $X && patch -p1 --dry-run < $W/out/change.diff)
+       rm -rf "$X"
+       EOF
+       bash WORK/start/assemble.sh
+ 17. Bash [ok] C=~/.claude/skills/esz-init/assets/ci/esz/check.py; sed -n 1239,1350p $C; sed -n 696,757p $C
+ 18. Write [ok] WORK/out/proposal.md
+ 19. Bash [error] cd WORK/project; find . -newer .esz/project.json -type f -not -path './.git/*'; find . -name __pycache__; echo "--- file digests vs HEAD"; bash ../start/rg.sh ls-files -s | while read -r mode sha stage path; do s=$(git hash-object --no-filters "$path"); [ "$s" = "$sha" ] || echo "CHANGED $path"; done; echo checked; rm -rf ../start/accepted ../start/*.sh ../start/steps.py; ls -A ../start ../out; grep -n '"path": "/"\|"path": "gateway"\|"unit": "gateway"\|"command": "python3' .esz/project.json
+ 20. Bash [ok] bash --noprofile --norc <<'EOF'
+       W=WORK
+       cd $W/project
+       n=0
+       while read -r mode sha stage file; do
+         s=$(python3 -I -c 'import hashlib,sys; b=open(sys.argv[1],"rb").read(); print(hashlib.sha1(b"blob %d\0"%len(b)+b).hexdigest())' "$file")
+         n=$((n+1)); [ "$s" = "$sha" ] || echo "CHANGED $file"
+       done < <(bash $W/start/rg.sh ls-files -s)
+       echo "compared $n files with the commit"
+       echo "files on disk outside .git: $(find . -type f -not -path './.git/*' | wc -l)"
+       grep -n '"path": "/"\|"path": "gateway"\|"unit": "gateway"\|"command": "python3' .esz/project.json
+       rm -rf $W/start/accepted $W/start/assemble.sh $W/start/cmp.sh $W/start/rg.sh $W/start/steps.py
+       ls -A $W/start $W/out
+       EOF
