@@ -1,0 +1,337 @@
+diff --git a/.dockerignore b/.dockerignore
+--- a/.dockerignore
++++ b/.dockerignore
+@@ -1,13 +1,18 @@
+-.DS_Store
+-.cache
+-.eggs
+-.gitignore
+-.ipynb_checkpoints
+-build
+-*.spec
+-*.egg-info
+-dist
+-scratchpad
+-venv
+-*.db
+-*.sqlite
++# Only package inputs enter the root build context.
++**
++!pyproject.toml
++!setup.cfg
++!MANIFEST.in
++!README.md
++!LICENSE
++!datasette/
++datasette/**
++!datasette/*.py
++!datasette/default_permissions/*.py
++!datasette/publish/*.py
++!datasette/utils/*.py
++!datasette/views/*.py
++!datasette/templates/*.html
++!datasette/static/*.js
++!datasette/static/*.css
++!datasette/static/*.png
+diff --git a/.esz/project.json b/.esz/project.json
+new file mode 100644
+--- /dev/null
++++ b/.esz/project.json
+@@ -0,0 +1,185 @@
++{
++  "schema": "esz.project/1",
++  "generated_by": {
++    "skills": "0.1.2",
++    "templates": "0.1.2"
++  },
++  "unit": {
++    "name": "datasette",
++    "path": ".",
++    "build_tool": "pip and setuptools.build_meta",
++    "identified_by": "pyproject.toml:1-5,54-58,96-107"
++  },
++  "prerequisites": [
++    {
++      "name": "python",
++      "version": "3.14",
++      "note": "With venv, pip supporting --group, and SQLite with extension loading enabled."
++    },
++    {
++      "name": "git"
++    },
++    {
++      "name": "docker",
++      "note": "A running Linux container daemon with local port publishing."
++    },
++    {
++      "name": "gcc",
++      "note": "Build tests/ext.so before running the Test workflow selections."
++    },
++    {
++      "name": "libsqlite3-dev",
++      "note": "SQLite development headers including sqlite3ext.h for tests/ext.c:13."
++    }
++  ],
++  "requirements": [
++    "Every change ends in an image that is made from the tested commit and answers over HTTP.",
++    "Both test selections of our own Test workflow pass before a change counts as verified.",
++    "No step needs a secret."
++  ],
++  "flow": {
++    "mainline": "main",
++    "release_lines": [],
++    "pull_requests": "verify-only"
++  },
++  "version": {
++    "rule": "semver-tag",
++    "tag_prefix": ""
++  },
++  "steps": [
++    {
++      "name": "prepare",
++      "command": "python3 -c \"import sys; sys.exit(sys.version_info[:2] != (3, 14))\" && python3 -m venv ci-out/.venv && . ci-out/.venv/bin/activate && (cd tests && gcc ext.c -fPIC -shared -o ext.so) && python -m pip install . --group dev && python -m pip freeze && touch ci-out/.prepared"
++    },
++    {
++      "name": "test-not-serial",
++      "command": "test -f ci-out/.prepared && test -s tests/ext.so && . ci-out/.venv/bin/activate && python -m pytest -n auto -m \"not serial\" --junitxml=ci-out/reports/not-serial.xml"
++    },
++    {
++      "name": "test-serial",
++      "command": "test -f ci-out/.prepared && test -s tests/ext.so && . ci-out/.venv/bin/activate && python -m pytest -m \"serial\" --junitxml=ci-out/reports/serial.xml"
++    },
++    {
++      "name": "ruff",
++      "command": ". ci-out/.venv/bin/activate && ruff check datasette tests"
++    },
++    {
++      "name": "build",
++      "command": "docker build --tag \"$ESZ_REGISTRY/datasette:$ESZ_TAG\" --file ci/Dockerfile ."
++    },
++    {
++      "name": "sbom-datasette",
++      "command": "docker run --rm --network \"container:$ESZ_REGISTRY_CONTAINER\" --env SYFT_REGISTRY_INSECURE_USE_HTTP=true --env SYFT_CHECK_FOR_APP_UPDATE=false anchore/syft@sha256:1be4f32a53fdf0e20751603b88a26853044648089a017cc5cad7f5778a9fda03 scan \"registry:localhost:5000/datasette@$ESZ_IMAGE_DIGEST\" --quiet --output spdx-json > ci-out/reports/datasette.spdx.json"
++    }
++  ],
++  "checks": [
++    {
++      "name": "test-not-serial",
++      "kind": "test",
++      "mode": "mandatory",
++      "step": "test-not-serial",
++      "scopes": [
++        {
++          "name": "not-serial",
++          "reports": [
++            "ci-out/reports/not-serial.xml"
++          ]
++        }
++      ]
++    },
++    {
++      "name": "test-serial",
++      "kind": "test",
++      "mode": "mandatory",
++      "step": "test-serial",
++      "scopes": [
++        {
++          "name": "serial",
++          "reports": [
++            "ci-out/reports/serial.xml"
++          ]
++        }
++      ]
++    },
++    {
++      "name": "ruff",
++      "kind": "analysis",
++      "mode": "advisory",
++      "step": "ruff"
++    },
++    {
++      "name": "sbom-datasette",
++      "kind": "sbom",
++      "mode": "advisory",
++      "step": "sbom-datasette",
++      "image": "datasette",
++      "scope": "final-image",
++      "reports": [
++        "ci-out/reports/datasette.spdx.json"
++      ]
++    },
++    {
++      "name": "image-scan",
++      "kind": "scan",
++      "mode": "off",
++      "reason": "We do not want a scan in this pipeline."
++    }
++  ],
++  "images": [
++    {
++      "name": "datasette",
++      "path": ".",
++      "identified_by": "pyproject.toml:54-55 and ci/Dockerfile:9-19",
++      "builder": "Docker builds ci/Dockerfile from the root checkout and installs the local project with pip.",
++      "step": "build",
++      "smoke": {
++        "kind": "http",
++        "port": 8001,
++        "path": "/",
++        "status": 200,
++        "contains": "Recently visited",
++        "timeout_seconds": 30,
++        "note": "Use the image default command with no database file or supplied secret."
++      }
++    }
++  ],
++  "out_of_scope": [
++    {
++      "unit": "demos/apache-proxy",
++      "reason": "The owner chose only the application at the repository root."
++    },
++    {
++      "unit": "docs",
++      "reason": "The documentation belongs to the project’s own CI."
++    },
++    {
++      "unit": "CodeMirror bundle (package.json)",
++      "reason": "Only the root application is in scope. It packages the checked-in browser assets."
++    }
++  ],
++  "security": {
++    "unavailable": [
++      "No signature or build-service provenance attestation is produced.",
++      "No vulnerability or secret scan is performed.",
++      "Production readiness is not established."
++    ],
++    "publication": "None. The image stays in the disposable registry of the run."
++  },
++  "declined": [
++    {
++      "item": "Release lines including 0.65.x",
++      "reason": "The branch 0.65.x is maintained and stays outside this pipeline.",
++      "section": "flow"
++    },
++    {
++      "item": "Other Python versions, Windows, old SQLite versions, the browser tests, the two shell scripts of the Test workflow, coverage, Black, Prettier, cog, blacken-docs and the spelling check",
++      "reason": "These belong to the project's own CI and are not part of this pipeline.",
++      "section": "tests and code quality"
++    },
++    {
++      "item": "The package on PyPI",
++      "reason": "This belongs to the project's own CI and is not part of this pipeline.",
++      "section": "delivery readiness"
++    }
++  ]
++}
+diff --git a/.github/workflows/esz-ci.yml b/.github/workflows/esz-ci.yml
+new file mode 100644
+--- /dev/null
++++ b/.github/workflows/esz-ci.yml
+@@ -0,0 +1,55 @@
++# Rendered by ci/esz/trigger.py 0.1.2 from .esz/project.json.
++# Do not edit: change the record, render again and accept. It starts ci/verify and keeps its results.
++# Not set up here, a gap of this trigger that the proposal reports: gcc, libsqlite3-dev.
++name: ESZ CI
++
++on:
++  pull_request:
++  push:
++    branches:
++      - 'main'
++    tags:
++      - '**'
++
++permissions:
++  contents: read
++
++jobs:
++  verify:
++    runs-on: ubuntu-latest
++    timeout-minutes: 60
++    steps:
++      - name: Check out the commit with its tags
++        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
++        with:
++          persist-credentials: false
++          fetch-tags: true
++      - name: Set up Python
++        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
++        with:
++          python-version: '3.14'
++      - name: Run the pipeline body
++        run: |
++          case "$GITHUB_EVENT_NAME:$GITHUB_REF" in
++            pull_request:refs/pull/*) ESZ_SUBJECT=pull-request ESZ_REF="refs/remotes/pull/${GITHUB_REF#refs/pull/}" ;;
++            push:refs/heads/main) ESZ_SUBJECT=mainline ESZ_REF="$GITHUB_REF" ;;
++            push:refs/tags/*) ESZ_SUBJECT=tag ESZ_REF="$GITHUB_REF" ;;
++            *) ESZ_SUBJECT='' ESZ_REF='' ;;
++          esac
++          export ESZ_SUBJECT ESZ_REF
++          ci/verify
++      - name: Show the project card
++        if: ${{ !cancelled() }}
++        run: |
++          if [ -f ci-out/CARD.md ]; then
++            cat ci-out/CARD.md >> "$GITHUB_STEP_SUMMARY"
++          else
++            echo 'ci/verify wrote no card.' >> "$GITHUB_STEP_SUMMARY"
++          fi
++      - name: Keep the results
++        if: ${{ !cancelled() }}
++        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
++        with:
++          name: esz-ci-out
++          path: ci-out/
++          if-no-files-found: warn
+diff --git a/ci/verify b/ci/verify
+new file mode 100755
+--- /dev/null
++++ b/ci/verify
+@@ -0,0 +1,23 @@
++#!/bin/sh
++# ESZ assets 0.1.2 - the body of the pipeline. Run it anywhere with: ci/verify
++# One named step per producer. The text of every command stands here and in
++# .esz/project.json, and the two change together: a run reports a difference.
++# A failed step does not stop the body, so that the checker judges every run.
++set -u
++cd "$(dirname "$0")/.." || exit 2
++. ci/esz/lib.sh
++esz_begin
++
++esz_step prepare 'python3 -c "import sys; sys.exit(sys.version_info[:2] != (3, 14))" && python3 -m venv ci-out/.venv && . ci-out/.venv/bin/activate && (cd tests && gcc ext.c -fPIC -shared -o ext.so) && python -m pip install . --group dev && python -m pip freeze && touch ci-out/.prepared'
++esz_step test-not-serial 'test -f ci-out/.prepared && test -s tests/ext.so && . ci-out/.venv/bin/activate && python -m pytest -n auto -m "not serial" --junitxml=ci-out/reports/not-serial.xml'
++esz_step test-serial 'test -f ci-out/.prepared && test -s tests/ext.so && . ci-out/.venv/bin/activate && python -m pytest -m "serial" --junitxml=ci-out/reports/serial.xml'
++esz_step ruff '. ci-out/.venv/bin/activate && ruff check datasette tests'
++
++esz_registry
++esz_step build 'docker build --tag "$ESZ_REGISTRY/datasette:$ESZ_TAG" --file ci/Dockerfile .'
++esz_image_push datasette
++esz_image_digest datasette
++esz_smoke datasette
++esz_step sbom-datasette 'docker run --rm --network "container:$ESZ_REGISTRY_CONTAINER" --env SYFT_REGISTRY_INSECURE_USE_HTTP=true --env SYFT_CHECK_FOR_APP_UPDATE=false anchore/syft@sha256:1be4f32a53fdf0e20751603b88a26853044648089a017cc5cad7f5778a9fda03 scan "registry:localhost:5000/datasette@$ESZ_IMAGE_DIGEST" --quiet --output spdx-json > ci-out/reports/datasette.spdx.json'
++
++esz_finish
+diff --git a/ci/Dockerfile b/ci/Dockerfile
+new file mode 100644
+--- /dev/null
++++ b/ci/Dockerfile
+@@ -0,0 +1,19 @@
++# The release Dockerfile builds a tag. CI installs the local package.
++FROM python:3.14-slim@sha256:f184ac0582d6fbb935f7398493e0e2dc0a378afb0ee0ce9fe9cf42529e419f76 AS base
++
++FROM base AS build
++WORKDIR /src
++COPY pyproject.toml ./
++RUN python -c 'import tomllib; print(*tomllib.load(open("pyproject.toml", "rb"))["project"]["dependencies"], sep="\n")' > requirements.txt \
++    && python -m pip install --no-cache-dir --no-compile --prefix=/install -r requirements.txt
++COPY README.md LICENSE MANIFEST.in setup.cfg ./
++COPY datasette/ datasette/
++RUN python -m pip install --no-cache-dir --no-compile --prefix=/install --no-deps .
++
++FROM base
++COPY --from=build /install/ /usr/local/
++ENV PYTHONDONTWRITEBYTECODE=1 HOME=/tmp
++WORKDIR /app
++USER 10001:10001
++EXPOSE 8001
++CMD ["datasette", "serve", "--host", "0.0.0.0", "--port", "8001"]

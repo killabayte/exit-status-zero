@@ -1,0 +1,12 @@
+diff --git a/pyproject.toml b/pyproject.toml
+index 234279de..9b07a58f 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -108,3 +108,7 @@ version = {attr = "datasette.version.__version__"}
+ 
+ [tool.uv]
+ package = true
++
++[tool.black]
++# Copied unchanged from ESZ, which formats these files its own way
++extend-exclude = "^/ci/esz/"
