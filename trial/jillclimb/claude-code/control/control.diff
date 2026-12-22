@@ -1,0 +1,13 @@
+diff --git a/ci/web/Dockerfile b/ci/web/Dockerfile
+index ae4a702d..f8dd2d39 100644
+--- a/ci/web/Dockerfile
++++ b/ci/web/Dockerfile
+@@ -3,7 +3,7 @@
+ # (ci-out/image), so no build tool, browser or test driver can get into this image.
+ FROM joseluisq/static-web-server:2.44.4@sha256:9816c7236b4ff2b591f0866870943efd56887803bf6fd4e7d7195790933b58d9
+ 
+-COPY site/ /site/
++COPY --exclude=engine_bg.wasm site/ /site/
+ 
+ # IPv4, because a container without IPv6 cannot bind the default address. The default
+ # caching would keep an old index.html for a day after a new build.

@@ -1,0 +1,28 @@
+5d9f13426ae5d9c63944013d92d721c9dec2f02784dc699a5320b4cd3cc3ef38
+ok: GET / answers 200 with the demo page of the tested commit
+failed: every file of the built site is served unchanged and with its type AssertionError [ERR_ASSERTION]: engine_bg.wasm
+
+404 !== 200
+
+    at servesTheBuiltSite (file:///work/ci/web/image_browser_test.mjs:48:12)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///work/ci/web/image_browser_test.mjs:115:5 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 404,
+  expected: 200,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+page status: reset to retry with a fresh session Unavailable page errors: []
+failed: the console of the page computes 6 * 7 locator.click: Timeout 60000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: 'Got it', exact: true })
+
+    at consoleComputes (/work/ci/web/image_browser_test.mjs:72:71)
+    at async file:///work/ci/web/image_browser_test.mjs:115:5 {
+  log: [
+    "  - waiting for getByRole('button', { name: 'Got it', exact: true })"
+  ],
+  name: 'TimeoutError'
+}

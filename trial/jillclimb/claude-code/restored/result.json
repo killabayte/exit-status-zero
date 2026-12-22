@@ -1,0 +1,330 @@
+{
+  "baseline": {
+    "changed": [],
+    "problems": [],
+    "state": "present"
+  },
+  "changed_paths": 0,
+  "checker": "0.1.3",
+  "checks": [
+    {
+      "kind": "test",
+      "mode": "mandatory",
+      "name": "web-test",
+      "outcome": "established",
+      "reasons": [],
+      "scopes": [
+        {
+          "cases": {
+            "executed": 1,
+            "failed": 0,
+            "flaky": 0,
+            "skipped": 0
+          },
+          "failed_cases": [],
+          "flaky_cases": [],
+          "name": "web-test",
+          "outcome": "established",
+          "reasons": [],
+          "reports": [
+            {
+              "path": "ci-out/reports/web_test.xml",
+              "sha256": "9c5f3ffd80b3ce9acd05a871827606acfe2d6bfe26e7670188b095cb04b5b2e1",
+              "state": "fresh"
+            }
+          ]
+        }
+      ],
+      "step": "web-test"
+    },
+    {
+      "kind": "test",
+      "mode": "mandatory",
+      "name": "site-test",
+      "outcome": "established",
+      "reasons": [],
+      "scopes": [
+        {
+          "cases": {
+            "executed": 1,
+            "failed": 0,
+            "flaky": 0,
+            "skipped": 0
+          },
+          "failed_cases": [],
+          "flaky_cases": [],
+          "name": "site-test",
+          "outcome": "established",
+          "reasons": [],
+          "reports": [
+            {
+              "path": "ci-out/reports/site_test.xml",
+              "sha256": "43c0a1f2895869e8e2198fe5514b8c62a7557b625904ad677fbf110c388bc67b",
+              "state": "fresh"
+            }
+          ]
+        }
+      ],
+      "step": "site-test"
+    },
+    {
+      "kind": "test",
+      "mode": "advisory",
+      "name": "browser-test",
+      "outcome": "failed",
+      "reasons": [
+        "step \"browser-test\" exited 3",
+        "scope browser-test: 1 failed: bin/web/browser_test"
+      ],
+      "scopes": [
+        {
+          "cases": {
+            "executed": 1,
+            "failed": 1,
+            "flaky": 0,
+            "skipped": 0
+          },
+          "failed_cases": [
+            "bin/web/browser_test"
+          ],
+          "flaky_cases": [],
+          "name": "browser-test",
+          "outcome": "failed",
+          "reasons": [
+            "1 failed: bin/web/browser_test"
+          ],
+          "reports": [
+            {
+              "path": "ci-out/reports/browser_test.xml",
+              "sha256": "ea8ff7aa4e510ff32d21681d34ae53ac285b7719060c6edeb6b70ad73ca5975e",
+              "state": "fresh"
+            }
+          ]
+        }
+      ],
+      "step": "browser-test"
+    },
+    {
+      "kind": "test",
+      "mode": "mandatory",
+      "name": "image-browser",
+      "outcome": "established",
+      "reasons": [],
+      "scopes": [
+        {
+          "cases": {
+            "executed": 3,
+            "failed": 0,
+            "flaky": 0,
+            "skipped": 0
+          },
+          "failed_cases": [],
+          "flaky_cases": [],
+          "name": "image-browser",
+          "outcome": "established",
+          "reasons": [],
+          "reports": [
+            {
+              "path": "ci-out/reports/image-browser.xml",
+              "sha256": "70b40711e78c3a31a1b8d3b3fcadf44ffe529f2b886f327c3ad69490164f45ac",
+              "state": "fresh"
+            }
+          ]
+        }
+      ],
+      "step": "image-browser"
+    },
+    {
+      "format": "spdx",
+      "image": "jillclimb-web",
+      "kind": "sbom",
+      "mode": "advisory",
+      "name": "sbom",
+      "names": [
+        "sha256:96bb11cb64fdf43cdc083ce1b59be8f591131e341e90b1f9290dcd36ecefbf22"
+      ],
+      "outcome": "established",
+      "reasons": [],
+      "reports": [
+        {
+          "path": "ci-out/reports/jillclimb-web.spdx.json",
+          "sha256": "a5063892bb5e22bb339825372312ecfc39b166f2ef8c41c13b6e3b3436d3e938",
+          "state": "fresh"
+        }
+      ],
+      "scope": "final-image",
+      "step": "sbom",
+      "subject": "sha256:96bb11cb64fdf43cdc083ce1b59be8f591131e341e90b1f9290dcd36ecefbf22"
+    }
+  ],
+  "clean": true,
+  "declined": [
+    {
+      "item": "image-scan",
+      "kind": "scan",
+      "reason": "We do not want a scan in this pipeline."
+    }
+  ],
+  "identity": {
+    "note": "no version: the rule is revision, and the commit is the identity",
+    "revision": "be22ef362d0f7e378b5dd7da691a51db04744e42",
+    "version": null
+  },
+  "images": [
+    {
+      "builder": "ci/web/Dockerfile, which copies the site that Bazel built onto a pinned static web server",
+      "errors": [],
+      "index": "sha256:96fe1b1db2200d176cec2ed9d0d7982c908d0807728c89bcdddd026e015209e0",
+      "manifest": "sha256:96bb11cb64fdf43cdc083ce1b59be8f591131e341e90b1f9290dcd36ecefbf22",
+      "name": "jillclimb-web",
+      "path": "ci-out/image",
+      "platform": "linux/arm64",
+      "pushed": "sha256:96fe1b1db2200d176cec2ed9d0d7982c908d0807728c89bcdddd026e015209e0",
+      "repository": "jillclimb-web",
+      "results": {
+        "built_from_checkout": {
+          "established": true,
+          "reason": "step \"image\" ran the accepted command in this checkout, exited 0 and left the image that esz_image_push pushed as sha256:96fe1b1db2200d176cec2ed9d0d7982c908d0807728c89bcdddd026e015209e0"
+        },
+        "digest_resolved": {
+          "established": true,
+          "reason": "the registry of this run returned sha256:96bb11cb64fdf43cdc083ce1b59be8f591131e341e90b1f9290dcd36ecefbf22"
+        },
+        "smoke_passed": {
+          "established": true,
+          "reason": "GET :8080/ answered 200 with the text \"A REPL you can rewind\" from sha256:96bb11cb64fdf43cdc083ce1b59be8f591131e341e90b1f9290dcd36ecefbf22"
+        }
+      },
+      "smoke": {
+        "attempts": 1,
+        "body_sha256": "41e469984a44c93637fcb8fd53a85a935133a5695ead7245440229d170294073",
+        "body_start": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta http-equiv=\"Content-Security-Policy\" content=\"img-src blob:; media-src 'none'; font-src 'none'; object-src 'none'; base-uri 'no",
+        "digest": "sha256:96bb11cb64fdf43cdc083ce1b59be8f591131e341e90b1f9290dcd36ecefbf22",
+        "expects": "200 with the text \"A REPL you can rewind\"",
+        "image": "jillclimb-web",
+        "passed": true,
+        "reason": "GET :8080/ answered 200 with the text \"A REPL you can rewind\" from sha256:96bb11cb64fdf43cdc083ce1b59be8f591131e341e90b1f9290dcd36ecefbf22",
+        "request": "GET :8080/",
+        "seconds": 0,
+        "status": 200
+      },
+      "step": "image"
+    }
+  ],
+  "notes": [],
+  "out_of_scope": [
+    {
+      "reason": "the owner: \"These are not part of this pipeline\"",
+      "unit": "the interpreters by themselves (//jillclimb, //willclimb, //lib, //extensions)"
+    },
+    {
+      "reason": "the owner: \"These are not part of this pipeline\"",
+      "unit": "the command line program (//bin)"
+    },
+    {
+      "reason": "the owner: \"These are not part of this pipeline\"",
+      "unit": "the conformance suites and their report (//tests/conformance)"
+    },
+    {
+      "reason": "the owner: \"These are not part of this pipeline\"",
+      "unit": "the benchmarks (//tests/benchmarks)"
+    },
+    {
+      "reason": "the owner: \"These are not part of this pipeline\"",
+      "unit": "coverage (//build/coverage)"
+    },
+    {
+      "reason": "the owner: \"These are not part of this pipeline\"",
+      "unit": "the formatters (mise run format, and the rustfmt and Clippy checks)"
+    },
+    {
+      "reason": "the owner: \"These are not part of this pipeline\"",
+      "unit": "the public demo (.agents/skills/public-demo)"
+    }
+  ],
+  "record": {
+    "changed": false,
+    "errors": [],
+    "sha256": "06434102e3e646921e6adf2e5715ba9aa9520e236e0cdeb9dfb2b1eaae7c1aea",
+    "valid": true
+  },
+  "revision": "be22ef362d0f7e378b5dd7da691a51db04744e42",
+  "schema": "esz.result/1",
+  "steps": [
+    {
+      "command": "sh ci/web/toolbox.sh prepare",
+      "exit": 0,
+      "name": "toolbox",
+      "seconds": 2,
+      "state": "as recorded"
+    },
+    {
+      "command": "sh ci/web/toolbox.sh test web_test",
+      "exit": 0,
+      "name": "web-test",
+      "seconds": 242,
+      "state": "as recorded"
+    },
+    {
+      "command": "sh ci/web/toolbox.sh test site_test",
+      "exit": 0,
+      "name": "site-test",
+      "seconds": 347,
+      "state": "as recorded"
+    },
+    {
+      "command": "sh ci/web/toolbox.sh test browser_test",
+      "exit": 3,
+      "name": "browser-test",
+      "seconds": 171,
+      "state": "as recorded"
+    },
+    {
+      "command": "sh ci/web/toolbox.sh site && docker build --file ci/web/Dockerfile --tag \"$ESZ_REGISTRY/jillclimb-web:$ESZ_TAG\" ci-out/image",
+      "exit": 0,
+      "name": "image",
+      "seconds": 44,
+      "state": "as recorded"
+    },
+    {
+      "command": "sh ci/web/toolbox.sh browser",
+      "exit": 0,
+      "name": "image-browser",
+      "seconds": 3,
+      "state": "as recorded"
+    },
+    {
+      "command": "docker run --rm --network \"container:$ESZ_REGISTRY_CONTAINER\" --env SYFT_REGISTRY_INSECURE_USE_HTTP=true --env SYFT_CHECK_FOR_APP_UPDATE=false anchore/syft@sha256:1be4f32a53fdf0e20751603b88a26853044648089a017cc5cad7f5778a9fda03 scan \"registry:localhost:5000/jillclimb-web@$ESZ_IMAGE_DIGEST\" --quiet --output spdx-json > ci-out/reports/jillclimb-web.spdx.json",
+      "exit": 0,
+      "name": "sbom",
+      "seconds": 1,
+      "state": "as recorded"
+    },
+    {
+      "command": "sh ci/web/toolbox.sh clean",
+      "exit": 0,
+      "name": "clean",
+      "seconds": 7,
+      "state": "as recorded"
+    }
+  ],
+  "subject": {
+    "given": {
+      "ref": null,
+      "subject": null
+    },
+    "kind": "other",
+    "reason": "no subject was passed to the body",
+    "ref": null
+  },
+  "tags": [],
+  "verdict": {
+    "advisory": [
+      "check browser-test: failed (step \"browser-test\" exited 3; scope browser-test: 1 failed: bin/web/browser_test)"
+    ],
+    "established": true,
+    "exit": 0,
+    "not_established": []
+  },
+  "written": "2026-12-22T20:34:42+00:00"
+}

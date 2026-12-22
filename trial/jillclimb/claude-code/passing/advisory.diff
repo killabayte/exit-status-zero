@@ -1,0 +1,22 @@
+diff --git a/.esz/project.json b/.esz/project.json
+index df2fab4f..b9a15fd3 100644
+--- a/.esz/project.json
++++ b/.esz/project.json
+@@ -115,7 +115,7 @@
+     {
+       "name": "browser-test",
+       "kind": "test",
+-      "mode": "mandatory",
++      "mode": "advisory",
+       "step": "browser-test",
+       "scopes": [
+         {
+@@ -125,7 +125,7 @@
+           ]
+         }
+       ],
+-      "note": "Bazel reports the target as one case. The step also fails unless the log of the test counts at least one passed case."
++      "note": "Bazel reports the target as one case. The step also fails unless the log of the test counts at least one passed case. After the first run, the owner changed browser_test from mandatory to advisory at this pin. Six failures reproduced independently on arm64 Linux in the upstream checkout. The exception applies to the entire target, including any additional failures. The packaged-image browser check remains mandatory."
+     },
+     {
+       "name": "image-browser",
