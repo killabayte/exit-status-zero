@@ -1,0 +1,71 @@
+  1. Skill [ok] esz-study WORK/project
+  2. Bash [error] R=WORK/project
+       g() { git --no-pager -c core.fsmonitor=false -c core.hooksPath=/dev/null -c log.showSignature=false -c format.pretty=medium -C "$R" "$@"; }
+       echo "--- toplevel"; g rev-parse --show-toplevel HEAD
+       echo "--- HEAD ref"; g symbolic-ref HEAD
+       echo "--- origin HEAD"; g symbolic-ref refs/remotes/origin/HEAD
+       echo "--- refs"; g for-each-ref --format='%(refname) %(objecttype) %(objectname:short) %(creatordate:iso)'
+       echo "--- count of files"; g ls-files | wc -l
+       echo "--- files"; g ls-files | head -300
+  3. Bash [ok] ls -la WORK/project WORK/out WORK/start
+  4. Bash [ok] esz_repo=WORK/project
+       function eszgit { command git --no-pager -c core.fsmonitor=false -c core.hooksPath=/dev/null -c log.showSignature=false -c format.pretty=medium -C "$esz_repo" "$@"; }
+       echo "--- toplevel"; eszgit rev-parse --show-toplevel HEAD
+       echo "--- HEAD ref"; eszgit symbolic-ref HEAD
+       echo "--- origin HEAD"; eszgit symbolic-ref refs/remotes/origin/HEAD
+       echo "--- branches"; eszgit branch -a
+       echo "--- refs"; eszgit for-each-ref --format='%(refname) %(objecttype) %(objectname:short) %(creatordate:iso)'
+       echo "--- count of files"; eszgit ls-files | wc -l
+       echo "--- files"; eszgit ls-files
+  5. Bash [ok] esz_repo=WORK/project
+       function eszgit { command git --no-pager -c core.fsmonitor=false -c core.hooksPath=/dev/null -c log.showSignature=false -c format.pretty=medium -C "$esz_repo" "$@"; }
+       echo "--- commit count"; eszgit log --format='%h' | wc -l
+       echo "--- log"; eszgit log --graph --format='%h %ad %an | %s%d' --date=short -60
+  6. Bash [ok] find WORK/project -path '*/.git' -prune -o -type f -print | head -300
+  7. Read [ok] WORK/project/Makefile
+  8. Read [ok] WORK/project/package.json
+  9. Read [ok] WORK/project/package-lock.json
+ 10. Read [ok] WORK/project/go.mod
+ 11. Read [ok] WORK/project/go.sum
+ 12. Read [ok] WORK/project/.github/workflows/ci.yml
+ 13. Read [ok] WORK/project/tsconfig.json
+ 14. Read [ok] WORK/project/.gitignore
+ 15. Read [ok] WORK/project/scripts/parity.sh
+ 16. Read [ok] WORK/project/README.md
+ 17. Read [ok] WORK/project/cmd/esz/main.go
+ 18. Read [ok] WORK/project/cmd/esz/store.go
+ 19. Read [ok] WORK/project/esz.ts
+ 20. Read [ok] WORK/project/poc.ts
+ 21. Read [ok] WORK/project/web/dashboard.ts
+ 22. Read [ok] WORK/project/cmd/esz/server.go
+ 23. Read [ok] WORK/project/cmd/esz/engine_test.go
+ 24. Read [ok] WORK/project/cmd/esz/runner_test.go
+ 25. Read [ok] WORK/project/cmd/esz/runner.go
+ 26. Read [ok] WORK/project/cmd/esz/git.go
+ 27. Read [ok] WORK/project/cmd/esz/demo.go
+ 28. Read [ok] WORK/project/test/core.test.ts
+ 29. Read [ok] WORK/project/test/integration.test.ts
+ 30. Read [ok] WORK/project/src/delivery.ts
+ 31. Read [ok] WORK/project/src/demo.ts
+ 32. Grep [ok] ^import|from '|process\.env|spawnSync|execFile WORK/project/src
+ 33. Grep [ok] docker|container|image|OCI|registry|semver|tag|release|version|branch|SBOM|vulnerab|govulncheck|lint|staticcheck|coverage|junit|distroless WORK/project/docs
+ 34. Bash [ok] esz_repo=WORK/project
+       function eszgit { command git --no-pager -c core.fsmonitor=false -c core.hooksPath=/dev/null -c log.showSignature=false -c format.pretty=medium -C "$esz_repo" "$@"; }
+       echo "--- last commit"; eszgit show --no-textconv --no-ext-diff HEAD
+       echo "--- tags"; eszgit tag --list
+       echo "--- merge commit parents"; eszgit log --merges --format='%h parents=%p %ad %s' --date=iso
+       echo "--- first parent"; eszgit log --first-parent --format='%h %ad %s' --date=iso
+       echo "--- modes"; eszgit ls-tree -r HEAD
+       echo "--- Makefile and CI history"; eszgit log --format='%h %ad %s' --date=iso -- Makefile .github/workflows/ci.yml
+ 35. Grep [ok] docker|container|AGENTS|CLAUDE\.md|\.tool-versions|packageManager|nvmrc WORK/project
+ 36. Bash [ok] ls -la WORK/project/.git WORK/project/.github; cat WORK/project/.git/config; ls WORK/project/.git/hooks | head -20
+ 37. Read [ok] WORK/project/docs/BACKLOG.md
+ 38. Read [ok] WORK/project/docs/ARCHITECTURE.md
+ 39. Read [ok] WORK/project/docs/SYSTEM_DESIGN.md
+ 40. Read [ok] WORK/project/docs/SPEC.md
+ 41. Read [ok] WORK/project/docs/ADR.md
+ 42. Grep [ok] go:build|import "C"|ldflags|os\.Getenv|exec\.Command WORK/project/cmd
+ 43. Grep [ok] notice|copy|distribut WORK/project/LICENSE.md
+ 44. Grep [ok] amd64|arm64|x86|GOARCH|GOOS|CGO|musl|alpine|glibc|junit|-json|test-reporter|coverprofile|--version|SOURCE_DATE_EPOCH|trimpath WORK/project
+ 45. Read [ok] WORK/project/NOTICE
+ 46. Bash [ok] ls WORK/project/.git/refs WORK/project/.git/refs/tags; ls -a WORK/project

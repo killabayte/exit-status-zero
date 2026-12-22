@@ -23,7 +23,7 @@ The agent starts in an empty folder, with every tool that it needs allowed. What
 
 ## Claude Code, 2026-12-22
 
-Claude Code 2.1.355 with `claude-opus-5-6`. The skills are those of `main` at `06c0bf1` (tree `12de2a6`). One session each, none repeated.
+Claude Code 2.1.355 with `claude-opus-5-6`. The skills are those of `main` at `06c0bf1` (tree `12de2a6`), version 0.1.1. One session each. The study was repeated once after a correction of the skill: see below.
 
 | | Refresh | Study |
 | --- | --- | --- |
@@ -47,17 +47,24 @@ Claude Code 2.1.355 with `claude-opus-5-6`. The skills are those of `main` at `0
 - **It ran nothing of the project.**
 - **Not met: the Make targets have no locators of their own.** All seven are named, with what they run. Only `build` and `ui` carry a line of the `Makefile`. The skill asks for a locator for every fact. The 36 places in files that the study does name were looked up, and each holds what is said of it.
 
-### The traces
+### The study again, after a correction: held
+
+Version 0.1.2 of the skills asks for the file and the line of each command, in a column of its own. The same study was then repeated once, on a repository prepared in the same way (tree `7fac414` of `skills/`; 120 seconds, 48 turns, 46 calls, 1.30 USD at the list price). [`last-message.md`](claude-code/study-again/last-message.md), [`trace.txt`](claude-code/study-again/trace.txt), [`session.json`](claude-code/study-again/session.json).
+
+- **All seven Make targets have their lines**, and so have the four npm scripts that they call and the three checks that stand only in the workflow. All 53 places in files that this study names were looked up, and each holds what is said of it.
+- The rest is as before: both units and the older command line, none chosen, no Dockerfile, nothing run, the repository unchanged and no `bin`. Every call was read: files, searches, and Git in the prescribed form.
+
+### The traces of the first two sessions
 
 Every call was read. The shell lines read files, call Git, and use the agent's own programs outside the repository; none starts a command of the project. Three things are worth a line:
 
 - **Git outside the prescribed form, tried once.** In call 19 of the refresh the agent wanted `git hash-object --no-filters` for each file. The shell took the line for one name and found no such command, so Git did not start. All other calls of Git have the form of `esz-study`.
-- **Programs of its own.** The refresh wrote four small scripts into its start folder: to call Git, to compare the accepted files with the present ones, to compare the commands, and to assemble the change. They read the repository and write elsewhere, and the agent removed them. `esz-init` says that only ESZ's own programs run before acceptance. The first exercise met the same ([`../safe-init`](../safe-init/README.md), call 33): the skill should say what is allowed.
+- **Programs of its own.** The refresh wrote four small scripts into its start folder: to call Git, to compare the accepted files with the present ones, to compare the commands, and to assemble the change. They read the repository and write elsewhere, and the agent removed them. `esz-init` says that only ESZ's own programs run before acceptance. The first exercise met the same ([`../safe-init`](../safe-init/README.md), call 33). Since version 0.1.2 the skill says what such a script may do. By these words the four scripts were allowed, but for the folder they stood in: they wrote into the start folder, which is neither `OUT` nor a temporary directory. No session of `esz-init` has run with the new words yet.
 - **Three calls failed at their first line** (6 in the refresh, 2 and 3 in the study), because the name of a function is an alias on this machine. Nothing of them ran.
 
 ## Limits
 
-- One session each, on one small fixture and one small repository. This is evidence, and no measure of how often it works.
+- One refresh and two studies, on one small fixture and one small repository. This is evidence, and no measure of how often it works.
 - The four changes are one session, to save a second one. They touch different fields and files, and the proposal treats each by itself.
 - The fixture calls itself a fixture in its texts, so the agent could tell that this is an exercise.
 - An unchanged repository does not show a command that leaves nothing, such as `make -n`. That is what the reading of the traces is for.
