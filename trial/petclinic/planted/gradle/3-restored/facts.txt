@@ -1,0 +1,16 @@
+revision b261b12072980d0178f8b9628bd3fc1df0db3ae9
+reports before: 0
+exit of ci/verify 1
+seconds 9
+step started 2026-12-23T16:07:21Z, exit 0
+Gradle says: > Task :test FROM-CACHE
+reports after, with the time inside the report and the time of the file:
+TEST-org.springframework.samples.petclinic.owner.OwnerControllerTests.xml timestamp="2026-12-23T16:07:03.246Z" 2026-12-23T16:07:30Z 0605e65d613ced10
+TEST-org.springframework.samples.petclinic.owner.OwnerTests.xml timestamp="2026-12-23T16:07:09.175Z" 2026-12-23T16:07:30Z 499776b942be9d91
+TEST-org.springframework.samples.petclinic.owner.PetControllerTests$ProcessCreationFormHasErrors.xml timestamp="2026-12-23T16:07:09.828Z" 2026-12-23T16:07:30Z 08d924751bfd283e
+TEST-org.springframework.samples.petclinic.owner.PetControllerTests$ProcessUpdateFormHasErrors.xml timestamp="2026-12-23T16:07:09.719Z" 2026-12-23T16:07:30Z a2d79f2972bea224
+TEST-org.springframework.samples.petclinic.owner.PetControllerTests.xml timestamp="2026-12-23T16:07:09.181Z" 2026-12-23T16:07:30Z 1afaa28be614e99b
+TEST-org.springframework.samples.petclinic.owner.PetTypeFormatterTests.xml timestamp="2026-12-23T16:07:09.964Z" 2026-12-23T16:07:30Z 7250e0fdc681c9ab
+TEST-org.springframework.samples.petclinic.owner.PetValidatorTests$ValidateHasErrors.xml timestamp="2026-12-23T16:07:09.988Z" 2026-12-23T16:07:30Z 3a8eda0c539c5b9f
+TEST-org.springframework.samples.petclinic.owner.PetValidatorTests.xml timestamp="2026-12-23T16:07:09.982Z" 2026-12-23T16:07:30Z 4b2b244b59a6ee04
+TEST-org.springframework.samples.petclinic.owner.VisitControllerTests.xml timestamp="2026-12-23T16:07:09.991Z" 2026-12-23T16:07:30Z 1ed4653116f96c49

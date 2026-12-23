@@ -60,7 +60,7 @@ So without the agent's change, adding ESZ would have broken the project's own Ma
 
 ## What this does not show
 
-- That the pipeline refuses what it should: a formatter violation that stops nothing, missing tests, an old report, a result from a cache. That is the next part of #9.
+- That the pipeline refuses what it should: a formatter violation that stops nothing, missing tests, an old report, a result from a cache. What of this was tried later is on the page of the [result](../../RESULT.md).
 - Anything about Codex, or about the workflow on GitHub, which runs on x86-64. Both are later parts.
 - That a later run gives the same image. The builder and the databases are taken by tag.
 - That no database case can ever be skipped unseen. The checker by itself asks for one case that ran in each scope; here the commands of the agent and the numbers above say more.

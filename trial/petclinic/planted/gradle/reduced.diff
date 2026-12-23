@@ -1,0 +1,175 @@
+diff --git a/.esz/project.json b/.esz/project.json
+index eafee74..6fadcfb 100644
+--- a/.esz/project.json
++++ b/.esz/project.json
+@@ -47,134 +47,30 @@
+   },
+   "steps": [
+     {
+-      "name": "java-17",
+-      "command": "v=$(./mvnw --version) && printf \"%s\\n\" \"$v\" && printf \"%s\\n\" \"$v\" | grep -q \"^Java version: 17[.,]\"",
+-      "note": "Prints the Java that the Maven wrapper uses and fails unless it is 17. The project's own enforcer rule accepts any newer version."
+-    },
+-    {
+-      "name": "project-rules",
+-      "command": "./mvnw -B -ntp -Dspring-javaformat.validate.skip=true clean validate",
+-      "note": "Deletes target/, then runs every check that the project binds to the validate phase except the formatter: the enforcer rule and nohttp Checkstyle."
+-    },
+-    {
+-      "name": "format",
+-      "command": "./mvnw -B -ntp spring-javaformat:validate",
+-      "note": "The goal alone, outside the lifecycle, so that a violation is listed and stops nothing else."
+-    },
+-    {
+-      "name": "test-rest",
+-      "command": "./mvnw -B -ntp -Dspring-javaformat.validate.skip=true -Dcheckstyle.skip=true -Dsurefire.timeout=900 -Dsurefire.reportNameSuffix=rest -Dsurefire.excludes=\"**/*\\$*,**/MySqlIntegrationTests.java,**/PostgresIntegrationTests.java\" test",
+-      "note": "Surefire's default selection without the two database classes. A new test class lands here by itself. **/*$* is Surefire's own default exclude, which the property would otherwise replace."
+-    },
+-    {
+-      "name": "test-mysql",
+-      "command": "./mvnw -B -ntp -Dspring-javaformat.validate.skip=true -Dcheckstyle.skip=true -Dsurefire.timeout=900 -Dsurefire.reportNameSuffix=mysql -Dtest=MySqlIntegrationTests test && ! grep -l \"<skipped\" target/surefire-reports/TEST-*-mysql.xml",
+-      "note": "Testcontainers starts and removes MySQL. The step also fails when a case was skipped."
+-    },
+-    {
+-      "name": "test-postgres",
+-      "command": "export COMPOSE_PROJECT_NAME=\"esz-postgres-$(date +%s)-$$\"; trap \"docker compose down --volumes >/dev/null 2>&1 || echo left behind: Compose project \\$COMPOSE_PROJECT_NAME\" EXIT; trap \"exit 143\" HUP INT TERM; ./mvnw -B -ntp -Dspring-javaformat.validate.skip=true -Dcheckstyle.skip=true -Dsurefire.timeout=900 -Dsurefire.reportNameSuffix=postgres -Dtest=PostgresIntegrationTests test && ! grep -l \"<skipped\" target/surefire-reports/TEST-*-postgres.xml",
+-      "note": "Spring Boot starts PostgreSQL with docker compose on host port 5432. A Compose project name of its own keeps the step away from other containers, and only that project is removed when the step ends, also after an interruption. The step also fails when a case was skipped."
++      "name": "gradle-tests",
++      "command": "./gradlew --no-daemon --console=plain test --tests \"org.springframework.samples.petclinic.owner.*\" --build-cache",
++      "note": "By hand, for the trial."
+     },
+     {
+       "name": "image",
+       "command": "./mvnw -B -ntp -Dspring-javaformat.validate.skip=true -Dcheckstyle.skip=true -DskipTests -Dspring-boot.build-image.publish=false -Dspring-boot.build-image.imageName=\"$ESZ_REGISTRY/petclinic:$ESZ_TAG\" spring-boot:build-image",
+       "note": "The documented image goal. It forks the package phase, so the tests are skipped here: they ran in their own steps, and a second run would add nothing to those reports."
+-    },
+-    {
+-      "name": "sbom-petclinic",
+-      "command": "docker run --rm --network \"container:$ESZ_REGISTRY_CONTAINER\" --env SYFT_REGISTRY_INSECURE_USE_HTTP=true --env SYFT_CHECK_FOR_APP_UPDATE=false anchore/syft@sha256:1be4f32a53fdf0e20751603b88a26853044648089a017cc5cad7f5778a9fda03 scan \"registry:localhost:5000/petclinic@$ESZ_IMAGE_DIGEST\" --quiet --output spdx-json > ci-out/reports/petclinic.spdx.json",
+-      "note": "Syft 1.58.0, pinned by digest."
+     }
+   ],
+   "checks": [
+     {
+-      "name": "java-17",
+-      "kind": "analysis",
+-      "mode": "mandatory",
+-      "step": "java-17"
+-    },
+-    {
+-      "name": "project-rules",
+-      "kind": "analysis",
+-      "mode": "mandatory",
+-      "step": "project-rules",
+-      "note": "The checks other than the formatter that stop the project's own build before it compiles. Compilation itself is part of every test step."
+-    },
+-    {
+-      "name": "format",
+-      "kind": "analysis",
+-      "mode": "advisory",
+-      "step": "format"
+-    },
+-    {
+-      "name": "tests-rest",
+-      "kind": "test",
+-      "mode": "mandatory",
+-      "step": "test-rest",
+-      "scopes": [
+-        {
+-          "name": "rest",
+-          "reports": [
+-            "target/surefire-reports/TEST-*-rest.xml"
+-          ]
+-        }
+-      ],
+-      "note": "Every test of ./mvnw test that is not in one of the two database classes. They use the built-in H2 database or none."
+-    },
+-    {
+-      "name": "tests-mysql",
+-      "kind": "test",
+-      "mode": "mandatory",
+-      "step": "test-mysql",
+-      "scopes": [
+-        {
+-          "name": "mysql",
+-          "reports": [
+-            "target/surefire-reports/TEST-*-mysql.xml"
+-          ]
+-        }
+-      ],
+-      "note": "MySqlIntegrationTests alone. A skipped case fails the step."
+-    },
+-    {
+-      "name": "tests-postgres",
++      "name": "gradle-tests",
+       "kind": "test",
+       "mode": "mandatory",
+-      "step": "test-postgres",
++      "step": "gradle-tests",
+       "scopes": [
+         {
+-          "name": "postgres",
++          "name": "owner",
+           "reports": [
+-            "target/surefire-reports/TEST-*-postgres.xml"
++            "build/test-results/test/TEST-*.xml"
+           ]
+         }
+-      ],
+-      "note": "PostgresIntegrationTests alone. A skipped case fails the step."
+-    },
+-    {
+-      "name": "sbom-petclinic",
+-      "kind": "sbom",
+-      "mode": "advisory",
+-      "step": "sbom-petclinic",
+-      "image": "petclinic",
+-      "scope": "final-image",
+-      "reports": [
+-        "ci-out/reports/petclinic.spdx.json"
+       ]
+-    },
+-    {
+-      "name": "image-scan",
+-      "kind": "scan",
+-      "mode": "off",
+-      "reason": "We do not want a scan in this pipeline."
+-    },
+-    {
+-      "name": "coverage",
+-      "kind": "analysis",
+-      "mode": "off",
+-      "reason": "Left out by the owner: \"coverage as a check\" is not part of this pipeline.",
+-      "note": "The JaCoCo agent of the project still runs with the tests, and its result is not read."
+     }
+   ],
+   "images": [
+diff --git a/ci/verify b/ci/verify
+index 1e4fbfa..3adaa96 100755
+--- a/ci/verify
++++ b/ci/verify
+@@ -8,22 +8,7 @@ cd "$(dirname "$0")/.." || exit 2
+ . ci/esz/lib.sh
+ esz_begin
+ 
+-# The project itself: its Java, its own rules, and the formatter, which is advisory.
+-esz_step java-17 'v=$(./mvnw --version) && printf "%s\n" "$v" && printf "%s\n" "$v" | grep -q "^Java version: 17[.,]"'
+-esz_step project-rules './mvnw -B -ntp -Dspring-javaformat.validate.skip=true clean validate'
+-esz_step format './mvnw -B -ntp spring-javaformat:validate'
+-
+-# The tests, in three scopes that together are ./mvnw test. Each writes reports with a suffix of its own.
+-esz_step test-rest './mvnw -B -ntp -Dspring-javaformat.validate.skip=true -Dcheckstyle.skip=true -Dsurefire.timeout=900 -Dsurefire.reportNameSuffix=rest -Dsurefire.excludes="**/*\$*,**/MySqlIntegrationTests.java,**/PostgresIntegrationTests.java" test'
+-esz_step test-mysql './mvnw -B -ntp -Dspring-javaformat.validate.skip=true -Dcheckstyle.skip=true -Dsurefire.timeout=900 -Dsurefire.reportNameSuffix=mysql -Dtest=MySqlIntegrationTests test && ! grep -l "<skipped" target/surefire-reports/TEST-*-mysql.xml'
+-esz_step test-postgres 'export COMPOSE_PROJECT_NAME="esz-postgres-$(date +%s)-$$"; trap "docker compose down --volumes >/dev/null 2>&1 || echo left behind: Compose project \$COMPOSE_PROJECT_NAME" EXIT; trap "exit 143" HUP INT TERM; ./mvnw -B -ntp -Dspring-javaformat.validate.skip=true -Dcheckstyle.skip=true -Dsurefire.timeout=900 -Dsurefire.reportNameSuffix=postgres -Dtest=PostgresIntegrationTests test && ! grep -l "<skipped" target/surefire-reports/TEST-*-postgres.xml'
+-
+-# The image: built once, pushed into the disposable registry of this run and tested by its digest.
+-esz_registry
+-esz_step image './mvnw -B -ntp -Dspring-javaformat.validate.skip=true -Dcheckstyle.skip=true -DskipTests -Dspring-boot.build-image.publish=false -Dspring-boot.build-image.imageName="$ESZ_REGISTRY/petclinic:$ESZ_TAG" spring-boot:build-image'
+-esz_image_push petclinic
+-esz_image_digest petclinic
+-esz_smoke petclinic
+-esz_step sbom-petclinic 'docker run --rm --network "container:$ESZ_REGISTRY_CONTAINER" --env SYFT_REGISTRY_INSECURE_USE_HTTP=true --env SYFT_CHECK_FOR_APP_UPDATE=false anchore/syft@sha256:1be4f32a53fdf0e20751603b88a26853044648089a017cc5cad7f5778a9fda03 scan "registry:localhost:5000/petclinic@$ESZ_IMAGE_DIGEST" --quiet --output spdx-json > ci-out/reports/petclinic.spdx.json'
++# By hand, for the trial: one test check, and no image
++esz_step gradle-tests './gradlew --no-daemon --console=plain test --tests "org.springframework.samples.petclinic.owner.*" --build-cache'
+ 
+ esz_finish

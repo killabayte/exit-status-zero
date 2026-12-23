@@ -1,0 +1,216 @@
+{
+  "baseline": {
+    "changed": [
+      {
+        "group": "generated",
+        "path": ".esz/project.json",
+        "state": "changed"
+      },
+      {
+        "group": "generated",
+        "path": "ci/verify",
+        "state": "changed"
+      }
+    ],
+    "problems": [],
+    "state": "present"
+  },
+  "changed_paths": 0,
+  "checker": "0.1.6",
+  "checks": [
+    {
+      "kind": "test",
+      "mode": "mandatory",
+      "name": "gradle-tests",
+      "outcome": "established",
+      "reasons": [],
+      "scopes": [
+        {
+          "cases": {
+            "executed": 50,
+            "failed": 0,
+            "flaky": 0,
+            "skipped": 0
+          },
+          "failed_cases": [],
+          "flaky_cases": [],
+          "name": "owner",
+          "outcome": "established",
+          "reasons": [],
+          "reports": [
+            {
+              "kept": "ci-out/reports/gradle-tests/build__test-results__test__TEST-org.springframework.samples.petclinic.owner.OwnerControllerTests.xml",
+              "path": "build/test-results/test/TEST-org.springframework.samples.petclinic.owner.OwnerControllerTests.xml",
+              "sha256": "5b145e5948f3bf71e8f5f3a9eff6b62194585470d447ebf82e9157eb09abc295",
+              "state": "fresh"
+            },
+            {
+              "kept": "ci-out/reports/gradle-tests/build__test-results__test__TEST-org.springframework.samples.petclinic.owner.OwnerTests.xml",
+              "path": "build/test-results/test/TEST-org.springframework.samples.petclinic.owner.OwnerTests.xml",
+              "sha256": "5a80360d3e7c4b8f6f427a4657d1931c0f32a6ec93fbfb3c330d7e6579750922",
+              "state": "fresh"
+            },
+            {
+              "kept": "ci-out/reports/gradle-tests/build__test-results__test__TEST-org.springframework.samples.petclinic.owner.PetControllerTests$ProcessCreationFormHasErrors.xml",
+              "path": "build/test-results/test/TEST-org.springframework.samples.petclinic.owner.PetControllerTests$ProcessCreationFormHasErrors.xml",
+              "sha256": "dd21c3d95ff1c2e6927b700a527821cfe373c6fc36bc5fcff21bb81d853c96c2",
+              "state": "fresh"
+            },
+            {
+              "kept": "ci-out/reports/gradle-tests/build__test-results__test__TEST-org.springframework.samples.petclinic.owner.PetControllerTests$ProcessUpdateFormHasErrors.xml",
+              "path": "build/test-results/test/TEST-org.springframework.samples.petclinic.owner.PetControllerTests$ProcessUpdateFormHasErrors.xml",
+              "sha256": "df78f6306f6a6b7d554106c2d2c427b7316d8c9669ecb30a71bc272d6067c68e",
+              "state": "fresh"
+            },
+            {
+              "kept": "ci-out/reports/gradle-tests/build__test-results__test__TEST-org.springframework.samples.petclinic.owner.PetControllerTests.xml",
+              "path": "build/test-results/test/TEST-org.springframework.samples.petclinic.owner.PetControllerTests.xml",
+              "sha256": "99e90480c23182881c6ee8fbe1d9d73a42cdfc05169df4ee604834af80a64a3a",
+              "state": "fresh"
+            },
+            {
+              "kept": "ci-out/reports/gradle-tests/build__test-results__test__TEST-org.springframework.samples.petclinic.owner.PetTypeFormatterTests.xml",
+              "path": "build/test-results/test/TEST-org.springframework.samples.petclinic.owner.PetTypeFormatterTests.xml",
+              "sha256": "3db70ee7c5785c52f782d584115a71a66c71f9ca797bc4cf6fd030b011dc03f1",
+              "state": "fresh"
+            },
+            {
+              "kept": "ci-out/reports/gradle-tests/build__test-results__test__TEST-org.springframework.samples.petclinic.owner.PetValidatorTests$ValidateHasErrors.xml",
+              "path": "build/test-results/test/TEST-org.springframework.samples.petclinic.owner.PetValidatorTests$ValidateHasErrors.xml",
+              "sha256": "9a1c4c6ba22b8d812681ad11834425cd5677fb8cf296d16457c45d117bcc5166",
+              "state": "fresh"
+            },
+            {
+              "kept": "ci-out/reports/gradle-tests/build__test-results__test__TEST-org.springframework.samples.petclinic.owner.PetValidatorTests.xml",
+              "path": "build/test-results/test/TEST-org.springframework.samples.petclinic.owner.PetValidatorTests.xml",
+              "sha256": "2f14ba2da6c4b117af4b307f331eb90928070aace232755c6857b4b66988077f",
+              "state": "fresh"
+            },
+            {
+              "kept": "ci-out/reports/gradle-tests/build__test-results__test__TEST-org.springframework.samples.petclinic.owner.VisitControllerTests.xml",
+              "path": "build/test-results/test/TEST-org.springframework.samples.petclinic.owner.VisitControllerTests.xml",
+              "sha256": "862c29a0952bdfc509378b78a21fbd716c9a861f06b373e1ec5719a438b72bdd",
+              "state": "fresh"
+            }
+          ]
+        }
+      ],
+      "step": "gradle-tests"
+    }
+  ],
+  "clean": true,
+  "declined": [
+    {
+      "item": "publication and deployment",
+      "reason": "The owner: \"Publication: none.\"",
+      "section": "delivery readiness"
+    },
+    {
+      "item": "release lines",
+      "reason": "The owner: \"There are no release lines. The other branches and the one tag stay outside this pipeline.\"",
+      "section": "flow"
+    },
+    {
+      "item": "a Dockerfile",
+      "reason": "The owner: \"No Dockerfile is added.\"",
+      "section": "containerisation"
+    }
+  ],
+  "identity": {
+    "note": "no version: the rule is revision, and the commit is the identity",
+    "revision": "1e6294a08c15a7232a95b7567b91c6a16138d94c",
+    "version": null
+  },
+  "images": [
+    {
+      "builder": "the build-image goal of the Spring Boot Maven plugin 4.2.0 with its default Paketo builder",
+      "errors": [],
+      "index": null,
+      "manifest": null,
+      "name": "petclinic",
+      "path": ".",
+      "platform": null,
+      "pushed": null,
+      "repository": null,
+      "results": {
+        "built_from_checkout": {
+          "established": false,
+          "reason": "step \"image\" did not run"
+        },
+        "digest_resolved": {
+          "established": false,
+          "reason": "no digest was resolved"
+        },
+        "smoke_passed": {
+          "established": false,
+          "reason": "the smoke test did not run"
+        }
+      },
+      "smoke": {},
+      "step": "image"
+    }
+  ],
+  "notes": [
+    "step \"image\" is in the record and did not run"
+  ],
+  "out_of_scope": [
+    {
+      "reason": "The owner: \"These are not part of this pipeline\".",
+      "unit": "the Gradle build of the same application (build.gradle)"
+    },
+    {
+      "reason": "The owner: \"These are not part of this pipeline\".",
+      "unit": "a native image"
+    },
+    {
+      "reason": "The owner: \"These are not part of this pipeline\".",
+      "unit": "the generation of the style sheets (Maven profile css)"
+    },
+    {
+      "reason": "The owner: \"These are not part of this pipeline\".",
+      "unit": "the Kubernetes files and their workflow (k8s/)"
+    },
+    {
+      "reason": "The owner: \"These are not part of this pipeline\".",
+      "unit": "the development container (.devcontainer/)"
+    }
+  ],
+  "record": {
+    "changed": false,
+    "errors": [],
+    "sha256": "5ef5a1cc5afdcb814b715522bfdc4860872c471f9bc6dd908ee3f93467d8a842",
+    "valid": true
+  },
+  "revision": "1e6294a08c15a7232a95b7567b91c6a16138d94c",
+  "schema": "esz.result/1",
+  "steps": [
+    {
+      "command": "./gradlew --no-daemon --console=plain cleanTest test --tests \"org.springframework.samples.petclinic.owner.*\" --no-build-cache",
+      "exit": 0,
+      "name": "gradle-tests",
+      "seconds": 19,
+      "state": "as recorded"
+    }
+  ],
+  "subject": {
+    "given": {
+      "ref": null,
+      "subject": null
+    },
+    "kind": "other",
+    "reason": "no subject was passed to the body",
+    "ref": null
+  },
+  "tags": [],
+  "verdict": {
+    "advisory": [],
+    "established": false,
+    "exit": 1,
+    "not_established": [
+      "image petclinic, built from checkout: step \"image\" did not run",
+      "image petclinic, digest resolved: no digest was resolved",
+      "image petclinic, smoke passed: the smoke test did not run"
+    ]
+  },
+  "written": "2026-12-23T16:07:49+00:00"
+}
