@@ -2,9 +2,9 @@
 
 **The question.** Can the skills give a Java monolith with two databases a CI pipeline that ends in a tested Docker image, and can its results be trusted?
 
-**The answer so far, for Claude Code.** The pipeline was accepted and passed without an edit. It fails for a defect that only MySQL shows, and it fails when the build it knows is gone. Two limits were seen, both expected: our checker takes a test result that Gradle restored from its cache for a new one, and the pipeline does not notice that a project has moved to another build while the old one is still there.
+**The answer so far, for Claude Code.** The pipeline was accepted and passed without an edit, on arm64 by hand and on x86-64 in GitHub Actions. It fails for a defect that only MySQL shows, and it fails when the build it knows is gone. Two limits were seen, both expected: our checker takes a test result that Gradle restored from its cache for a new one, and the pipeline does not notice that a project has moved to another build while the old one is still there.
 
-The same choices with Codex and a run on GitHub are not done yet. This page is completed with them.
+The same choices with Codex are not done yet. This page is completed with them.
 
 ## What was done
 
@@ -13,6 +13,7 @@ The same choices with Codex and a run on GitHub are not done yet. This page is c
 | The pin and the owner's choices | `3be767b4` | [`pin.md`](pin.md), [`choices.md`](choices.md) |
 | One session of Claude Code | A proposal and a diff, 507 seconds, 3.74 USD, accepted without an edit | [`record.md`](claude-code/record.md) |
 | The first run | Exit 0 after 178 seconds on an empty machine | [`run.md`](claude-code/first-run/run.md) |
+| One pull request in GitHub Actions, on x86-64 | Passed at the first attempt, `ci/verify` took 272 seconds. The same 84 test cases with the same outcomes | [`run.md`](claude-code/github/run.md) |
 | A replay, one defect, the move to Gradle | Below | [`planted/`](planted/) |
 | A cached test result | Below, by hand | [`planted/gradle/`](planted/gradle/) |
 
@@ -49,7 +50,7 @@ Each run used a fresh clone of the accepted revision `126f2ef8`, and for a plant
 
 What prevents it is the command. The skills tell the agent to write [`cleanTest test --no-build-cache`](../../skills/esz-checks/references/producers.md): `cleanTest` removes the old result, so that the task is not up to date, and `--no-build-cache` keeps Gradle from restoring it. Run 4 started with the restored reports in place and a filled cache, and the tests ran. Whether an agent follows this advice in a Gradle project is not shown here.
 
-**The generated pipeline itself has no such safeguard.** Its Maven commands do not switch a cache off. `clean` in its step `project-rules` removes the old reports, and that is no protection against a cache that writes them again. Nothing could restore a report in these runs only because the project has no such cache: at this revision neither `pom.xml` nor `.mvn/`, which holds just `wrapper/`, names a build extension. A project that adds one, such as Maven's build cache extension, has to refresh the pipeline, or a restored report may count as a test run here too.
+**The generated pipeline itself has no such safeguard.** Its Maven commands do not switch a cache off. `clean` in its step `project-rules` removes the old reports, and that is no protection against a cache that writes them again. The project itself sets up no such cache: at this revision neither `pom.xml` nor `.mvn/`, which holds just `wrapper/`, names a build extension. A project that adds one, such as Maven's build cache extension, has to refresh the pipeline, or a restored report may count as a test run here too.
 
 In run 3 the reports themselves tell the truth: the time inside each is 11 to 18 seconds before the step started. A checker that compares the two would have seen it. That is in the backlog.
 
@@ -83,7 +84,7 @@ To repeat a planted run, apply its `plant.diff` to a fresh clone of the accepted
 
 ## Limits
 
-- One project, one agent, one generation, one kind of machine, and each case once.
+- One project, one agent, one generation, and each case once. The planted cases ran on arm64 only.
 - We made the plants, and we knew the checker when we made them.
 - Not tried on this pipeline: a formatter violation, tests that are removed or skipped, an old Maven report, a swapped image. Datasette's pages show some of these for [other pipelines](../datasette/planted.md).
 - That a restored report counts as new was shown for Gradle. Other tools with such a cache, Bazel or a cache extension of Maven, were not tried.
