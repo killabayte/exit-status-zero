@@ -1,0 +1,25 @@
+diff --git a/.esz/project.json b/.esz/project.json
+index 6fadcfb..08c2506 100644
+--- a/.esz/project.json
++++ b/.esz/project.json
+@@ -48,7 +48,7 @@
+   "steps": [
+     {
+       "name": "gradle-tests",
+-      "command": "./gradlew --no-daemon --console=plain test --tests \"org.springframework.samples.petclinic.owner.*\" --build-cache",
++      "command": "./gradlew --no-daemon --console=plain cleanTest test --tests \"org.springframework.samples.petclinic.owner.*\" --no-build-cache",
+       "note": "By hand, for the trial."
+     },
+     {
+diff --git a/ci/verify b/ci/verify
+index 3adaa96..398968e 100755
+--- a/ci/verify
++++ b/ci/verify
+@@ -9,6 +9,6 @@ cd "$(dirname "$0")/.." || exit 2
+ esz_begin
+ 
+ # By hand, for the trial: one test check, and no image
+-esz_step gradle-tests './gradlew --no-daemon --console=plain test --tests "org.springframework.samples.petclinic.owner.*" --build-cache'
++esz_step gradle-tests './gradlew --no-daemon --console=plain cleanTest test --tests "org.springframework.samples.petclinic.owner.*" --no-build-cache'
+ 
+ esz_finish

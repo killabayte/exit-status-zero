@@ -1,0 +1,13 @@
+diff --git a/src/main/resources/db/mysql/schema.sql b/src/main/resources/db/mysql/schema.sql
+index ed53056..09f7046 100644
+--- a/src/main/resources/db/mysql/schema.sql
++++ b/src/main/resources/db/mysql/schema.sql
+@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS owners (
+   last_name VARCHAR(30),
+   address VARCHAR(255),
+   city VARCHAR(80),
+-  telephone VARCHAR(20),
++  phone VARCHAR(20),
+   INDEX(last_name)
+ ) engine=InnoDB;
+ 

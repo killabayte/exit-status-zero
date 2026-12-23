@@ -1,0 +1,7 @@
+2026-12-23T16:06:44.655Z  WARN 21304 --- [o-auto-1-exec-1] org.hibernate.orm.jdbc.error             : Unknown column 'o1_0.telephone' in 'field list'
+2026-12-23T16:06:44.668Z ERROR 21304 --- [o-auto-1-exec-1] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed: org.springframework.dao.InvalidDataAcces
+java.sql.SQLSyntaxErrorException: Unknown column 'o1_0.telephone' in 'field list'
+[ERROR] Tests run: 2, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 22.87 s <<< FAILURE! -- in org.springframework.samples.petclinic.MySqlIntegrationTests
+[ERROR] org.springframework.samples.petclinic.MySqlIntegrationTests.ownerDetails -- Time elapsed: 0.324 s <<< ERROR!
+[ERROR]   MySqlIntegrationTests.ownerDetails:65 ? InternalServer 500 Internal Server Error: "{"timestamp":"2026-12-23T16:06:44.679Z","status":500,"error":"Internal Server Error","path":"/owners/1"}"
+[ERROR] Tests run: 2, Failures: 0, Errors: 1, Skipped: 0

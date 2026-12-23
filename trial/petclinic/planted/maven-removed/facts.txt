@@ -1,0 +1,15 @@
+revision eae7027be4cab83827c2d8f87b7680ae09dccf12 tree b4e6bc42d5eaa3e62b841e805597acc050f8b0d6
+changed, untracked or ignored files before: 0
+start 2026-12-23T16:05:42Z
+end 2026-12-23T16:05:45Z
+exit of ci/verify 1
+seconds 3
+changed or untracked files after: 0
+step java-17 exit 127, 0 s
+step project-rules exit 127, 0 s
+step format exit 127, 0 s
+step test-rest exit 127, 0 s
+step test-mysql exit 127, 0 s
+step test-postgres exit 127, 0 s
+step image exit 127, 0 s
+step sbom-petclinic exit 1, 0 s
