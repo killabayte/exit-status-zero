@@ -40,10 +40,10 @@ Part 1 of #9. One session of the agent studied Petclinic at the [pin](../pin.md)
 
 ## Weaknesses found by the review
 
-The rule is the one of the other two projects: before the first run only what is certain to give a wrong result is corrected. The independent reviewer named two points, and agreed that neither leads to a false pass. They are left as they are. A project that keeps this pipeline should mend them.
+The rule is the one of the other two projects: before the first run only what is certain to give a wrong result is corrected. The independent reviewer named two points and agreed that the pipeline runs unedited: neither was certain to give a wrong result at the pin, and neither affected the first run. Both can still let a false pass through, so a project that keeps this pipeline should mend them.
 
-- **`ci/verify:18-19`.** `! grep -l "<skipped" …` succeeds also when `grep` itself fails, for example because there is no report. The checker then finds no report either, and the run fails there.
-- **The two exceptions for links** are not bound to the root of the repository. The second would also hide `src/main/resources/ci-out/`, and the first `otherci/esz/LICENSE`. No such path exists. The lines that the project itself has in that file are written in the same way. The second exception is not needed for a fresh checkout, and the proposal offers to strike it.
+- **`ci/verify:18-19`.** `! grep -l "<skipped" …` succeeds also when `grep` itself fails, for example because there is no report. Without any report the checker fails the run. But if `grep` alone cannot read a report with one passed and one skipped case, the skipped case goes unnoticed.
+- **The two exceptions for links** are not bound to the root of the repository. The second would also hide `src/main/resources/ci-out/`, and the first `otherci/esz/LICENSE`. No such path exists at the pin. One that is added later could hold a forbidden link, and the mandatory check would not see it. The lines that the project itself has in that file are written in the same way. The second exception is not needed for a fresh checkout, and the proposal offers to strike it.
 
 ## For the owner to know before accepting
 

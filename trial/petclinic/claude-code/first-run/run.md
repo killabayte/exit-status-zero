@@ -31,7 +31,7 @@ The seconds hold the downloads of Maven, the packages and the images.
 - **The databases were real.** Docker's own events, recorded by the operator, show two containers of `mysql:26.10` and one of `postgres:19.0` during their steps, and all three removed afterwards.
 - **One image all along.** The runnable manifest is `sha256:20e96379534eb09f139da9f729ad805dc620d64e444e528a353e33e96bb47670`. The container of the smoke test was started from that digest, as Docker's events show, and the SBOM names it. The SBOM lists 156 packages, with Spring Boot 4.2.0 and OpenJDK 17.0.21.1.
 - **Nothing was published by the image goal.** It left the image in the Docker of the machine, and ESZ pushed it into the registry of the run, which is gone.
-- **Memory and disk.** At the lowest, 5234 MiB were still available. At most 10.8 GB of the disk were in use, the system included.
+- **Memory and disk.** At the lowest, 5234 MiB were still available. At most 10 834 MiB of the disk were in use, the system included.
 - **What stays behind:** the downloaded images, the largest being the builder with 4.4 GB, and two cache volumes of the image build. No container and no network. On a machine that is kept, the two volumes add up with every run, as the proposal says.
 
 The tags pointed to these images on that day, all for arm64:
