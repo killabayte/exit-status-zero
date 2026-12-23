@@ -120,6 +120,47 @@ class Structure(unittest.TestCase):
         self.assertIn("a new temporary directory outside the repository that `mktemp -d` gave you", boundary)
         self.assertIn("change and remove only what you created", boundary)
 
+    def trial_run(self, verify):
+        """Run the command block of the trial run as SKILL.md has it, from a caller with a variable of its own.
+        VERIFY is the text of ci/verify, and docker and mktemp have stand-ins. Returns the directory it ran in, and in
+        it the directory of the trial, which has a space in its name."""
+        blocks = [block for block in re.findall(r"```sh\n(.*?)```", skill("esz-init")[1], re.S) if "ci/verify" in block]
+        self.assertEqual(len(blocks), 1)
+        folder = os.path.realpath(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, folder)
+        for name, text in (("bin/docker", 'echo "unix:///stand-in.sock"'), ("ci/verify", verify),
+                           ("bin/mktemp", 'mkdir "$PWD/a trial" && echo "$PWD/a trial"')):
+            path = os.path.join(folder, name)
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write("#!/bin/sh\n" + text + "\n")
+            os.chmod(path, 0o755)
+        subprocess.run(["sh", "-c", blocks[0]], cwd=folder, check=True, env=dict(
+            os.environ, PATH=os.path.join(folder, "bin") + os.pathsep + os.environ["PATH"],
+            ESZ_CALLER="a token of the caller"))
+        return folder, os.path.join(folder, "a trial")
+
+    def test_the_trial_run_has_the_homes_and_the_docker_configuration_it_says(self):
+        folder, trial = self.trial_run("env > seen")
+        with open(os.path.join(folder, "seen"), encoding="utf-8") as handle:
+            seen = dict(line.rstrip("\n").split("=", 1) for line in handle if "=" in line)
+        self.assertEqual(seen["HOME"], os.path.join(trial, "home"))
+        self.assertEqual(seen["JAVA_TOOL_OPTIONS"], '-Duser.home="%s/home"' % trial)
+        self.assertEqual(seen["DOCKER_CONFIG"], os.path.join(trial, "docker"))
+        self.assertEqual(seen["DOCKER_HOST"], "unix:///stand-in.sock")
+        self.assertEqual(seen["PATH"].split(os.pathsep)[0], os.path.join(folder, "bin"))
+        self.assertNotIn("ESZ_CALLER", seen)
+        with open(os.path.join(trial, "docker", "config.json"), encoding="utf-8") as handle:
+            self.assertEqual(json.load(handle), {"auths": {"esz.invalid": {}}})
+
+    @unittest.skipUnless(shutil.which("java") and not subprocess.run(["java", "-version"], capture_output=True).returncode,
+                         "needs Java")
+    def test_java_takes_the_home_of_the_trial_run(self):
+        # with HOME alone, Maven read the settings of the account: trial/petclinic
+        folder, trial = self.trial_run("java -XshowSettings:properties -version > seen 2>&1")
+        with open(os.path.join(folder, "seen"), encoding="utf-8") as handle:
+            self.assertIn("user.home = %s/home\n" % trial, handle.read())
+
     def test_the_copied_files_carry_the_license(self):
         with open(os.path.join(support.ESZ, "LICENSE"), "rb") as copy:
             with open(os.path.join(support.ESZ, *[os.pardir] * 5, "LICENSE"), "rb") as original:

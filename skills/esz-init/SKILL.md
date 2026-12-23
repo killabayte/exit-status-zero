@@ -3,7 +3,7 @@ name: esz-init
 description: Set up or refresh an Exit Status Zero CI pipeline in a repository. Read this skill in full before running any command against the target repository, including `git -C REPO status`. Fetch the skill separately. Git can run programs configured by the repository. Studies the project once, settles the owner's choices, and presents one proposal and one diff - ci/verify, .esz/project.json and a GitHub Actions trigger - for a pipeline that runs without a model and ends in a tested Docker image. Use for "set up CI with ESZ", "esz init", "generate a CI pipeline for this repository", or "refresh the ESZ pipeline".
 metadata:
   esz-fills: schema generated_by steps
-  version: 0.1.6
+  version: 0.1.7
 ---
 
 # ESZ init
@@ -105,10 +105,12 @@ repository that was accepted once does not start over because one of the two fil
 4. **The trial run**, when the operator wants it. It runs the repository's own build and tests.
    - **Where.** The run has the rights of the account that starts it: what that account can read, a program of the
      build can read, its files and its credential store (the macOS keychain, the Windows credential manager, a
-     `pass` store) included. The environment below only keeps the tools of the build from finding a stored login
-     by themselves. So the trial has a prerequisite: no registry login, release token or key is in reach of that
-     account. An account, a virtual machine or a CI job made for the purpose meets it. For an everyday account, ask
-     the operator; where it holds such a credential, or the operator cannot say, the trial does not run there.
+     `pass` store) included. The environment below redirects tools that look for a stored login through `HOME`,
+     `DOCKER_CONFIG` or Java's `user.home`. A tool that asks the system for the home of the account still finds what
+     is there. OpenSSH does this. So the trial has a prerequisite: no registry login, release token or key is in
+     reach of that account. An account, a virtual machine or a CI job made for the purpose meets it. For an everyday
+     account, ask the operator; where it holds such a credential, or the operator cannot say, the trial does not run
+     there.
    - **How.** In a disposable clone of the accepted commit, with no variable of the environment, a new home, and a
      Docker configuration that holds one placeholder entry. An empty Docker configuration is not enough: Docker
      then selects the credential helper of the operating system by itself and uses a login that is stored there.
@@ -116,14 +118,17 @@ repository that was accepted once does not start over because one of the two fil
    ```sh
    trial=$(mktemp -d) && mkdir "$trial/home" "$trial/docker"
    printf '{"auths": {"esz.invalid": {}}}\n' > "$trial/docker/config.json"
-   env -i PATH="$PATH" HOME="$trial/home" DOCKER_CONFIG="$trial/docker" \
+   env -i PATH="$PATH" HOME="$trial/home" JAVA_TOOL_OPTIONS="-Duser.home=\"$trial/home\"" \
+     DOCKER_CONFIG="$trial/docker" \
      DOCKER_HOST="$(docker context inspect --format '{{.Endpoints.docker.Host}}')" ci/verify
    ```
 
    `DOCKER_HOST` names the daemon of the operator's Docker context, which the new configuration does not know.
-   The build tools start with empty caches, so this run downloads everything. Then show `ci-out/CARD.md`. A step
-   that fails because your command was wrong is corrected the same way as everything else: a new diff, a new
-   acceptance, a new baseline.
+   Java can take its home from the account even when `HOME` is set, so `JAVA_TOOL_OPTIONS` gives it the home of the
+   trial too. Each JVM may print a notice about that on stderr. Where a step fails only because it reads this line as
+   output of its own, say so, and do not change the project for it. Caches under the redirected homes start empty, so
+   expect substantial downloads. Then show `ci-out/CARD.md`. A step that fails because your command was wrong is
+   corrected the same way as everything else: a new diff, a new acceptance, a new baseline.
    - **When a test of the project itself is red.** Run the project's own command for it in an untouched clone of the
      same revision, in the same place and under the same conditions. Only the same failure there shows that the
      pipeline did not cause it; the environment still may have. Report both results. If the same failure

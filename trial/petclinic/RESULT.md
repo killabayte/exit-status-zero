@@ -63,9 +63,11 @@ So on that day, one commit, cloned in the same way, gave the same image bit for 
 
 ## A gap in the instructions of `esz-init`
 
-For the trial run the skill sets a new, empty `HOME` and says that the build tools start with empty caches. **For Java this is not so.** Java takes the home folder from the account and not from `HOME`. The later runs found the Maven packages of the clean one, and a settings file put into the account's `.m2` for a test was read in spite of the new `HOME`. With `-Duser.home` set as well, it was not.
+For the trial run the skill in version 0.1.6, which was used here, sets a new, empty `HOME` and says that the build tools start with empty caches. **For Java this is not so.** Java takes the home folder from the account and not from `HOME`. The later runs found the Maven packages of the clean one, and a settings file put into the account's `.m2` for a test was read in spite of the new `HOME`. With `-Duser.home` set as well, it was not.
 
-It changed no result here: the first run and the clean replay each started on a new machine, and the account `trial` holds no login. On an everyday account, Maven would read the person's own settings, which can hold passwords. The skill asks for an account without logins in any case. But it also says that its environment keeps the tools from finding a stored login by themselves, and for Maven that is not so. The correction is a separate task.
+It changed no result here: the first run and the clean replay each started on a new machine, and the account `trial` holds no login. On an everyday account, Maven would read the person's own settings, which can hold passwords. The skill asks for an account without logins in any case. But it also says that its environment keeps the tools from finding a stored login by themselves, and for Maven that is not so.
+
+Since version 0.1.7 the command of the skill gives Java the home of the trial too, so Maven and Gradle no longer find the settings in the account's home. OpenSSH still takes the home of the account, and the skill says so.
 
 ## Corrections, time and cost
 

@@ -41,8 +41,8 @@ owner, the SBOMs are advisory and the scan is declined. This record is the one t
 {
   "schema": "esz.project/1",
   "generated_by": {
-    "skills": "0.1.6",
-    "templates": "0.1.6"
+    "skills": "0.1.7",
+    "templates": "0.1.7"
   },
   "unit": {
     "name": "services",
