@@ -3,7 +3,7 @@ name: esz-checks
 description: Propose the tests and code analysis of an Exit Status Zero CI pipeline - the actual command that produces each check, what that command inherits, the scope of each test check, its mode (mandatory, advisory or off) and the reports that prove it ran. Use after esz-choices, or when asked which tests and linters CI should run and how their results are proved.
 metadata:
   esz-fills: checks
-  version: 0.1.7
+  version: 0.1.8
 ---
 
 # ESZ checks
@@ -64,7 +64,8 @@ be written by that step.
 A check may run against an image, such as a browser test. A command that starts a container for it keeps the ID that
 `docker run -d` printed and removes that container only, never one found by its name. It prints this ID and the image
 with its registry digest, or the image ID if the image has no registry digest. Its HTTP requests follow no redirect,
-and one time limit covers all attempts and the reading of the answer.
+and one time limit covers all attempts and the reading of the answer. A check of what the user sees examines the
+rendered page. A canvas can contain the right drawing while the page appears blank.
 
 ## What you return
 

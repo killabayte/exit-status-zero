@@ -3,7 +3,7 @@ name: esz-flow-versioning
 description: Propose the branching flow and the version rule of an Exit Status Zero CI pipeline - the mainline, the release lines, and semver tags or plain revisions for the Docker images - justified from the owner's delivery requirements and the observed Git history, with a worked example and the alternatives. Use after esz-choices, or when asked which branching strategy or image versioning a repository should use.
 metadata:
   esz-fills: flow version
-  version: 0.1.7
+  version: 0.1.8
 ---
 
 # ESZ flow and versioning

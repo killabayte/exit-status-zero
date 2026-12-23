@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ESZ assets 0.1.7 - the checker and the card renderer of a generated pipeline.
+# ESZ assets 0.1.8 - the checker and the card renderer of a generated pipeline.
 # Copied into ci/esz/ by esz-init. Python 3.9 or later, standard library only.
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Jaroslav Konstanntine Kostiannicus. The license is in ci/esz/LICENSE.
@@ -45,7 +45,7 @@ import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 
-VERSION = "0.1.7"
+VERSION = "0.1.8"
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = "ci-out"
 PROJECT = ".esz/project.json"
@@ -615,7 +615,8 @@ def read_junit(path, report=None):
     flaky (Gradle lists the failed run first; pytest-rerunfailures lists it without a
     failure and counts it out of the suite's tests attribute; Surefire marks the case
     with flakyFailure). In a report of pytest a second listing is taken for a rerun whatever
-    the counts say, because a subtest can fill the gap that the rerun left in them.
+    the counts say, because a subtest can fill the gap that the rerun left in them. In a report
+    of Vitest it is another test with the same name: Vitest never lists a rerun.
 
     What pytest counts beyond the cases it lists is written to report["unlisted"], the entry
     of this report in the result. It is the difference of two numbers: the report does not
@@ -649,6 +650,7 @@ def read_junit(path, report=None):
     listed = [suite.findall("testcase") for suite in suites]
     groups = list(zip(suites, listed))
     pytest = written_by_pytest(root)
+    vitest = root.get("name") == "vitest tests"  # the reporter's default, which its suiteName replaces
     if root.tag == "testsuites":
         groups.append((root, [element for elements in listed for element in elements]))
     for group, elements in groups:
@@ -658,14 +660,14 @@ def read_junit(path, report=None):
     cases = []
     for suite, elements in zip(suites, listed):
         runs = {}
-        for element in elements:
+        for place, element in enumerate(elements):
             marks = {child.tag for child in element}
             state = ("failed" if marks & {"failure", "error"} else "skipped" if "skipped" in marks
                      else "flaky" if marks & RERUN_MARKS else "passed")
             case = (element.get("classname"), element.get("name"))
             name = ".".join(part for part in case if part)
             # Two cases of pytest can read the same once their class and name are joined, and are no rerun.
-            runs.setdefault((name, case if pytest else None), []).append(state)
+            runs.setdefault((name, case if pytest else place if vitest else None), []).append(state)
         declared = count_of(suite.get("tests"))
         rerun = pytest or declared is not None and declared < len(elements)
         if report is not None and pytest and declared is not None and declared > len(elements):

@@ -141,6 +141,21 @@ class ReadJUnit(unittest.TestCase):
                            '<testcase classname="c" name="t"><skipped/></testcase></testsuite>', "passed.xml")
         self.assertEqual(check.read_junit(path)[0], [("c.t", "passed")])
 
+    def test_tests_of_vitest_with_one_name_are_tests_of_their_own(self):
+        both = lambda name, *states: [("t_names/names.test.js." + name, state) for state in states]
+        self.assertEqual(check.read_junit(os.path.join(support.REPORTS, "vitest-same-names.xml")),
+                         (both("failed and passed", "failed", "passed") + both("both passed", "passed", "passed")
+                          + both("skipped and passed", "skipped", "passed"), None))
+        scope = scope_of("vitest-same-names.xml")
+        self.assertEqual((scope["outcome"], scope["cases"]),
+                         ("failed", {"executed": 5, "failed": 1, "skipped": 1, "flaky": 0}))
+        # under another name of the report a second listing stays a rerun, as Gradle writes one
+        with open(os.path.join(support.REPORTS, "vitest-same-names.xml"), encoding="utf-8") as handle:
+            path = self.report(handle.read().replace('name="vitest tests"', 'name="another"'))
+        self.assertEqual(check.read_junit(path)[0], both("failed and passed", "flaky")
+                         + both("both passed", "passed") + both("skipped and passed", "passed"))
+        self.assertEqual(judged([path])["outcome"], "flaky")
+
     def test_a_rerun_that_ended_skipped_is_no_passing_case(self):
         # pytest lists a rerun again and counts the case once: the listing without a mark is the run that
         # was repeated, and the skip is how the case ended.

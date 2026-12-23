@@ -45,11 +45,16 @@ A version pinned by the repository decides; verify every command by the first ru
 - Report: `vitest run --reporter=junit --outputFile=PATH` (add `--reporter=default` to keep the console output).
   Use `run`, so that it does not watch.
 - An empty selection exits 1 with `tests="0"`.
+- Set `CI=true` for the test command. Otherwise Vitest can write a missing snapshot and pass.
+- Several tests of one file can have the same name. The checker reads each as a test of its own when the report has
+  the default name `vitest tests`. Where the project sets the reporter's `suiteName`, it takes them for reruns of one.
 - **Limit.** Vitest (observed with 3.0.6 and 3.2.7) records a retry nowhere: a case that failed and passed on a
   retry is written as one passing case, in the JUnit report, the JSON report and the console. A retry set on a
   single test applies even under `--retry=0`. So for a Vitest project:
-  1. add an analysis check whose command fails when the configuration or a test sets a retry (a search of the
-     configuration files and the test sources for `retry`), mandatory when the test check is;
+  1. add an analysis check, mandatory when the test check is. Use a small reporter alongside the JUnit reporter to
+     check the tests that ran. Fail the check if any test has retries or repeats enabled, including settings
+     inherited from a suite or the configuration. A text search suffices only where the words searched for have no
+     other use;
   2. give the test check a `note` that a passed retry cannot be seen in its report;
   3. where retries are set and the owner keeps them, say in the proposal that a rerun is not excluded.
 
