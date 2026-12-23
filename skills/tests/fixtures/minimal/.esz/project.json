@@ -1,6 +1,6 @@
 {
   "schema": "esz.project/1",
-  "generated_by": {"skills": "0.1.5", "templates": "0.1.5"},
+  "generated_by": {"skills": "0.1.6", "templates": "0.1.6"},
   "unit": {
     "name": "minimal",
     "path": ".",

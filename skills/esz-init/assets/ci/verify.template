@@ -1,5 +1,5 @@
 #!/bin/sh
-# ESZ assets 0.1.5 - the body of the pipeline. Run it anywhere with: ci/verify
+# ESZ assets 0.1.6 - the body of the pipeline. Run it anywhere with: ci/verify
 # One named step per producer. The text of every command stands here and in
 # .esz/project.json, and the two change together: a run reports a difference.
 # A failed step does not stop the body, so that the checker judges every run.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ESZ assets 0.1.5 - the checker and the card renderer of a generated pipeline.
+# ESZ assets 0.1.6 - the checker and the card renderer of a generated pipeline.
 # Copied into ci/esz/ by esz-init. Python 3.9 or later, standard library only.
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Jaroslav Konstanntine Kostiannicus. The license is in ci/esz/LICENSE.
@@ -34,6 +34,7 @@ import json
 import os
 import re
 import secrets
+import shlex
 import shutil
 import socket
 import stat
@@ -44,7 +45,7 @@ import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 
-VERSION = "0.1.5"
+VERSION = "0.1.6"
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = "ci-out"
 PROJECT = ".esz/project.json"
@@ -58,7 +59,7 @@ REGISTRY_IMAGE = "registry@sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace
 INDEXES = ("application/vnd.oci.image.index.v1+json", "application/vnd.docker.distribution.manifest.list.v2+json")
 MANIFESTS = ("application/vnd.oci.image.manifest.v1+json", "application/vnd.docker.distribution.manifest.v2+json")
 MAX_REPORT = 64 << 20
-SECTIONS = ("Identity", "Flow", "Versioning", "Containerisation", "Tests and code quality",
+SECTIONS = ("Result", "Identity", "Flow", "Versioning", "Containerisation", "Tests and code quality",
             "Security evidence", "Delivery readiness")
 WORST_FIRST = ("failed", "changed", "flaky", "missing", "established")
 # https://semver.org/spec/v2.0.0.html, the expression the specification suggests.
@@ -1485,8 +1486,222 @@ def scope_facts(scope):
         if unlisted else "")
 
 
+# ------------------------------------------------- the first part of the card
+
+HOW = {"failed": "failed", "flaky": "passed only on a rerun", "changed": "did not run as accepted",
+       "missing": "could not be established"}
+
+
+def fenced(lines):
+    """A block of commands to copy, unchanged, with a fence that no line of it can close."""
+    text = "\n".join(lines)
+    fence = "`" * max([3] + [len(run) + 1 for run in re.findall("`+", text)])
+    return ["", fence + "sh"] + text.split("\n") + [fence]
+
+
+def exact(text):
+    """The text as it is, in a code span that no character of it can close. What a line cannot show, such as
+    a line break or two spaces, is shown as a JSON string, and the words say so."""
+    plain = text == " ".join(text.split()) and text.isprintable()
+    shown = text if plain else json.dumps(text)
+    fence = "`" * max([1] + [len(run) + 1 for run in re.findall("`+", shown)])
+    pad = " " if "`" in (shown[:1], shown[-1:]) else ""
+    return ("" if plain else "(as a JSON string) ") + fence + pad + shown + pad + fence
+
+
+def names_of(items, most=5):
+    """Names or paths in one line, and how many were left out."""
+    more = len(items) - most
+    return ", ".join(exact(item if len(item) <= 300 else item[:297] + "...") for item in items[:most]) \
+        + (" and %d more" % more if more > 0 else "")
+
+
+def finding(state, title, expected, observed, evidence=(), again=(), mandatory=True):
+    """One thing that is not established. Its texts are Markdown: what comes from outside went through md."""
+    return {"state": state, "title": title, "expected": expected, "observed": observed,
+            "evidence": list(evidence), "again": list(again), "mandatory": mandatory}
+
+
+def check_finding(check, seen, steps, commands):
+    """What one check that is not established was to show, and what the run saw."""
+    name = check["step"]
+    expected, observed = 'step "%s" exits 0' % name, [md(reason) for reason in seen["reasons"]]
+    evidence = ["%s/steps/%s/log.txt" % (OUT, name)] if name in steps else []
+    reports = seen.get("reports", [])
+    if check["kind"] == "test":
+        expected += ", and in %s at least one test runs and none fails" % names_of([s["name"] for s in check["scopes"]])
+        observed = [reason for reason in observed if not reason.startswith("scope ")]
+        for scope in seen.get("scopes", ()):
+            if scope["outcome"] == "established":
+                continue
+            reports = reports + scope["reports"]
+            reasons = scope["reasons"]
+            if scope["failed_cases"]:  # the first reason holds the same names in one long line
+                observed.append("%s: %s" % (scope_facts(scope), names_of(scope["failed_cases"])))
+                reasons = reasons[1:]
+            observed += ["%s: %s" % (scope["name"], md(reason)) for reason in reasons]
+    elif check["kind"] == "sbom":
+        expected += ", and its SBOM names the runnable manifest of image `%s`" % check["image"]
+    elif check.get("reports"):
+        expected += " and writes %s" % names_of(check["reports"])
+    evidence += [item["path"] for item in reports if item["state"] != "removed"]
+    return finding(seen["outcome"], "check `%s`" % check["name"], expected, observed, evidence,
+                   step_again(name, commands), check["mode"] == "mandatory")
+
+
+def step_again(name, commands):
+    return ['To repeat only step "%s", in a checkout where `ci/verify` has just run. It may need a value that only a '
+            "run has, such as `ESZ_IMAGE_DIGEST`, and then the whole run is the way:" % name] \
+        + fenced(["sh -c %s" % shlex.quote(commands[name])])
+
+
+def smoke_again(image, commands):
+    """The smoke test by hand. The name is under localhost, so that nothing is ever pulled in its place."""
+    smoke, ref = image["smoke"], "localhost/%s:esz-again" % image["name"]
+    run = ["docker", "run", "--rm", "--pull", "never", "--publish", "127.0.0.1:%d:%d" % (smoke["port"], smoke["port"])]
+    run += [part for item in smoke.get("env", ()) for part in ("--env", item)] + [ref] + list(smoke.get("command", ()))
+    return ["To repeat only this, in a checkout where `ci/verify` has just run. It builds the image again, so the "
+            "digest may differ:"] + fenced([
+                "export ESZ_REGISTRY=localhost ESZ_TAG=esz-again",
+                "export ESZ_PLATFORM=\"$(docker version --format '{{.Server.Os}}/{{.Server.Arch}}')\"",
+                "sh -c %s &&" % shlex.quote(commands[image["step"]]),  # never an older image after a failed build
+                "  " + " ".join(shlex.quote(part) for part in run)]) \
+        + ["", "In a second terminal, while it runs (if it stops at once, the first one shows what it said):"] \
+        + fenced(["curl --include %s" % shlex.quote("http://127.0.0.1:%d%s" % (smoke["port"], smoke["path"]))])
+
+
+def image_findings(image, seen, steps, commands):
+    """The results of one image that are not established, in the order in which the run comes to them."""
+    name, step, smoke, found = image["name"], steps.get(image["step"]), seen["smoke"], []
+    log = ["%s/steps/%s/log.txt" % (OUT, image["step"])] if step else []
+    built, resolved, probed = (seen["results"][key] for key in ("built_from_checkout", "digest_resolved",
+                                                                "smoke_passed"))
+    if not built["established"]:
+        state = "missing" if step is None else "changed" if step["state"] != "as recorded" \
+            else "failed" if step["exit"] != 0 else "missing"
+        found.append(finding(state, "the build of image `%s`" % name,
+                             'step "%s" exits 0 and leaves this image, built from this checkout' % image["step"],
+                             [md(built["reason"])], log, step_again(image["step"], commands)))
+    if not resolved["established"]:
+        found.append(finding("missing", "the digest of image `%s`" % name,
+                             "the registry of this run returns the manifest of the image that was pushed",
+                             [md(resolved["reason"])], log))
+    if not probed["established"]:
+        wanted, text = probe_of(image["smoke"])[1], image["smoke"].get("contains", "")
+        answered = "attempts" in smoke and smoke.get("passed") is False
+        reason, repeated = probed["reason"], "; expected " + wanted
+        if reason.endswith(repeated):  # the line above it says so
+            reason = reason[:-len(repeated)]
+        if answered and smoke.get("status") == image["smoke"]["status"]:
+            reason = "it answered %d, and that text is not in the answer" % smoke["status"]
+        if answered:
+            reason += " (attempts: %s, seconds: %s)" % (smoke["attempts"], smoke.get("seconds"))
+        started = answered or reason.startswith("the container did not start")
+        found.append(finding("failed" if started else "missing", "the smoke test of image `%s`" % name,
+                             "GET %s on port %d answers %d%s" % (
+                                 exact(image["smoke"]["path"]), image["smoke"]["port"], image["smoke"]["status"],
+                                 " with the text " + exact(text) if text else ""), [md(reason)],
+                             ["%s/%s/smoke.log" % (IMAGES, name)] if started else [],
+                             smoke_again(image, commands) if started else []))
+    return found
+
+
+def findings(project, result):
+    """Everything that is not established, in the order of the run.
+
+    It is made from result.json and the record alone, so the same files give the same text. It
+    names no cause. What is wrong with the run as a whole stands last: nothing says when it happened.
+    """
+    steps = {step["name"]: step for step in result["steps"]}
+    commands = {step["name"]: step["command"] for step in project["steps"]}
+    order, before = list(steps), None
+    for name in commands:  # one that did not run stands after the one before it in the record
+        if name not in order:
+            order.insert(order.index(before) + 1 if before else 0, name)
+        before = name
+    groups = {name: [] for name in order}
+    for check in project["checks"]:
+        seen = next((item for item in result["checks"] if item["name"] == check["name"]), None)
+        if seen and seen["outcome"] != "established":
+            groups[check["step"]].append(check_finding(check, seen, steps, commands))
+    for image in project["images"]:
+        seen = next(item for item in result["images"] if item["name"] == image["name"])
+        groups[image["step"]] += image_findings(image, seen, steps, commands)
+    found = [item for name in order for item in groups[name]]
+    # The verdict lists the checks, then the images, then what is wrong with the run as a whole.
+    whole = result["verdict"]["not_established"][sum(item["mandatory"] for item in found):]
+    return found + [finding("missing", "the run as a whole", "one commit, one record and one complete run of "
+                            "`ci/verify`", [md(text)]) for text in whole]
+
+
+def image_line(seen):
+    """What a reader may call the image of this run: never one that this run did not build."""
+    if not seen["manifest"]:
+        return "Image `%s`: this run has no digest of it" % seen["name"]
+    if not seen["results"]["built_from_checkout"]["established"]:
+        return "Image `%s`: `%s` was pushed under this name, and it is NOT established that this checkout built it" % (
+            seen["name"], seen["manifest"])
+    return "Image `%s`: `%s`, built from this checkout" % (seen["name"], seen["manifest"])
+
+
+def render_result(project, result):
+    """The first part of the card: what was tested, what stands in the way, and how to see it again."""
+    found = findings(project, result)
+    blockers = [item for item in found if item["mandatory"]]
+    advisory = [item for item in found if not item["mandatory"]]
+    if blockers:
+        counts = [(sum(item["state"] == state for item in blockers), how) for state, how in HOW.items()]
+        lines = ["**FAILED**, exit %d. Mandatory results: %s." % (
+            result["verdict"]["exit"], ", ".join("%d %s" % pair for pair in counts if pair[0])), ""]
+    else:
+        lines = ["**PASSED**, exit %d. Every mandatory check is established. Every image was built from this "
+                 "checkout and answered its smoke test." % result["verdict"]["exit"], ""]
+    tree = "clean tree" if result["clean"] else \
+        "the tree had %d changed or untracked path(s) that are not part of it" % result["changed_paths"]
+    lines.append("- [observed] Revision: `%s`, %s" % (result["revision"], tree))
+    lines += ["- [observed] " + image_line(seen) for seen in result["images"]]
+    changed = [item["path"] for item in result["baseline"].get("changed", ())]
+    if changed:
+        lines.append("- [observed] Changed since acceptance: %s" % names_of(changed))
+    off = [item["item"] for item in result["declined"] if "kind" in item]
+    if off:
+        lines.append("- [declined] Checks that are switched off: %s" % names_of(off))
+
+    def listed(title, items):
+        if items:
+            lines.extend(["", "### " + title, ""])
+        for item in items:
+            lines.append("- [observed] %s %s: %s%s" % (
+                item["title"][0].upper() + item["title"][1:], HOW[item["state"]], "; ".join(item["observed"]),
+                ". See %s" % names_of(item["evidence"], 2) if item["evidence"] else ""))
+
+    if blockers:
+        first = blockers[0]
+        lines += ["", "### First blocker: %s %s" % (first["title"], HOW[first["state"]]), "",
+                  "- [accepted] Expected: %s" % first["expected"]]
+        lines += ["- [observed] What happened: %s" % text for text in first["observed"]]
+        if first["evidence"]:
+            lines.append("- [observed] Evidence: %s" % names_of(first["evidence"]))
+        needs = ", ".join((item["name"] + " " + item.get("version", "")).strip() for item in project["prerequisites"])
+        lines += ["", "To reproduce, run `ci/verify` in a new clone of this revision. It needs Git, Docker and Python "
+                      "3.9 or later%s." % ("; the record names: %s" % md(needs) if needs else "")]
+        if not result["clean"]:
+            lines += ["", "The changed or untracked paths are not in a clone, so it may behave differently."]
+        if first["again"]:
+            lines += [""] + first["again"]
+        listed("Other mandatory results that are not established", blockers[1:])
+        if blockers[1:]:
+            lines += ["", "The order is that of the run, and what concerns the run as a whole stands last. A later one "
+                          "may follow from an earlier one."]
+    listed("Advisory: these do not fail the run", advisory)
+    if any(item["evidence"] for item in found):
+        lines += ["", "The paths are in the checkout of the run. In GitHub Actions those under `ci-out/` are in the "
+                      "artifact `esz-ci-out`."]
+    return lines
+
+
 def render_card(project, result):
-    """Rule 12: fixed sections, and every line says accepted, declined or observed."""
+    """Rule 12: fixed sections, and every line of a list says accepted, declined or observed."""
     lines, section = [], [None]
 
     def head(title):
@@ -1535,6 +1750,9 @@ def render_card(project, result):
                  "[observed] is what this run saw." % (VERSION, PROJECT, OUT))
 
     head(SECTIONS[0])
+    lines += render_result(project, result)
+
+    head(SECTIONS[1])
     put("accepted", "Unit: `%s` at `%s`%s, identified by %s" % (
         md(unit["name"]), md(unit["path"]), ", built with %s" % md(unit["build_tool"]) if "build_tool" in unit else "",
         md(unit["identified_by"])))
@@ -1544,11 +1762,11 @@ def render_card(project, result):
     put("observed", "Subject of this run: %s%s - %s" % (subject["kind"], " `%s`" % subject["ref"] if subject["ref"]
                                                        else "", md(subject["reason"])))
     put("observed", "This run: %s" % ("every mandatory check and the three results of every image are established"
-                                      if verdict["established"] else "NOT established - " +
-                                      md("; ".join(verdict["not_established"]))))
+                                      if verdict["established"] else "NOT established - %d mandatory result(s), "
+                                      "listed under Result" % len(verdict["not_established"])))
     declined_here()
 
-    head(SECTIONS[1])
+    head(SECTIONS[2])
     put("accepted", "Mainline: `%s`" % md(flow["mainline"]))
     if flow["release_lines"]:
         put("accepted", "Release lines: %s" % ", ".join("`%s`" % md(line) for line in flow["release_lines"]))
@@ -1557,7 +1775,7 @@ def render_card(project, result):
     put("accepted", "A pull request is verified only")
     declined_here()
 
-    head(SECTIONS[2])
+    head(SECTIONS[3])
     if version["rule"] == "semver-tag":
         put("accepted", 'Rule: `semver-tag` - an annotated tag made of the prefix "%s" and a complete '
                         "SemVer 2.0.0 version binds that version in a run whose subject is the tag"
@@ -1572,7 +1790,7 @@ def render_card(project, result):
                                                  if result["identity"]["version"] else md(result["identity"]["note"])))
     declined_here()
 
-    head(SECTIONS[3])
+    head(SECTIONS[4])
     left_out = result["out_of_scope"]
     if len(project["images"]) > 1 or left_out:
         put("accepted", "Images in scope: %d (%s); units outside the accepted scope: %s" % (
@@ -1603,18 +1821,18 @@ def render_card(project, result):
         put("accepted", "Outside the accepted scope: `%s` - %s" % (md(item["unit"]), md(item["reason"])))
     declined_here()
 
-    head(SECTIONS[4])
+    head(SECTIONS[5])
     checks_here(("test", "analysis"))
     declined_here()
 
-    head(SECTIONS[5])
+    head(SECTIONS[6])
     checks_here(("sbom", "scan"))
     for item in project["security"]["unavailable"]:
         put("accepted", "Not available: %s" % md(item))
     put("accepted", "Publication: %s" % md(project["security"]["publication"]))
     declined_here()
 
-    head(SECTIONS[6])
+    head(SECTIONS[7])
     put("observed", "Not established. This pipeline verifies one revision and builds %s into a "
                     "disposable registry; nothing is published, signed or deployed, and production is not examined"
         % ("its image" if len(project["images"]) == 1 else "its images"))
@@ -1633,11 +1851,15 @@ def render_card(project, result):
 
 
 def render_bare_card(why, errors):
-    """The card of a run that could not be judged: the seven sections, and nothing established."""
+    """The card of a run that could not be judged: the same sections, and nothing established."""
     lines = ["# Project card", "", "Rendered by ci/esz/check.py %s. This run establishes nothing: %s." % (VERSION, why)]
-    for title in SECTIONS:
+    lines += ["", "## " + SECTIONS[0], "", "**FAILED**. Nothing is established: %s." % why]
+    if errors:
+        lines += ["", "- [observed] First error: %s" % md(errors[0]), "",
+                  "To see every error again without a run:"] + fenced(["python3 ci/esz/check.py validate"])
+    for title in SECTIONS[1:]:
         lines += ["", "## " + title, "", "- [observed] Not established: " + why]
-        if title == SECTIONS[0]:
+        if title == SECTIONS[1]:
             lines += ["- [observed] %s" % md(error) for error in errors]
     return "\n".join(lines) + "\n"
 

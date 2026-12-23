@@ -15,7 +15,7 @@ import unittest
 import support
 from support import check
 
-SECTIONS = ["Identity", "Flow", "Versioning", "Containerisation", "Tests and code quality", "Security evidence",
+SECTIONS = ["Result", "Identity", "Flow", "Versioning", "Containerisation", "Tests and code quality", "Security evidence",
             "Delivery readiness"]
 BREAK_ONE_TEST = ('self.assertIn("fixture", app.GREETING)', 'self.assertIn("mixture", app.GREETING)')
 
@@ -104,8 +104,21 @@ class Body(unittest.TestCase):
         script += list(extra) + ["esz_finish"]
         done = subprocess.run(["sh", "-c", "\n".join(script)], cwd=self.project, env=dict(self.env, **(env or {})),
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8")
-        return (done.returncode, support.read_json(self.project, "ci-out/result.json"),
-                support.read(self.project, "ci-out/CARD.md"), done.stdout)
+        result, card = (support.read_json(self.project, "ci-out/result.json"),
+                        support.read(self.project, "ci-out/CARD.md"))
+        self.assert_the_card_follows_from_the_result(result, card)
+        return done.returncode, result, card, done.stdout
+
+    def assert_the_card_follows_from_the_result(self, result, card):
+        """After every run of these tests: the same files give the same card, and its first part agrees
+        with the verdict in the exit status, in whether there is a blocker and in the number of findings."""
+        record = support.read_json(self.project, "ci-out/project.json")
+        self.assertEqual(check.render_card(record, result), card)
+        found, verdict = check.findings(record, result), result["verdict"]
+        self.assertEqual(sum(item["mandatory"] for item in found), len(verdict["not_established"]), found)
+        self.assertEqual(sum(not item["mandatory"] for item in found), len(verdict["advisory"]), found)
+        self.assertIn("\n**%s**, exit %d. " % ("PASSED" if verdict["exit"] == 0 else "FAILED", verdict["exit"]), card)
+        self.assertEqual("### First blocker" in card, verdict["exit"] != 0)
 
     def mode(self, name, mode):
         support.edit_record(self.project, lambda item: support.by_name(item["checks"], name).update(mode=mode))
@@ -130,6 +143,136 @@ class Body(unittest.TestCase):
                 self.assertRegex(line, r"^- \[(accepted|declined|observed)\] ")
 
 
+def first_part(card):
+    return card[card.index("## Result\n"):card.index("## Identity\n")]
+
+
+class TheResultComesFirst(Body):
+    """What a reader learns from the first part of the card, without the rest and without a log."""
+
+    def test_a_success_names_the_revision_and_the_image(self):
+        code, result, card, output = self.run_body()
+        text = first_part(card)
+        self.assertIn("**PASSED**, exit 0.", text)
+        self.assertIn("- [observed] Revision: `%s`, clean tree\n" % result["revision"], text)
+        self.assertIn("- [observed] Image `minimal`: `%s`, built from this checkout\n" % self.digest("minimal"), text)
+        self.assertIn("- [declined] Checks that are switched off: `image-scan`\n", text)
+        self.assertNotIn("To reproduce", text)
+
+    def test_a_failed_smoke_test_says_what_was_expected_and_seen_and_how_to_repeat_it(self):
+        def ask_more(item):
+            item["images"][0]["smoke"].update(contains="it's `here`", env=["A=b c"], command=["serve", "--now"])
+        self.change_record(ask_more)
+        state = support.stand_in_image(self.record["images"][0], passed=False)
+        state["smoke"].update(status=200, attempts=7, seconds=60, reason="GET :8080/ answered 500; expected " + state["smoke"]["expects"])
+        code, result, card, output = self.run_body(states={"minimal": state})
+        text = first_part(card)
+        self.assertEqual(code, 1)
+        self.assertIn("Mandatory results: 1 failed.", text)
+        self.assertIn("### First blocker: the smoke test of image `minimal` failed\n", text)
+        self.assertIn("- [accepted] Expected: GET `/` on port 8080 answers 200 with the text `` it's `here` ``\n", text)
+        self.assertIn("- [observed] What happened: it answered 200, and that text is not in the answer "
+                      "(attempts: 7, seconds: 60)\n", text)
+        self.assertIn("`ci-out/images/minimal/smoke.log`", text)
+        self.assertIn("docker run --rm --pull never --publish 127.0.0.1:8080:8080 --env 'A=b c' "
+                      "localhost/minimal:esz-again serve --now\n", text)
+        self.assertIn("curl --include http://127.0.0.1:8080/\n", text)
+        state["smoke"].update(status=500)  # another status: nothing is said about the text
+        text = first_part(self.run_body(states={"minimal": state})[2])
+        self.assertNotIn("not in the answer", text)
+        self.assertIn("What happened: GET :8080/ answered 500 (attempts: 7, seconds: 60)\n", text)
+
+    def test_a_failed_test_is_named_and_its_command_repeats_the_failure(self):
+        support.edit(self.project, "tests/test_app.py", *BREAK_ONE_TEST)
+        code, result, card, output = self.run_body()
+        text = first_part(card)
+        self.assertIn("the tree had 1 changed or untracked path(s) that are not part of it", text)
+        self.assertIn("The changed or untracked paths are not in a clone, so it may behave differently.", text)
+        self.assertIn("### First blocker: check `unit-tests` failed\n", text)
+        self.assertIn("1 failed, 0 skipped: `test_app.GreetingTest.test_greeting_names_the_fixture`\n", text)
+        self.assertIn("`ci-out/steps/unit-tests/log.txt`", text)
+        command = text.split("```sh\n")[1].split("```")[0]
+        again = subprocess.run(["sh", "-c", command], cwd=self.project, env=self.env, stdout=subprocess.PIPE,
+                               stderr=subprocess.STDOUT, encoding="utf-8")
+        self.assertEqual((again.returncode, again.stdout), (1, "2 test(s), 1 failed\n"))
+
+    def test_a_result_that_is_missing_is_not_called_failed(self):
+        self.change_record(lambda item: support.by_name(item["steps"], "unit-tests").update(command="true"))
+        text = first_part(self.run_body()[2])
+        self.assertIn("Mandatory results: 1 could not be established.", text)
+        self.assertIn("### First blocker: check `unit-tests` could not be established\n", text)
+        self.assertIn("What happened: unit: no report matches", text)
+
+    def test_an_advisory_failure_is_never_the_blocker(self):
+        self.mode("unit-tests", "advisory")
+        support.edit(self.project, "tests/test_app.py", *BREAK_ONE_TEST)
+        text = first_part(self.run_body()[2])
+        self.assertIn("**PASSED**", text)
+        self.assertIn("### Advisory: these do not fail the run\n\n- [observed] Check `unit-tests` failed: ", text)
+        failed = support.stand_in_image(self.images["minimal"], passed=False)
+        failed["smoke"].update(status=404, attempts=2, seconds=60)
+        text = first_part(self.run_body(states={"minimal": failed})[2])  # its step ran after that check
+        self.assertIn("### First blocker: the smoke test of image `minimal` failed\n", text)
+        self.assertLess(text.index("### First blocker"), text.index("### Advisory"))
+
+    def test_an_image_without_a_digest_or_of_another_build_is_not_shown_as_the_image_of_this_run(self):
+        text = first_part(self.run_body(states={"minimal": None})[2])
+        self.assertIn("- [observed] Image `minimal`: this run has no digest of it\n", text)
+        self.assertNotIn("sha256:", text)
+        text = first_part(self.run_body(exits={"image-build": 1})[2])  # an image of an earlier build is there
+        self.assertIn("`%s` was pushed under this name, and it is NOT established that this checkout built it\n"
+                      % self.digest("minimal"), text)
+        self.assertIn("### First blocker: the build of image `minimal` failed\n", text)
+
+    def test_the_first_blocker_is_the_first_of_the_run(self):
+        support.edit(self.project, "tests/test_app.py", *BREAK_ONE_TEST)
+        text = first_part(self.run_body(states={"minimal": None}, exits={"image-build": 1})[2])
+        self.assertIn("Mandatory results: 2 failed, 2 could not be established.", text)
+        said = ["### First blocker: check `unit-tests` failed", "- [observed] The build of image `minimal` failed: ",
+                "- [observed] The digest of image `minimal` could not be established: ",
+                "- [observed] The smoke test of image `minimal` could not be established: ",
+                "A later one may follow from an earlier one."]
+        self.assertEqual(sorted(said, key=text.index), said)
+        text = first_part(self.run_body(skip=("unit-tests",), states={"minimal": None})[2])  # in its place all the same
+        self.assertIn("### First blocker: check `unit-tests` could not be established\n", text)
+        problem = ["esz_problem 'a planted problem of the run'"]
+        text = first_part(self.run_body(extra=problem)[2])  # a test fails too, and nothing says which came first
+        self.assertIn("### First blocker: check `unit-tests` failed\n", text)
+        self.assertIn("- [observed] The run as a whole could not be established: a planted problem of the run\n", text)
+        support.edit(self.project, "tests/test_app.py", *reversed(BREAK_ONE_TEST))
+        text = first_part(self.run_body(extra=problem)[2])
+        self.assertIn("### First blocker: the run as a whole could not be established\n", text)
+        self.assertIn("- [observed] What happened: a planted problem of the run\n", text)
+
+    def test_the_short_way_starts_no_older_image_after_a_failed_build(self):
+        state = support.stand_in_image(self.images["minimal"], passed=False)
+        state["smoke"].update(status=404, attempts=2, seconds=60)
+        block = first_part(self.run_body(states={"minimal": state})[2]).split("```sh\n")[1].split("```")[0]
+        tools = os.path.join(self.dir, "tools")
+        os.makedirs(tools)
+        for build, called in ((0, ["version", "build", "run"]), (1, ["version", "build"])):
+            support.write(tools, "docker", '#!/bin/sh\necho "$1" >> %s\n[ "$1" != build ] || exit %d\n'
+                          % (shell_quote(os.path.join(tools, "called-%d" % build)), build))
+            os.chmod(os.path.join(tools, "docker"), 0o755)
+            subprocess.run(["sh", "-c", block], cwd=self.project, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                           env=dict(self.env, PATH=tools + os.pathsep + self.env["PATH"]))
+            self.assertEqual(support.read(tools, "called-%d" % build).split(), called)
+
+    def test_a_text_is_shown_exactly(self):
+        for text, shown in (("plain <b>", "`plain <b>`"), ("a `b` c", "``a `b` c``"), ("`b`", "`` `b` ``"),
+                            ("two\nlines", '(as a JSON string) `"two\\nlines"`'),
+                            ("two  spaces", '(as a JSON string) `"two  spaces"`')):
+            self.assertEqual(check.exact(text), shown)
+
+    def test_a_command_stands_in_the_card_as_it_is(self):
+        command = "printf '%s\\n' '```' \"`echo '<b>'`\" && exit 3"
+        self.change_record(lambda item: support.by_name(item["steps"], "unit-tests").update(command=command))
+        text = first_part(self.run_body()[2])
+        block = text.split("````sh\n")[1].split("\n````\n")[0]
+        done = subprocess.run(["sh", "-c", block], stdout=subprocess.PIPE, encoding="utf-8")
+        self.assertEqual((done.returncode, done.stdout), (3, "```\n<b>\n"))
+
+
 class Verdict(Body):
     def test_everything_established(self):
         code, result, card, output = self.run_body()
@@ -151,7 +294,7 @@ class Verdict(Body):
         self.assertEqual(tests["outcome"], "failed")
         self.assertEqual(tests["scopes"][0]["failed_cases"], ["test_app.GreetingTest.test_greeting_names_the_fixture"])
         self.assertIn("check unit-tests: failed", result["verdict"]["not_established"][0])
-        self.assertIn("- [observed] This run: NOT established - check unit-tests: failed", card)
+        self.assertIn("- [observed] This run: NOT established - 1 mandatory result(s), listed under Result", card)
 
     def test_the_card_tells_what_pytest_counted_and_did_not_list(self):
         report = os.path.join(support.REPORTS, "pytest-subtests-pass.xml")
@@ -524,6 +667,9 @@ class Verdict(Body):
         self.assertIn("$.checks[0].mode", result["record"]["errors"][0])
         card = support.read(self.project, "ci-out/CARD.md")
         self.assertEqual([line[3:] for line in card.splitlines() if line.startswith("## ")], SECTIONS)
+        self.assertIn("## Result\n\n**FAILED**. Nothing is established: the record is invalid.\n", card)
+        self.assertIn("- [observed] First error: .esz/project.json: $.checks[0].mode", card)
+        self.assertIn("python3 ci/esz/check.py validate\n", card)
         self.assertNotIn("esz step", done.stdout)  # nothing ran
 
     def test_a_record_that_changes_during_the_run_establishes_nothing(self):

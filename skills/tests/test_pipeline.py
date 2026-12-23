@@ -11,7 +11,7 @@ import unittest
 import support
 from support import check
 
-SECTIONS = ["Identity", "Flow", "Versioning", "Containerisation", "Tests and code quality", "Security evidence",
+SECTIONS = ["Result", "Identity", "Flow", "Versioning", "Containerisation", "Tests and code quality", "Security evidence",
             "Delivery readiness"]
 TEST_STEP = "esz_step unit-tests 'python3 tests/run_tests.py'\n"
 REPORT = "build/test-reports/TEST-fixture.xml"
@@ -81,7 +81,7 @@ class Pipeline(WithDocker):
         self.assertIn(reason, "; ".join(tests["reasons"]))
         self.assertIn("check unit-tests: " + outcome, mandatory["verdict"]["not_established"][0])
         self.assertEqual(image_results(mandatory), [True, True, True])  # the image steps still ran
-        self.assertIn("- [observed] This run: NOT established - check unit-tests: " + outcome, card)
+        self.assertIn("### First blocker: check `unit-tests` %s\n" % check.HOW[outcome], card)
         self.assertIn(reason.replace("`", "'"), card)
         self.set_mode(path, "unit-tests", "advisory")
         code, advisory, card, output = support.verify(path)
