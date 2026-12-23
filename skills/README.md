@@ -70,6 +70,10 @@ A run writes `ci-out/result.json` and `ci-out/CARD.md`, also when it fails. It e
 check is established and every image was built from the checkout, resolved to its runnable manifest and answered
 its smoke test. The image stays in a disposable local registry: nothing is published and no credential is used.
 
+The card begins with the result: the tested revision and images, the first thing that made the run fail, what was
+expected and what happened, where the evidence is, and the commands that show it again. It is made from `result.json`
+and the accepted record alone. [Two real failures](../trial/exercises/ci-report/README.md) show it.
+
 The machine that runs it needs a POSIX shell, Git, Docker, Python 3.9 or later and what the project's own build
 needs.
 
