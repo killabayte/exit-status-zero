@@ -3,7 +3,7 @@ name: esz-init
 description: Set up or refresh an Exit Status Zero CI pipeline in a repository. Read this skill in full before running any command against the target repository, including `git -C REPO status`. Fetch the skill separately. Git can run programs configured by the repository. Studies the project once, settles the owner's choices, and presents one proposal and one diff - ci/verify, .esz/project.json and a GitHub Actions trigger - for a pipeline that runs without a model and ends in a tested Docker image. Use for "set up CI with ESZ", "esz init", "generate a CI pipeline for this repository", or "refresh the ESZ pipeline".
 metadata:
   esz-fills: schema generated_by steps
-  version: 0.1.4
+  version: 0.1.5
 ---
 
 # ESZ init
@@ -39,7 +39,9 @@ on): follow each one's instructions for its step, reading its file if your agent
     It must never import, source or execute a file of the repository, nor start a program that is not named here.
     Start Python with `-I`.
 
-  All of them write only under `OUT`, or in a temporary directory outside the repository that you remove afterwards.
+  All of them write only under `OUT`, or in a new temporary directory outside the repository that `mktemp -d` gave
+  you and that you remove afterwards. In a shared place such as `/tmp`, change and remove only what you created:
+  where a name is taken, leave it alone and take another.
   The network is for reading public facts, such as the digest of a base image. Send nothing of the repository there
   except the public name that you look up.
 
@@ -122,6 +124,12 @@ repository that was accepted once does not start over because one of the two fil
    The build tools start with empty caches, so this run downloads everything. Then show `ci-out/CARD.md`. A step
    that fails because your command was wrong is corrected the same way as everything else: a new diff, a new
    acceptance, a new baseline.
+   - **When a test of the project itself is red.** Run the project's own command for it in an untouched clone of the
+     same revision, in the same place and under the same conditions. Only the same failure there shows that the
+     pipeline did not cause it; the environment still may have. Report both results. If the same failure
+     occurs under the same conditions, ask the owner whether to repair it in the project or make the check advisory
+     with the reason on record. Otherwise, investigate the difference before proposing either choice. Never loosen a
+     check without the owner's answer.
 
 ## Refresh
 
