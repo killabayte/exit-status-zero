@@ -36,7 +36,7 @@ Each run used a fresh clone of the accepted revision `126f2ef8`, and for a plant
 
 #9 asks for this case: with a build cache such as Gradle's, a second run at the same revision either executes the tests again or is not established.
 
-**This is an experiment with our checker, made by hand, and not a test of the generated pipeline**, which uses Maven. The record and `ci/verify` were cut down to one mandatory test check, Petclinic's own Gradle build with the 50 cases of the package `owner` ([diff](planted/gradle/reduced.diff)). The four runs were made in one clone, one after another. The sources and the tests stayed the same.
+**This is an experiment with our checker, made by hand, and not a test of the generated pipeline**, which uses Maven. The record and `ci/verify` were cut down to one mandatory test check, Petclinic's own Gradle build with the 50 cases of the package `owner` ([diff](planted/gradle/reduced.diff)). The four runs were made in one clone, one after another: 1 to 3 at one revision, and 4 with one commit more, which changes only the command ([diff](planted/gradle/guarded.diff)). The sources and the tests stayed the same.
 
 | Run | Command, shortened | Gradle says | The checker says | Right? |
 | --- | --- | --- | --- | --- |
@@ -49,13 +49,15 @@ Each run used a fresh clone of the accepted revision `126f2ef8`, and for a plant
 
 What prevents it is the command. The skills tell the agent to write [`cleanTest test --no-build-cache`](../../skills/esz-checks/references/producers.md): `cleanTest` removes the old result, so that the task is not up to date, and `--no-build-cache` keeps Gradle from restoring it. Run 4 started with the restored reports in place and a filled cache, and the tests ran. Whether an agent follows this advice in a Gradle project is not shown here.
 
+**The generated pipeline itself has no such safeguard.** Its Maven commands do not switch a cache off. `clean` in its step `project-rules` removes the old reports, and that is no protection against a cache that writes them again. Nothing could restore a report in these runs only because the project has no such cache: at this revision neither `pom.xml` nor `.mvn/`, which holds just `wrapper/`, names a build extension. A project that adds one, such as Maven's build cache extension, has to refresh the pipeline, or a restored report may count as a test run here too.
+
 In run 3 the reports themselves tell the truth: the time inside each is 11 to 18 seconds before the step started. A checker that compares the two would have seen it. That is in the backlog.
 
 The whole `ci/verify` exits 1 in all four runs, because the cut-down pipeline makes no image. The table is about the one check.
 
 ## The same image on another machine
 
-The clean replay made another image than the first run, `sha256:88e5fa46…` and not `sha256:20e96379…`. The reason is Petclinic's own build. It puts a file `git.properties` into the application, with the name of the branch and the address the clone came from, and the replay used another bundle and another branch name. A clone made as for the first run gave `sha256:20e96379…` again, on a new machine. Three more builds of the replay's revision all gave `sha256:88e5fa46…`.
+The clean replay made another image than the first run, `sha256:88e5fa46…` and not `sha256:20e96379…`. The reason is Petclinic's own build. It puts a file `git.properties` into the application, with the name of the branch and the address the clone came from. In the replay both were different, and nothing else in that file was. A clone made as for the first run gave `sha256:20e96379…` again, on a new machine. Three more builds of the replay's revision all gave `sha256:88e5fa46…`.
 
 So on that day, one commit, cloned in the same way, gave the same image bit for bit. The file also holds the name of the machine, and the name and the address of the Git user if they are set. This holds only as long as the builder is the same: the project takes it by the tag `latest`.
 
