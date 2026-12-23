@@ -39,6 +39,7 @@ Three things the reports show that the checker depends on:
   passing case, in Vitest 3.0.6 and 3.2.7 alike, and neither the JSON report nor the console says
   more. No reader of that report can find the retry, which is why a project that tests with Vitest
   gets a separate check that fails when a retry is configured.
+- `vitest-same-names.xml` lists three pairs of different tests that share a name, and no rerun.
 - pytest counts every subtest in the `tests` attribute and lists only the case that ran it. A failed or
   skipped subtest is one more mark in that case, a passed one leaves no trace. In
   `pytest-subtests-rerun.xml` one passed subtest makes up for the rerun that is missing in the count,

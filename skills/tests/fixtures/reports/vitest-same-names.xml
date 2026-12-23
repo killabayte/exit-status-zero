@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="6" failures="1" errors="0" time="0.009998">
+    <testsuite name="t_names/names.test.js" timestamp="2026-12-23T21:14:10.937Z" hostname="e44b3ee791a5" tests="6" failures="1" errors="0" skipped="1" time="0.009998">
+        <testcase classname="t_names/names.test.js" name="failed and passed" time="0.008077542">
+            <failure message="expected 1 to be 2 // Object.is equality" type="AssertionError">
+AssertionError: expected 1 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ ❯ t_names/names.test.js:2:45
+            </failure>
+        </testcase>
+        <testcase classname="t_names/names.test.js" name="failed and passed" time="0.000200333">
+        </testcase>
+        <testcase classname="t_names/names.test.js" name="both passed" time="0.000086375">
+        </testcase>
+        <testcase classname="t_names/names.test.js" name="both passed" time="0.000222334">
+        </testcase>
+        <testcase classname="t_names/names.test.js" name="skipped and passed" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="t_names/names.test.js" name="skipped and passed" time="0.000321708">
+        </testcase>
+    </testsuite>
+</testsuites>

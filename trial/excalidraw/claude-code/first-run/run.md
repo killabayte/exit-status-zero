@@ -46,7 +46,7 @@ This cannot hide a failure. It was tried on the report of this run, with two tes
 | The first | 1 flaky | not established |
 | The second | 1 failed | not established |
 
-But the number is too small, and in the first case the reason would be wrong: "failed and then passed on a rerun". The checker is not changed here.
+But the number is too small, and in the first case the reason would be wrong: "failed and then passed on a rerun". Since version 0.1.8 the checker reads each of them as a test of its own: on the report of this run 3340 ran and 48 were skipped, and both plants are 1 failed.
 
 ## What this says
 
