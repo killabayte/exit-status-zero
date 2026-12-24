@@ -1,0 +1,16 @@
+revision ce951a1e1c662af426e40ff545b570291312bcae tree 403d5590c484c75d8798fa29d621a012263d4ef4
+changed, untracked or ignored files before: 0
+images before: 0, volumes before: 0
+load before: 1.54 1.18 0.82
+start 2026-12-24T16:07:05Z
+end 2026-12-24T16:08:37Z
+exit of ci/verify 0
+seconds 92
+changed or untracked files after: 0
+least memory available, MiB: 6148
+most disk used, MiB: 9130
+volumes after: 0, containers after: 0, networks after: 3
+step build-customers exit 0, 47 s
+step build-vets exit 0, 11 s
+step sbom-customers exit 0, 9 s
+step sbom-vets exit 0, 6 s
