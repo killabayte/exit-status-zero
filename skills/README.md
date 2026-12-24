@@ -6,9 +6,10 @@ After the diff is accepted the pipeline runs with one command, `ci/verify`, with
 no service, and it keeps working when these skills are removed.
 
 This is a trial, and the skills and the generated files may still change. `VERSION` holds the version of both. So far
-four real projects went through it: [Datasette](../trial/datasette/RESULT.md),
-[Spring Petclinic](../trial/petclinic/RESULT.md) and [Excalidraw](../trial/excalidraw/RESULT.md), each with Claude
-Code and with Codex, and the web demo of [jillclimb](../trial/jillclimb/RESULT.md) with Claude Code. These pages say
+five real projects went through it: [Datasette](../trial/datasette/RESULT.md),
+[Spring Petclinic](../trial/petclinic/RESULT.md), [Excalidraw](../trial/excalidraw/RESULT.md) and
+[Spring Petclinic Microservices](../trial/petclinic-microservices/RESULT.md), each with Claude Code and with Codex,
+and the web demo of [jillclimb](../trial/jillclimb/RESULT.md) with Claude Code. [The report](../docs/TRIAL.md) says
 what worked, what it cost and what is not known yet.
 
 ## Install

@@ -95,6 +95,17 @@ By hand, once, with no model and no skill, on 2026-12-24 from 11:19:20 to 11:22:
 - **The tags of the databases and the builder** pointed to the same images as on 2026-12-23.
 - **Memory:** at the lowest, 4298 MiB were still available.
 
+## A clean replay and one planted failure
+
+Made later on the same day, for the [report of the trial](../../../docs/TRIAL.md): until then this pipeline had never met a failure. Both runs used a fresh clone in a virtual machine of the same kind, with the home for Java too, and no agent or skill in the machine. The clean one started from an empty Docker and without a Maven package.
+
+| Run | `ci/verify` | What the run says |
+| --- | --- | --- |
+| [Clean](planted/clean/) | **exit 0**, 158 s | Everything established, with the counts of the first run |
+| [A defect that only MySQL shows](planted/mysql-defect/), the [same plant](../planted/mysql-defect/plant.diff) as for Claude Code | **exit 1**, 87 s | `mysql`: "1 failed", with the name of the case. The scopes `postgresql` and `other` stay established with their 2 and 80 cases |
+
+**After the failed test there is no image.** All tests and the package come from one run of Maven, so when a test fails nothing is packed, and the three results of the image are missing too. In Claude Code's pipeline the image is still built and tried. Both fail the run and name the case.
+
 ## What this says about the skills
 
 - **The template has to know when tags are out of scope.** Since version 0.1.9 the workflow starts on tags only under the version rule `semver-tag`, and not under `revision`, which this record has.
@@ -102,7 +113,7 @@ By hand, once, with no model and no skill, on 2026-12-24 from 11:19:20 to 11:22:
 
 ## Limits
 
-- One session, one correction, one run by hand on arm64, as planned. This pipeline did not run in GitHub Actions. Claude Code's did, [on x86-64](../claude-code/github/run.md), and the two workflow files differ only in two lines of comment. So what is not established is that the commands of `ci/verify` that Codex wrote work on that machine too.
-- No failure was planted in this pipeline. The [plants](../RESULT.md) ran on Claude Code's.
+- One session, one correction, three runs by hand on arm64. This pipeline did not run in GitHub Actions. Claude Code's did, [on x86-64](../claude-code/github/run.md), and the two workflow files differ only in two lines of comment. So what is not established is that the commands of `ci/verify` that Codex wrote work on that machine too.
+- One failure was planted in this pipeline. The other [plants](../RESULT.md) ran on Claude Code's.
 - That a skipped database case is put aside was read in the command, and not tried.
 - The exception for the two files is not bound to the root of the repository: a file `other/ci/esz/LICENSE` would be left out as well. No such path exists at the pin. Claude Code's has the same weakness.

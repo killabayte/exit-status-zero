@@ -1,0 +1,13 @@
+diff --git a/spring-petclinic-vets-service/src/main/resources/db/hsqldb/data.sql b/spring-petclinic-vets-service/src/main/resources/db/hsqldb/data.sql
+index e6658a5..9b7cd53 100644
+--- a/spring-petclinic-vets-service/src/main/resources/db/hsqldb/data.sql
++++ b/spring-petclinic-vets-service/src/main/resources/db/hsqldb/data.sql
+@@ -1,7 +1,7 @@
+ INSERT INTO vets VALUES (1, 'James', 'Carter');
+ INSERT INTO vets VALUES (2, 'Helen', 'Leary');
+ INSERT INTO vets VALUES (3, 'Linda', 'Douglas');
+-INSERT INTO vets VALUES (4, 'Rafael', 'Ortega');
++INSERT INTO vets VALUES (4, 'Rafael', 'ESZ-CONTROL-MARKER');
+ INSERT INTO vets VALUES (5, 'Henry', 'Stevens');
+ INSERT INTO vets VALUES (6, 'Sharon', 'Jenkins');
+ 

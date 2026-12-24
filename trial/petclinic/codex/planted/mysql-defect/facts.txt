@@ -1,0 +1,17 @@
+revision 68e53d051d6701d25aca9a6ed32c193518d113f2 tree 0f318c9604d0bd5035db152fdb1767d543248dc7
+changed, untracked or ignored files before: 0
+images before: 2, volumes before: 0
+load before: 0.23 0.66 0.81
+start 2026-12-24T16:18:40Z
+end 2026-12-24T16:20:07Z
+exit of ci/verify 1
+seconds 87
+changed or untracked files after: 0
+least memory available, MiB: 4598
+most disk used, MiB: 12972
+volumes after: 0, containers after: 1, networks after: 3
+step prepare exit 0, 6 s
+step format exit 0, 2 s
+step verify exit 1, 73 s
+step image exit 1, 2 s
+step sbom-petclinic exit 1, 0 s

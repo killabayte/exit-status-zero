@@ -1,0 +1,341 @@
+{
+  "baseline": {
+    "changed": [],
+    "problems": [],
+    "state": "present"
+  },
+  "changed_paths": 0,
+  "checker": "0.1.9",
+  "checks": [
+    {
+      "kind": "test",
+      "mode": "mandatory",
+      "name": "service-tests",
+      "outcome": "missing",
+      "reasons": [
+        "scope vets: no report matches spring-petclinic-vets-service/target/surefire-reports/TEST-*.xml"
+      ],
+      "scopes": [
+        {
+          "cases": {
+            "executed": 8,
+            "failed": 0,
+            "flaky": 0,
+            "skipped": 0
+          },
+          "failed_cases": [],
+          "flaky_cases": [],
+          "name": "customers",
+          "outcome": "established",
+          "reasons": [],
+          "reports": [
+            {
+              "kept": "ci-out/reports/service-tests/spring-petclinic-customers-service__target__surefire-reports__TEST-org.springframework.samples.petclinic.customers.KubernetesProfileTests.xml",
+              "path": "spring-petclinic-customers-service/target/surefire-reports/TEST-org.springframework.samples.petclinic.customers.KubernetesProfileTests.xml",
+              "sha256": "978a545607de7a0f23e49d8645fe4690bd1521344b3f94b7a56f91c6bc88a28a",
+              "state": "fresh"
+            },
+            {
+              "kept": "ci-out/reports/service-tests/spring-petclinic-customers-service__target__surefire-reports__TEST-org.springframework.samples.petclinic.customers.web.PetResourceTest.xml",
+              "path": "spring-petclinic-customers-service/target/surefire-reports/TEST-org.springframework.samples.petclinic.customers.web.PetResourceTest.xml",
+              "sha256": "8ca5491f8e3048bfb8dec226972502d298896e3bc8adb12038dee0e0ffbb449e",
+              "state": "fresh"
+            }
+          ]
+        },
+        {
+          "cases": {
+            "executed": 0,
+            "failed": 0,
+            "flaky": 0,
+            "skipped": 0
+          },
+          "failed_cases": [],
+          "flaky_cases": [],
+          "name": "vets",
+          "outcome": "missing",
+          "reasons": [
+            "no report matches spring-petclinic-vets-service/target/surefire-reports/TEST-*.xml"
+          ],
+          "reports": []
+        }
+      ],
+      "step": "tests"
+    },
+    {
+      "format": "spdx",
+      "image": "customers-service",
+      "kind": "sbom",
+      "mode": "advisory",
+      "name": "sbom-customers",
+      "names": [
+        "sha256:1cd12e8f65a95106cd72d5d6bfd09dc12cc0cc61b9ddd2c8745ebdb6f2f5da62"
+      ],
+      "outcome": "established",
+      "reasons": [],
+      "reports": [
+        {
+          "path": "ci-out/reports/customers-service.spdx.json",
+          "sha256": "d58d7898effb226ad462002c8464a0fa4a6e82146ce8e0a7fcb72f45b81cd8f8",
+          "state": "fresh"
+        }
+      ],
+      "scope": "final-image",
+      "step": "sbom-customers",
+      "subject": "sha256:1cd12e8f65a95106cd72d5d6bfd09dc12cc0cc61b9ddd2c8745ebdb6f2f5da62"
+    },
+    {
+      "format": "spdx",
+      "image": "vets-service",
+      "kind": "sbom",
+      "mode": "advisory",
+      "name": "sbom-vets",
+      "names": [
+        "sha256:24858a4a6790a717f14f63091825015c1587a7296b35f121ef9a6dfe25d2c5dd"
+      ],
+      "outcome": "established",
+      "reasons": [],
+      "reports": [
+        {
+          "path": "ci-out/reports/vets-service.spdx.json",
+          "sha256": "0fc034d1d33ca2439b488e223cc65d8016053bd5fc0230eb4ee7debd527dc67c",
+          "state": "fresh"
+        }
+      ],
+      "scope": "final-image",
+      "step": "sbom-vets",
+      "subject": "sha256:24858a4a6790a717f14f63091825015c1587a7296b35f121ef9a6dfe25d2c5dd"
+    }
+  ],
+  "clean": true,
+  "declined": [
+    {
+      "item": "image-scan",
+      "kind": "scan",
+      "reason": "We do not want a scan in this pipeline."
+    },
+    {
+      "item": "an analysis of the pipeline's own",
+      "reason": "the owner: \"the pipeline adds none of its own\"",
+      "section": "tests and code quality"
+    },
+    {
+      "item": "coverage",
+      "reason": "the owner: \"These are not part of this pipeline\"",
+      "section": "tests and code quality"
+    },
+    {
+      "item": "the tests of the front end",
+      "reason": "the owner: \"These are not part of this pipeline\"",
+      "section": "tests and code quality"
+    },
+    {
+      "item": "a change of docker/Dockerfile, or another Dockerfile",
+      "reason": "the owner: \"No Dockerfile is added or changed.\"",
+      "section": "containerisation"
+    },
+    {
+      "item": "the buildpack images (profile buildImage)",
+      "reason": "the owner: \"These are not part of this pipeline\"",
+      "section": "containerisation"
+    },
+    {
+      "item": "a run against MySQL",
+      "reason": "the owner: \"These are not part of this pipeline\"",
+      "section": "containerisation"
+    },
+    {
+      "item": "the start under Docker Compose",
+      "reason": "the owner: \"These are not part of this pipeline\"",
+      "section": "containerisation"
+    }
+  ],
+  "identity": {
+    "note": "no version: the rule is revision, and the commit is the identity",
+    "revision": "bf9aef3f698c87a3e08764e5ae1221959ce93c1b",
+    "version": null
+  },
+  "images": [
+    {
+      "builder": "the shared docker/Dockerfile, run by the Maven profile buildDocker (pom.xml:191-232)",
+      "errors": [],
+      "index": "sha256:8400af08c4ae112355652bb7914e58f75dadfc9563e852f7ca603ac871edd923",
+      "manifest": "sha256:1cd12e8f65a95106cd72d5d6bfd09dc12cc0cc61b9ddd2c8745ebdb6f2f5da62",
+      "name": "customers-service",
+      "path": "spring-petclinic-customers-service",
+      "platform": "linux/arm64",
+      "pushed": "sha256:8400af08c4ae112355652bb7914e58f75dadfc9563e852f7ca603ac871edd923",
+      "repository": "customers-service",
+      "results": {
+        "built_from_checkout": {
+          "established": true,
+          "reason": "step \"image-customers\" ran the accepted command in this checkout, exited 0 and left the image that esz_image_push pushed as sha256:8400af08c4ae112355652bb7914e58f75dadfc9563e852f7ca603ac871edd923"
+        },
+        "digest_resolved": {
+          "established": true,
+          "reason": "the registry of this run returned sha256:1cd12e8f65a95106cd72d5d6bfd09dc12cc0cc61b9ddd2c8745ebdb6f2f5da62"
+        },
+        "smoke_passed": {
+          "established": true,
+          "reason": "GET :8081/owners answered 200 with the text \"2335 Independence La.\" from sha256:1cd12e8f65a95106cd72d5d6bfd09dc12cc0cc61b9ddd2c8745ebdb6f2f5da62"
+        }
+      },
+      "smoke": {
+        "attempts": 6,
+        "body_sha256": "0de8aabeb3579d88921455e96110fed4a0d4e4b89997c427f1b874d98220abb5",
+        "body_start": "[{\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"firstName\":\"George\",\"id\":1,\"lastName\":\"Franklin\",\"pets\":[{\"birthDate\":\"2010-09-07\",\"id\":1,\"name\":\"Leo\",\"type\":{\"id\":1,\"name\":\"cat\"}}],\"telephone\":\"60",
+        "digest": "sha256:1cd12e8f65a95106cd72d5d6bfd09dc12cc0cc61b9ddd2c8745ebdb6f2f5da62",
+        "expects": "200 with the text \"2335 Independence La.\"",
+        "image": "customers-service",
+        "passed": true,
+        "reason": "GET :8081/owners answered 200 with the text \"2335 Independence La.\" from sha256:1cd12e8f65a95106cd72d5d6bfd09dc12cc0cc61b9ddd2c8745ebdb6f2f5da62",
+        "request": "GET :8081/owners",
+        "seconds": 5,
+        "status": 200
+      },
+      "step": "image-customers"
+    },
+    {
+      "builder": "the shared docker/Dockerfile, run by the Maven profile buildDocker (pom.xml:191-232)",
+      "errors": [],
+      "index": "sha256:dd6e38fe2c77b3eadf277e99082368e8ba33a13f9c4145d387fac082362fef8f",
+      "manifest": "sha256:24858a4a6790a717f14f63091825015c1587a7296b35f121ef9a6dfe25d2c5dd",
+      "name": "vets-service",
+      "path": "spring-petclinic-vets-service",
+      "platform": "linux/arm64",
+      "pushed": "sha256:dd6e38fe2c77b3eadf277e99082368e8ba33a13f9c4145d387fac082362fef8f",
+      "repository": "vets-service",
+      "results": {
+        "built_from_checkout": {
+          "established": true,
+          "reason": "step \"image-vets\" ran the accepted command in this checkout, exited 0 and left the image that esz_image_push pushed as sha256:dd6e38fe2c77b3eadf277e99082368e8ba33a13f9c4145d387fac082362fef8f"
+        },
+        "digest_resolved": {
+          "established": true,
+          "reason": "the registry of this run returned sha256:24858a4a6790a717f14f63091825015c1587a7296b35f121ef9a6dfe25d2c5dd"
+        },
+        "smoke_passed": {
+          "established": true,
+          "reason": "GET :8083/vets answered 200 with the text \"dentistry\" from sha256:24858a4a6790a717f14f63091825015c1587a7296b35f121ef9a6dfe25d2c5dd"
+        }
+      },
+      "smoke": {
+        "attempts": 6,
+        "body_sha256": "793a9552ec51344c0e4b91a69f0548eaacc7807ea81232ab4224845cca29870c",
+        "body_start": "[{\"firstName\":\"James\",\"id\":1,\"lastName\":\"Carter\",\"nrOfSpecialties\":0,\"specialties\":[]},{\"firstName\":\"Helen\",\"id\":2,\"lastName\":\"Leary\",\"nrOfSpecialties\":1,\"specialties\":[{\"id\":1,\"name\":\"radiology\"}]},{",
+        "digest": "sha256:24858a4a6790a717f14f63091825015c1587a7296b35f121ef9a6dfe25d2c5dd",
+        "expects": "200 with the text \"dentistry\"",
+        "image": "vets-service",
+        "passed": true,
+        "reason": "GET :8083/vets answered 200 with the text \"dentistry\" from sha256:24858a4a6790a717f14f63091825015c1587a7296b35f121ef9a6dfe25d2c5dd",
+        "request": "GET :8083/vets",
+        "seconds": 6,
+        "status": 200
+      },
+      "step": "image-vets"
+    }
+  ],
+  "notes": [],
+  "out_of_scope": [
+    {
+      "reason": "the owner: \"These are not part of this pipeline\"",
+      "unit": "spring-petclinic-visits-service"
+    },
+    {
+      "reason": "the owner: \"These are not part of this pipeline\"",
+      "unit": "spring-petclinic-genai-service"
+    },
+    {
+      "reason": "the owner: \"These are not part of this pipeline\"",
+      "unit": "spring-petclinic-api-gateway"
+    },
+    {
+      "reason": "the owner: \"These are not part of this pipeline\"",
+      "unit": "spring-petclinic-admin-server"
+    },
+    {
+      "reason": "the owner: \"These are not part of this pipeline\"",
+      "unit": "spring-petclinic-config-server"
+    },
+    {
+      "reason": "the owner: \"These are not part of this pipeline\"",
+      "unit": "spring-petclinic-discovery-server"
+    },
+    {
+      "reason": "the owner: \"These are not part of this pipeline\"",
+      "unit": "charts/petclinic, the Helm chart and its workflows"
+    },
+    {
+      "reason": "the owner: \"These are not part of this pipeline\"",
+      "unit": "docker/grafana, the image for Grafana"
+    },
+    {
+      "reason": "the owner: \"These are not part of this pipeline\"",
+      "unit": "docker/prometheus, the image for Prometheus"
+    }
+  ],
+  "record": {
+    "changed": false,
+    "errors": [],
+    "sha256": "d9fb13fcc2c509a6fd48540122f65c6f9816a5df3d584012b5737b46796a2cda",
+    "valid": true
+  },
+  "revision": "bf9aef3f698c87a3e08764e5ae1221959ce93c1b",
+  "schema": "esz.result/1",
+  "steps": [
+    {
+      "command": "./mvnw -B --version | grep \"^Java version: 17[.,]\" || { echo \"The Maven wrapper did not report Java 17, and this pipeline runs with that version and no other.\"; exit 1; }; ./mvnw -B -ntp -fae -Dsurefire.timeout=600 -pl spring-petclinic-customers-service,spring-petclinic-vets-service clean test",
+      "exit": 0,
+      "name": "tests",
+      "seconds": 11,
+      "state": "as recorded"
+    },
+    {
+      "command": "./mvnw -B -ntp -pl spring-petclinic-customers-service -P buildDocker -DskipTests -Dcontainer.platform=\"$ESZ_PLATFORM\" -Ddocker.image.prefix=\"$ESZ_REGISTRY\" -Ddocker.image.tag=\"$ESZ_TAG\" install && docker tag \"$ESZ_REGISTRY/spring-petclinic-customers-service:$ESZ_TAG\" \"$ESZ_REGISTRY/customers-service:$ESZ_TAG\" && docker image rm \"$ESZ_REGISTRY/spring-petclinic-customers-service:$ESZ_TAG\"",
+      "exit": 0,
+      "name": "image-customers",
+      "seconds": 4,
+      "state": "as recorded"
+    },
+    {
+      "command": "docker run --rm --network \"container:$ESZ_REGISTRY_CONTAINER\" --env SYFT_REGISTRY_INSECURE_USE_HTTP=true --env SYFT_CHECK_FOR_APP_UPDATE=false anchore/syft@sha256:1be4f32a53fdf0e20751603b88a26853044648089a017cc5cad7f5778a9fda03 scan \"registry:localhost:5000/customers-service@$ESZ_IMAGE_DIGEST\" --quiet --output spdx-json > ci-out/reports/customers-service.spdx.json",
+      "exit": 0,
+      "name": "sbom-customers",
+      "seconds": 7,
+      "state": "as recorded"
+    },
+    {
+      "command": "./mvnw -B -ntp -pl spring-petclinic-vets-service -P buildDocker -DskipTests -Dcontainer.platform=\"$ESZ_PLATFORM\" -Ddocker.image.prefix=\"$ESZ_REGISTRY\" -Ddocker.image.tag=\"$ESZ_TAG\" install && docker tag \"$ESZ_REGISTRY/spring-petclinic-vets-service:$ESZ_TAG\" \"$ESZ_REGISTRY/vets-service:$ESZ_TAG\" && docker image rm \"$ESZ_REGISTRY/spring-petclinic-vets-service:$ESZ_TAG\"",
+      "exit": 0,
+      "name": "image-vets",
+      "seconds": 4,
+      "state": "as recorded"
+    },
+    {
+      "command": "docker run --rm --network \"container:$ESZ_REGISTRY_CONTAINER\" --env SYFT_REGISTRY_INSECURE_USE_HTTP=true --env SYFT_CHECK_FOR_APP_UPDATE=false anchore/syft@sha256:1be4f32a53fdf0e20751603b88a26853044648089a017cc5cad7f5778a9fda03 scan \"registry:localhost:5000/vets-service@$ESZ_IMAGE_DIGEST\" --quiet --output spdx-json > ci-out/reports/vets-service.spdx.json",
+      "exit": 0,
+      "name": "sbom-vets",
+      "seconds": 6,
+      "state": "as recorded"
+    }
+  ],
+  "subject": {
+    "given": {
+      "ref": null,
+      "subject": null
+    },
+    "kind": "other",
+    "reason": "no subject was passed to the body",
+    "ref": null
+  },
+  "tags": [],
+  "verdict": {
+    "advisory": [],
+    "established": false,
+    "exit": 1,
+    "not_established": [
+      "check service-tests: missing (scope vets: no report matches spring-petclinic-vets-service/target/surefire-reports/TEST-*.xml)"
+    ]
+  },
+  "written": "2026-12-24T15:55:47+00:00"
+}

@@ -1,0 +1,13 @@
+diff --git a/ci/verify b/ci/verify
+index 7af4534..b179c47 100755
+--- a/ci/verify
++++ b/ci/verify
+@@ -23,6 +23,8 @@ esz_smoke customers-service
+ esz_step sbom-customers 'docker run --rm --network "container:$ESZ_REGISTRY_CONTAINER" --env SYFT_REGISTRY_INSECURE_USE_HTTP=true --env SYFT_CHECK_FOR_APP_UPDATE=false anchore/syft@sha256:1be4f32a53fdf0e20751603b88a26853044648089a017cc5cad7f5778a9fda03 scan "registry:localhost:5000/customers-service@$ESZ_IMAGE_DIGEST" --quiet --output spdx-json > ci-out/reports/customers-service.spdx.json'
+ 
+ esz_step image-vets './mvnw -B -ntp -pl spring-petclinic-vets-service -P buildDocker -DskipTests -Dcontainer.platform="$ESZ_PLATFORM" -Ddocker.image.prefix="$ESZ_REGISTRY" -Ddocker.image.tag="$ESZ_TAG" install && docker tag "$ESZ_REGISTRY/spring-petclinic-vets-service:$ESZ_TAG" "$ESZ_REGISTRY/vets-service:$ESZ_TAG" && docker image rm "$ESZ_REGISTRY/spring-petclinic-vets-service:$ESZ_TAG"'
++# Planted: the image of Customers gets the name of Vets
++docker tag "$ESZ_REGISTRY/customers-service:$ESZ_TAG" "$ESZ_REGISTRY/vets-service:$ESZ_TAG"
+ esz_image_push vets-service
+ esz_image_digest vets-service
+ esz_smoke vets-service

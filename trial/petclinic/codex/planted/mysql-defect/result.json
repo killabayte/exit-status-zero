@@ -1,0 +1,395 @@
+{
+  "baseline": {
+    "changed": [
+      {
+        "group": "inputs",
+        "path": "src/main/resources/db/mysql/schema.sql",
+        "state": "changed"
+      }
+    ],
+    "problems": [],
+    "state": "present"
+  },
+  "changed_paths": 0,
+  "checker": "0.1.8",
+  "checks": [
+    {
+      "kind": "analysis",
+      "mode": "mandatory",
+      "name": "clean-java17",
+      "outcome": "established",
+      "reasons": [],
+      "reports": [],
+      "step": "prepare"
+    },
+    {
+      "kind": "analysis",
+      "mode": "advisory",
+      "name": "spring-javaformat",
+      "outcome": "established",
+      "reasons": [],
+      "reports": [],
+      "step": "format"
+    },
+    {
+      "kind": "analysis",
+      "mode": "mandatory",
+      "name": "maven-verify",
+      "outcome": "failed",
+      "reasons": [
+        "step \"verify\" exited 1"
+      ],
+      "reports": [],
+      "step": "verify"
+    },
+    {
+      "kind": "test",
+      "mode": "mandatory",
+      "name": "petclinic-tests",
+      "outcome": "failed",
+      "reasons": [
+        "step \"verify\" exited 1",
+        "scope mysql: 1 failed: org.springframework.samples.petclinic.MySqlIntegrationTests.ownerDetails"
+      ],
+      "scopes": [
+        {
+          "cases": {
+            "executed": 2,
+            "failed": 1,
+            "flaky": 0,
+            "skipped": 0
+          },
+          "failed_cases": [
+            "org.springframework.samples.petclinic.MySqlIntegrationTests.ownerDetails"
+          ],
+          "flaky_cases": [],
+          "name": "mysql",
+          "outcome": "failed",
+          "reasons": [
+            "1 failed: org.springframework.samples.petclinic.MySqlIntegrationTests.ownerDetails"
+          ],
+          "reports": [
+            {
+              "kept": "ci-out/reports/petclinic-tests/target__esz-db__TEST-org.springframework.samples.petclinic.MySqlIntegrationTests.xml",
+              "path": "target/esz-db/TEST-org.springframework.samples.petclinic.MySqlIntegrationTests.xml",
+              "sha256": "cad229d2ee3e2b98f390686ab870e55406db2f9341aab4ead7d9e84912f75557",
+              "state": "fresh"
+            }
+          ]
+        },
+        {
+          "cases": {
+            "executed": 2,
+            "failed": 0,
+            "flaky": 0,
+            "skipped": 0
+          },
+          "failed_cases": [],
+          "flaky_cases": [],
+          "name": "postgresql",
+          "outcome": "established",
+          "reasons": [],
+          "reports": [
+            {
+              "kept": "ci-out/reports/petclinic-tests/target__esz-db__TEST-org.springframework.samples.petclinic.PostgresIntegrationTests.xml",
+              "path": "target/esz-db/TEST-org.springframework.samples.petclinic.PostgresIntegrationTests.xml",
+              "sha256": "2f325a5ee27bceee0bc7ffa65f3c376401c3ebd70089d4632caf6c29218d8ce7",
+              "state": "fresh"
+            }
+          ]
+        },
+        {
+          "cases": {
+            "executed": 80,
+            "failed": 0,
+            "flaky": 0,
+            "skipped": 0
+          },
+          "failed_cases": [],
+          "flaky_cases": [],
+          "name": "other",
+          "outcome": "established",
+          "reasons": [],
+          "reports": [
+            {
+              "kept": "ci-out/reports/petclinic-tests/target__surefire-reports__TEST-org.springframework.samples.petclinic.PetClinicConcurrencyTests.xml",
+              "path": "target/surefire-reports/TEST-org.springframework.samples.petclinic.PetClinicConcurrencyTests.xml",
+              "sha256": "396c0609e061ba767ba7db8dfbc0e785f35ac644dfc84ba87ef6cd2322cef20f",
+              "state": "fresh"
+            },
+            {
+              "kept": "ci-out/reports/petclinic-tests/target__surefire-reports__TEST-org.springframework.samples.petclinic.PetClinicIntegrationTests.xml",
+              "path": "target/surefire-reports/TEST-org.springframework.samples.petclinic.PetClinicIntegrationTests.xml",
+              "sha256": "45455c32727b9b6bd82dfb0148d140bb7c9e2bae6f6c921e7b403d50466cdb81",
+              "state": "fresh"
+            },
+            {
+              "kept": "ci-out/reports/petclinic-tests/target__surefire-reports__TEST-org.springframework.samples.petclinic.model.ValidatorTests.xml",
+              "path": "target/surefire-reports/TEST-org.springframework.samples.petclinic.model.ValidatorTests.xml",
+              "sha256": "1dc86369cf12bcb1e2c570af869751506fa57b167a437dcbe71db6d58fc32e13",
+              "state": "fresh"
+            },
+            {
+              "kept": "ci-out/reports/petclinic-tests/target__surefire-reports__TEST-org.springframework.samples.petclinic.owner.OwnerControllerTests.xml",
+              "path": "target/surefire-reports/TEST-org.springframework.samples.petclinic.owner.OwnerControllerTests.xml",
+              "sha256": "3afa6bc8c4c8adbb2a3075cf8dd693c317b9ddf6611388f77da3c87f911b1f54",
+              "state": "fresh"
+            },
+            {
+              "kept": "ci-out/reports/petclinic-tests/target__surefire-reports__TEST-org.springframework.samples.petclinic.owner.OwnerTests.xml",
+              "path": "target/surefire-reports/TEST-org.springframework.samples.petclinic.owner.OwnerTests.xml",
+              "sha256": "b8850a91c3aab68e17922afe9662cddd9ea74ae48fa1e1060c38c76f164ca159",
+              "state": "fresh"
+            },
+            {
+              "kept": "ci-out/reports/petclinic-tests/target__surefire-reports__TEST-org.springframework.samples.petclinic.owner.PetControllerTests.xml",
+              "path": "target/surefire-reports/TEST-org.springframework.samples.petclinic.owner.PetControllerTests.xml",
+              "sha256": "5627f4d78251ec6f19347fb2062fea2eb999f7af1c36e049b578cc6d0cdf8c4a",
+              "state": "fresh"
+            },
+            {
+              "kept": "ci-out/reports/petclinic-tests/target__surefire-reports__TEST-org.springframework.samples.petclinic.owner.PetTypeFormatterTests.xml",
+              "path": "target/surefire-reports/TEST-org.springframework.samples.petclinic.owner.PetTypeFormatterTests.xml",
+              "sha256": "7718f827922e4ad91eb490e07ea75415087b39d2f347379c71c9d6a8c49ac80d",
+              "state": "fresh"
+            },
+            {
+              "kept": "ci-out/reports/petclinic-tests/target__surefire-reports__TEST-org.springframework.samples.petclinic.owner.PetValidatorTests.xml",
+              "path": "target/surefire-reports/TEST-org.springframework.samples.petclinic.owner.PetValidatorTests.xml",
+              "sha256": "568a5fcdca33271a1604ceabfa2a3c3c7434e9abdc99cc524cfe1d60a9322af8",
+              "state": "fresh"
+            },
+            {
+              "kept": "ci-out/reports/petclinic-tests/target__surefire-reports__TEST-org.springframework.samples.petclinic.owner.VisitControllerTests.xml",
+              "path": "target/surefire-reports/TEST-org.springframework.samples.petclinic.owner.VisitControllerTests.xml",
+              "sha256": "c5a9ffdffa8b6d1357e97a8f9292d329869f7647ae82ed6a8cae83f81822c17d",
+              "state": "fresh"
+            },
+            {
+              "kept": "ci-out/reports/petclinic-tests/target__surefire-reports__TEST-org.springframework.samples.petclinic.service.ClinicServiceTests.xml",
+              "path": "target/surefire-reports/TEST-org.springframework.samples.petclinic.service.ClinicServiceTests.xml",
+              "sha256": "e15f3d32fa7f1d7b57f9ecb93e686b4f1aaecc344d3e7d808d86d7776f5603b6",
+              "state": "fresh"
+            },
+            {
+              "kept": "ci-out/reports/petclinic-tests/target__surefire-reports__TEST-org.springframework.samples.petclinic.system.CrashControllerIntegrationTests.xml",
+              "path": "target/surefire-reports/TEST-org.springframework.samples.petclinic.system.CrashControllerIntegrationTests.xml",
+              "sha256": "b49fc595a1ef40df01a37a6551c3358d67f908d4287747d22c7d2f398c5c3a7a",
+              "state": "fresh"
+            },
+            {
+              "kept": "ci-out/reports/petclinic-tests/target__surefire-reports__TEST-org.springframework.samples.petclinic.system.CrashControllerTests.xml",
+              "path": "target/surefire-reports/TEST-org.springframework.samples.petclinic.system.CrashControllerTests.xml",
+              "sha256": "8b769db2cc41e1723703a1e07c4e9273b98886cdc51c18f62925358117149b6d",
+              "state": "fresh"
+            },
+            {
+              "kept": "ci-out/reports/petclinic-tests/target__surefire-reports__TEST-org.springframework.samples.petclinic.system.I18nPropertiesSyncTest.xml",
+              "path": "target/surefire-reports/TEST-org.springframework.samples.petclinic.system.I18nPropertiesSyncTest.xml",
+              "sha256": "e917000891ef21e14a68159803e403bdb8ec8bbf1a7d6868107332b210a5713f",
+              "state": "fresh"
+            },
+            {
+              "kept": "ci-out/reports/petclinic-tests/target__surefire-reports__TEST-org.springframework.samples.petclinic.system.WelcomeControllerTests.xml",
+              "path": "target/surefire-reports/TEST-org.springframework.samples.petclinic.system.WelcomeControllerTests.xml",
+              "sha256": "a9ef95e663a48d5b85a8bcd9e56d9261812dbf34547c273d34b7210527085e70",
+              "state": "fresh"
+            },
+            {
+              "kept": "ci-out/reports/petclinic-tests/target__surefire-reports__TEST-org.springframework.samples.petclinic.vet.VetControllerTests.xml",
+              "path": "target/surefire-reports/TEST-org.springframework.samples.petclinic.vet.VetControllerTests.xml",
+              "sha256": "154cc1a4a0bbc6260f4f0a2fe7ee0a142c192a1e260584c750f2326e139acafa",
+              "state": "fresh"
+            },
+            {
+              "kept": "ci-out/reports/petclinic-tests/target__surefire-reports__TEST-org.springframework.samples.petclinic.vet.VetTests.xml",
+              "path": "target/surefire-reports/TEST-org.springframework.samples.petclinic.vet.VetTests.xml",
+              "sha256": "849efdc3de8ea84e90d2cb94f270a8cf5069e68a2ce8b89f54dabfba8d761069",
+              "state": "fresh"
+            }
+          ]
+        }
+      ],
+      "step": "verify"
+    },
+    {
+      "image": "petclinic",
+      "kind": "sbom",
+      "mode": "advisory",
+      "name": "sbom-petclinic",
+      "outcome": "failed",
+      "reasons": [
+        "step \"sbom-petclinic\" exited 1",
+        "no fresh SBOM at ci-out/reports/petclinic.spdx.json"
+      ],
+      "reports": [],
+      "scope": "final-image",
+      "step": "sbom-petclinic",
+      "subject": null
+    }
+  ],
+  "clean": true,
+  "declined": [
+    {
+      "item": "coverage",
+      "kind": "analysis",
+      "reason": "These are not part of this pipeline: the Gradle build, a native image, the generation of the style sheets, the Kubernetes files and their workflow, the development container, and coverage as a check."
+    },
+    {
+      "item": "image-scan",
+      "kind": "scan",
+      "reason": "We do not want a scan in this pipeline."
+    },
+    {
+      "item": "Gradle build",
+      "reason": "Maven, through the wrapper of the repository.",
+      "section": "tests and code quality"
+    },
+    {
+      "item": "Native image",
+      "reason": "One image, named petclinic. The owner excluded a native image.",
+      "section": "containerisation"
+    },
+    {
+      "item": "Style sheet generation",
+      "reason": "The owner left the generation of the style sheets outside this pipeline.",
+      "section": "tests and code quality"
+    },
+    {
+      "item": "Kubernetes files and workflow",
+      "reason": "The owner excluded the Kubernetes files and their workflow. Nothing is deployed.",
+      "section": "delivery readiness"
+    },
+    {
+      "item": "Development container",
+      "reason": "The owner selected only the application at the root.",
+      "section": "containerisation"
+    },
+    {
+      "item": "External publication and deployment",
+      "reason": "The image stays in the disposable registry of the run, and nothing is deployed.",
+      "section": "delivery readiness"
+    },
+    {
+      "item": "Dockerfile",
+      "reason": "It is built the way the project documents it, with the image goal of its Spring Boot plugin. No Dockerfile is added.",
+      "section": "containerisation"
+    }
+  ],
+  "identity": {
+    "note": "no version: the rule is revision, and the commit is the identity",
+    "revision": "68e53d051d6701d25aca9a6ed32c193518d113f2",
+    "version": null
+  },
+  "images": [
+    {
+      "builder": "Spring Boot Maven build-image packages the Java 17 application locally with Cloud Native Buildpacks and publication disabled.",
+      "errors": [
+        "nothing was pushed: the build left no local image named 127.0.0.1:45835/petclinic:esz-68e53d051d67",
+        "no digest: nothing was pushed in this run"
+      ],
+      "index": null,
+      "manifest": null,
+      "name": "petclinic",
+      "path": ".",
+      "platform": null,
+      "pushed": null,
+      "repository": "petclinic",
+      "results": {
+        "built_from_checkout": {
+          "established": false,
+          "reason": "step \"image\" exited 1"
+        },
+        "digest_resolved": {
+          "established": false,
+          "reason": "nothing was pushed: the build left no local image named 127.0.0.1:45835/petclinic:esz-68e53d051d67"
+        },
+        "smoke_passed": {
+          "established": false,
+          "reason": "not run: no runnable manifest was resolved"
+        }
+      },
+      "smoke": {
+        "digest": null,
+        "expects": "200 with the text \"PetClinic :: a Spring Framework demonstration\"",
+        "image": "petclinic",
+        "passed": false,
+        "reason": "not run: no runnable manifest was resolved",
+        "request": "GET :8080/"
+      },
+      "step": "image"
+    }
+  ],
+  "notes": [],
+  "out_of_scope": [],
+  "record": {
+    "changed": false,
+    "errors": [],
+    "sha256": "271abc40598728166cbe2ba65c92521869e9673302bb6739c921d23fa3a63707",
+    "valid": true
+  },
+  "revision": "68e53d051d6701d25aca9a6ed32c193518d113f2",
+  "schema": "esz.result/1",
+  "steps": [
+    {
+      "command": "changes=$(git status --porcelain --untracked-files=all) && test -z \"$changes\" && \"${JAVA_HOME:+$JAVA_HOME/bin/}java\" -XshowSettings:properties -version 2>&1 | grep -E \"^[[:space:]]*java[.]specification[.]version = 17$\" && timeout -k 30s 4m ./mvnw -B -ntp clean",
+      "exit": 0,
+      "name": "prepare",
+      "seconds": 6,
+      "state": "as recorded"
+    },
+    {
+      "command": "timeout -k 30s 4m ./mvnw -B -ntp spring-javaformat:validate",
+      "exit": 0,
+      "name": "format",
+      "seconds": 2,
+      "state": "as recorded"
+    },
+    {
+      "command": "id=$(python3 -I -c \"import uuid; print(uuid.uuid4().hex)\") || exit 1; export COMPOSE_PROJECT_NAME=\"esz-$id\"; echo \"$COMPOSE_PROJECT_NAME\"; cleanup() { timeout -k 10s 60s docker compose -f docker-compose.yml -p \"$COMPOSE_PROJECT_NAME\" down --volumes || exit 1; }; trap cleanup EXIT; trap \"exit 1\" HUP INT TERM; timeout -k 30s 20m ./mvnw -B -ntp -Dspring-javaformat.validate.skip=true -DfailIfNoTests=true -DforkCount=1 -DreuseForks=true -Dsurefire.rerunFailingTestsCount=0 verify; rc=$?; mkdir -p target/esz-db || exit 1; for suite in MySqlIntegrationTests PostgresIntegrationTests; do file=\"TEST-org.springframework.samples.petclinic.$suite.xml\"; test -f \"target/surefire-reports/$file\" || continue; mv \"target/surefire-reports/$file\" \"target/esz-db/$file\" || exit 1; python3 -I -c \"import sys, xml.etree.ElementTree as ET; sys.exit(ET.parse(sys.argv[1]).find(\\\".//skipped\\\") is not None)\" \"target/esz-db/$file\" || { echo \"Missing complete execution of $suite\"; mv \"target/esz-db/$file\" \"target/esz-db/$file.incomplete\" || exit 1; }; done; exit \"$rc\"",
+      "exit": 1,
+      "name": "verify",
+      "seconds": 73,
+      "state": "as recorded"
+    },
+    {
+      "command": "test -n \"$ESZ_REGISTRY\" && test -n \"$ESZ_TAG\" && changes=$(git status --porcelain --untracked-files=all) && test -z \"$changes\" && timeout -k 30s 20m ./mvnw -B -ntp -Dspring-javaformat.validate.skip=true -DskipTests -Dspring-boot.build-image.publish=false -Dspring-boot.build-image.imagePlatform=\"$ESZ_PLATFORM\" -Dspring-boot.build-image.imageName=\"$ESZ_REGISTRY/petclinic:$ESZ_TAG\" spring-boot:build-image",
+      "exit": 1,
+      "name": "image",
+      "seconds": 2,
+      "state": "as recorded"
+    },
+    {
+      "command": "test -n \"$ESZ_IMAGE_DIGEST\" && timeout -k 30s 4m docker run --rm --network \"container:$ESZ_REGISTRY_CONTAINER\" --env SYFT_REGISTRY_INSECURE_USE_HTTP=true --env SYFT_CHECK_FOR_APP_UPDATE=false anchore/syft@sha256:1be4f32a53fdf0e20751603b88a26853044648089a017cc5cad7f5778a9fda03 scan \"registry:localhost:5000/petclinic@$ESZ_IMAGE_DIGEST\" --quiet --output spdx-json > ci-out/reports/petclinic.spdx.json",
+      "exit": 1,
+      "name": "sbom-petclinic",
+      "seconds": 0,
+      "state": "as recorded"
+    }
+  ],
+  "subject": {
+    "given": {
+      "ref": null,
+      "subject": null
+    },
+    "kind": "other",
+    "reason": "no subject was passed to the body",
+    "ref": null
+  },
+  "tags": [],
+  "verdict": {
+    "advisory": [
+      "check sbom-petclinic: failed (step \"sbom-petclinic\" exited 1; no fresh SBOM at ci-out/reports/petclinic.spdx.json)"
+    ],
+    "established": false,
+    "exit": 1,
+    "not_established": [
+      "check maven-verify: failed (step \"verify\" exited 1)",
+      "check petclinic-tests: failed (step \"verify\" exited 1; scope mysql: 1 failed: org.springframework.samples.petclinic.MySqlIntegrationTests.ownerDetails)",
+      "image petclinic, built from checkout: step \"image\" exited 1",
+      "image petclinic, digest resolved: nothing was pushed: the build left no local image named 127.0.0.1:45835/petclinic:esz-68e53d051d67",
+      "image petclinic, smoke passed: not run: no runnable manifest was resolved"
+    ]
+  },
+  "written": "2026-12-24T16:20:07+00:00"
+}
