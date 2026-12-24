@@ -1,10 +1,10 @@
-# Spring Petclinic: what came out of it so far
+# Spring Petclinic: what came out of it
 
 **The question.** Can the skills give a Java monolith with two databases a CI pipeline that ends in a tested Docker image, and can its results be trusted?
 
-**The answer so far, for Claude Code.** The pipeline was accepted and passed without an edit, on arm64 by hand and on x86-64 in GitHub Actions. It fails for a defect that only MySQL shows, and it fails when the build it knows is gone. Two limits were seen, both expected: our checker takes a test result that Gradle restored from its cache for a new one, and the pipeline does not notice that a project has moved to another build while the old one is still there.
+**The answer.** Yes, with both agents. Claude Code's pipeline was accepted and passed without an edit, on arm64 by hand and on x86-64 in GitHub Actions. It fails for a defect that only MySQL shows, and it fails when the build it knows is gone. Codex's pipeline needed one correction, and with it passed its first run on arm64, with the same 84 test cases and outcomes. Without the correction it would have been green on a tag without any check.
 
-The same choices with Codex are not done yet. This page is completed with them.
+Two limits were seen, both expected: our checker takes a test result that Gradle restored from its cache for a new one, and the pipeline does not notice that a project has moved to another build while the old one is still there.
 
 ## What was done
 
@@ -16,6 +16,9 @@ The same choices with Codex are not done yet. This page is completed with them.
 | One pull request in GitHub Actions, on x86-64 | Passed at the first attempt, `ci/verify` took 272 seconds. The same 84 test cases with the same outcomes | [`run.md`](claude-code/github/run.md) |
 | A replay, one defect, the move to Gradle | Below | [`planted/`](planted/) |
 | A cached test result | Below, by hand | [`planted/gradle/`](planted/gradle/) |
+| The same choices with Codex | A proposal and a diff, 458 seconds, 2.63 USD, accepted with one correction. Its first run: exit 0 after 165 seconds | [`record.md`](codex/record.md) |
+
+Everything below the table is about Claude Code's pipeline, unless it names Codex.
 
 ## The accepted pipeline, clean and with something planted
 
@@ -72,7 +75,7 @@ Since version 0.1.7 the command of the skill gives Java the home of the trial to
 
 ## Corrections, time and cost
 
-- **Corrections of the generated pipeline: none.** The two [weaknesses](claude-code/record.md#weaknesses-found-by-the-review) that the review found are still there. None of these runs touched them.
+- **Corrections of the generated pipelines:** none for Claude Code, [one for Codex](codex/record.md#the-correction). The two [weaknesses](claude-code/record.md#weaknesses-found-by-the-review) that the review found in Claude Code's are still there. None of these runs touched them.
 - **This part needed no session of an agent under test.** The runs of the two tables took under eight minutes, and four more builds of the image about two.
 - **Not in these figures:** the agent that ran the trial, the independent reviews by a second model, and the owner's time.
 
@@ -84,7 +87,7 @@ To repeat a planted run, apply its `plant.diff` to a fresh clone of the accepted
 
 ## Limits
 
-- One project, one agent, one generation, and each case once. The planted cases ran on arm64 only.
+- One project, one generation for each agent, and each case once. The planted cases ran on arm64 only, and only on Claude Code's pipeline. Codex's ran once, by hand, and not in GitHub Actions.
 - We made the plants, and we knew the checker when we made them.
 - Not tried on this pipeline: a formatter violation, tests that are removed or skipped, an old Maven report, a swapped image. Datasette's pages show some of these for [other pipelines](../datasette/planted.md).
 - That a restored report counts as new was shown for Gradle. Other tools with such a cache, Bazel or a cache extension of Maven, were not tried.
