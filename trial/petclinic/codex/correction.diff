@@ -1,0 +1,18 @@
+--- a/ci/verify
++++ b/ci/verify
+@@ -6,15 +6,6 @@
+ set -u
+ cd "$(dirname "$0")/.." || exit 2
+ . ci/esz/lib.sh
+-# The stock trigger also starts jobs for tags and PRs targeting other branches.
+-case "${ESZ_SUBJECT:-}" in
+-  tag) echo "ESZ excludes tag pushes"; exit 0 ;;
+-  pull-request)
+-    if [ "${GITHUB_BASE_REF:-main}" != main ]; then
+-      echo "ESZ only verifies pull requests into main"
+-      exit 0
+-    fi ;;
+-esac
+ esz_begin
+ 
+ esz_step prepare 'changes=$(git status --porcelain --untracked-files=all) && test -z "$changes" && "${JAVA_HOME:+$JAVA_HOME/bin/}java" -XshowSettings:properties -version 2>&1 | grep -E "^[[:space:]]*java[.]specification[.]version = 17$" && timeout -k 30s 4m ./mvnw -B -ntp clean'
