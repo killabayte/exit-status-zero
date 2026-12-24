@@ -1,0 +1,13 @@
+diff --git a/packages/math/src/range.ts b/packages/math/src/range.ts
+index b8d3cd50c..af37826ff 100644
+--- a/packages/math/src/range.ts
++++ b/packages/math/src/range.ts
+@@ -59,7 +59,7 @@ export const rangeIntersection = (
+   const rangeStart = Math.max(a0, b0);
+   const rangeEnd = Math.min(a1, b1);
+ 
+-  if (rangeStart <= rangeEnd) {
++  if (rangeStart < rangeEnd) {
+     return [rangeStart, rangeEnd] as InclusiveRange;
+   }
+ 

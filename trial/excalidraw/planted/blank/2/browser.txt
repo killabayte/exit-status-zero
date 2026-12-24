@@ -1,0 +1,14 @@
+application container e516314d4c10fdeaa193d0e1d9543c0812340c120e443b4dd0605d04872707be from 127.0.0.1:49501/excalidraw@sha256:01fbd8925f12a5bc1607fb1f18e29733cabf757da5e056e9c9fc2a3890e07cfb
+browser from mcr.microsoft.com/playwright@sha256:6446946a1d9fd62d9ae501312a2d76a43ee688542b21622056a372959b65d63d
+page error: Minified React error #299; visit https://react.dev/errors/299 for the full message or use the non-minified dev environment for full errors and additional helpful warnings.
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+locator.waitFor: Timeout 119513ms exceeded.
+Call log:
+  - waiting for locator('.welcome-screen-center') to be visible
+    at drawOnTheBoard (/work/ci/image-browser-test.mjs:84:48)
+    at async file:///work/ci/image-browser-test.mjs:136:18 {
+  name: 'TimeoutError'
+}
+Node.js v24.13.0

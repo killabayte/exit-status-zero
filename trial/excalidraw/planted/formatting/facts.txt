@@ -1,0 +1,15 @@
+revision 00e4430240846ce391bd49cfd2851403e57f29b7 tree 24f54b5437e9b69c9e89aae6846046af129a34d8
+changed, untracked or ignored files before: 0
+start 2026-12-24T09:48:15Z
+end 2026-12-24T09:54:06Z
+exit of ci/verify 1
+seconds 351
+changed or untracked files after: 0
+step install exit 0, 16 s
+step format exit 1, 5 s
+step lint exit 0, 78 s
+step typecheck exit 0, 23 s
+step tests exit 0, 171 s
+step build exit 0, 48 s
+step browser exit 0, 2 s
+step sbom-excalidraw exit 0, 2 s

@@ -1,0 +1,11 @@
+diff --git a/.eslintignore b/.eslintignore
+index 0941aa9ab..6197d2179 100644
+--- a/.eslintignore
++++ b/.eslintignore
+@@ -10,6 +10,3 @@ examples/**/public
+ dev-dist
+ coverage
+ worktree-*/
+-/ci/esz/
+-/ci-out/
+-/.github/workflows/esz-ci.yml

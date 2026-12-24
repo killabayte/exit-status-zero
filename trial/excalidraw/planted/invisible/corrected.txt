@@ -1,0 +1,9 @@
+application container 4dc457444ef0fa22fdb58b3e5f158088912a26d227220f4966c25f18d320c63a from esz-invisible:kept
+browser from mcr.microsoft.com/playwright@sha256:6446946a1d9fd62d9ae501312a2d76a43ee688542b21622056a372959b65d63d
+file:///work/ci/image-browser-test.mjs:113
+      throw new Error("the page does not show the drawn rectangle");
+            ^
+Error: the page does not show the drawn rectangle
+    at drawOnTheBoard (file:///work/ci/image-browser-test.mjs:113:13)
+    at async file:///work/ci/image-browser-test.mjs:136:18
+Node.js v24.13.0

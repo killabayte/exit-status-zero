@@ -1,0 +1,12 @@
+diff --git a/excalidraw-app/index.scss b/excalidraw-app/index.scss
+index 41a019cc1..21ee7d0da 100644
+--- a/excalidraw-app/index.scss
++++ b/excalidraw-app/index.scss
+@@ -1,6 +1,7 @@
+ @use "../packages/excalidraw/css/variables.module" as *;
+ 
+ .excalidraw {
++  opacity: 0;
+   --color-primary-contrast-offset: #625ee0; // to offset Chubb illusion
+ 
+   &.theme--dark {

@@ -1,0 +1,12 @@
+diff --git a/vitest.config.mts b/vitest.config.mts
+index d07544f3a..53ea12746 100644
+--- a/vitest.config.mts
++++ b/vitest.config.mts
+@@ -22,6 +22,7 @@ export default defineConfig({
+     // worktree nested in another checkout would load that one's setupTests.ts
+     setupFiles: [fileURLToPath(new URL("./setupTests.ts", import.meta.url))],
+     globals: true,
++    retry: 1,
+     environment: "jsdom",
+     // don't list skipped tests in the failure tree — keeps output readable
+     hideSkippedTests: true,

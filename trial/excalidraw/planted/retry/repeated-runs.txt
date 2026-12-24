@@ -1,0 +1,5 @@
+3388 tests, 3388 of them may run more than once
+excalidraw-app/tests/LanguageList.test.tsx: Test LanguageList > rerenders UI on language change
+excalidraw-app/tests/MobileMenu.test.tsx: Test MobileMenu > should set editor interface correctly
+excalidraw-app/tests/MobileMenu.test.tsx: Test MobileMenu > should initialize with welcome screen and hide once user interacts
+[and 3385 more]

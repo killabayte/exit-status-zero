@@ -1,0 +1,15 @@
+without the exceptions:
+$ pnpm prettier --list-different
+$ prettier "**/*.{css,scss,json,md,html,yml}" --ignore-path=.eslintignore --list-different
+.github/workflows/esz-ci.yml
+ci-out/result.json
+ci/esz/accepted.schema.json
+ci/esz/project.schema.json
+ci/esz/result.schema.json
+[ELIFECYCLE] Command failed with exit code 1.
+[ELIFECYCLE] Command failed with exit code 1.
+exit 1
+with the exceptions:
+$ pnpm prettier --list-different
+$ prettier "**/*.{css,scss,json,md,html,yml}" --ignore-path=.eslintignore --list-different
+exit 0
