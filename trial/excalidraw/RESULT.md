@@ -1,12 +1,12 @@
-# Excalidraw: what came out of it so far
+# Excalidraw: what came out of it
 
 **The question.** Can the skills give a React front end a CI pipeline that ends in a tested Docker image, and does that pipeline notice when the page is broken although the server answers?
 
-**The answer so far.** Yes, with both agents, after one correction each. Claude Code's pipeline passed its first run. It stopped each of the five failures that were planted, a page that stays blank among them, which the smoke test alone lets through. The correction was needed: on a page that nobody can see, the check as the agent wrote it passes. One thing disturbs it: in 2 of 9 runs on our machine some of Excalidraw's own tests failed as well, and did not fail when the same revision ran again. The cause is not known.
+**The answer.** Yes, with both agents, after one correction each. Claude Code's pipeline passed its first run. It stopped each of the five failures that were planted, a page that stays blank among them, which the smoke test alone lets through. The correction was needed: on a page that nobody can see, the check as the agent wrote it passes. One thing disturbs it: in 2 of 9 runs on our machine some of Excalidraw's own tests failed as well, and did not fail when the same revision ran again. The cause is not known.
 
 Codex's pipeline passed its first run too, with the same 3388 test cases and outcomes, and its browser check stops a blank and an invisible page as generated. Its correction was another one: without it, the pipeline would have been green on a tag without any check.
 
-GitHub Actions is not done yet. This page is completed with it.
+Both accepted pipelines then passed in GitHub Actions at the first attempt, on x86-64.
 
 ## What was done
 
@@ -17,6 +17,7 @@ GitHub Actions is not done yet. This page is completed with it.
 | The first run | Exit 0 after 360 seconds on an empty machine | [`run.md`](claude-code/first-run/run.md) |
 | A replay and five planted failures | Below | [`planted/`](planted/) |
 | The same choices with Codex | A proposal and a diff, 567 seconds, 3.02 USD, accepted with one correction. Its first run: exit 0 after 438 seconds. Two broken pages, both stopped | [`record.md`](codex/record.md) |
+| One pull request for each pipeline in GitHub Actions, on x86-64 | Both passed at the first attempt, `ci/verify` took 16 and 13 minutes. The same 3388 test cases with the same outcomes | [`github.md`](github.md) |
 
 Everything below the table is about Claude Code's pipeline, unless it names Codex.
 
@@ -43,7 +44,7 @@ The plan was one run for each plant. In two of the runs other tests failed too, 
 
 Five of the six say "still loading". They wait in a helper of the project for the board to be ready, and that helper gives up after one second. The sixth compares numbers that are counted up within its file, and came after one of the five.
 
-- **How often:** in 2 of the 9 runs of the whole suite, the first run included. In the project's own workflow 99 of the last 100 runs on `master` passed, read on 2026-12-24. The one that failed did so in another place.
+- **How often:** in 2 of the 9 runs of the whole suite on our machine, the first run included, and in neither of the two runs on GitHub. In the project's own workflow 99 of the last 100 runs on `master` passed, read on 2026-12-24. The one that failed did so in another place.
 - **Why:** not established. The virtual machine shared a laptop with other work, and one second may be too little on a busy machine. A race in the application or in the tests would look the same. Neither was examined, and a second run that passes excludes neither.
 - **What it means.** The pipeline does what the owner asked: a test that passes only when it is repeated does not count as passed. So it can also stop a change that is not at fault. If the machine is the cause, a longer wait in the project's helper or a quieter machine may help. Retries would only hide such failures, whatever their cause.
 
@@ -73,7 +74,7 @@ To repeat a planted run, apply its `plant.diff` to a fresh clone of the accepted
 
 ## Limits
 
-- One project, one generation for each agent. Four of Claude Code's runs were made once, two twice, all on arm64. Codex's pipeline ran once in full.
+- One project, one generation for each agent. Four of Claude Code's runs were made once, two twice, all on arm64. Codex's pipeline ran once in full there. On GitHub each ran once, clean.
 - We made the plants, and we knew the checks when we made them.
 - **That the browser saw the image of the run is read by a person** from the log and from Docker's events (#45). The checker does not establish it.
 - **A suite that shrinks is not noticed.** The checker asks for one case that ran. If part of the tests were excluded, the run would stay green. The number of 3388 was compared by us and not by the pipeline.

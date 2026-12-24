@@ -1,0 +1,328 @@
+{
+  "baseline": {
+    "changed": [
+      {
+        "group": "inputs",
+        "path": ".github/workflows/lint.yml",
+        "state": "missing"
+      },
+      {
+        "group": "inputs",
+        "path": ".github/workflows/test.yml",
+        "state": "missing"
+      }
+    ],
+    "problems": [],
+    "state": "present"
+  },
+  "changed_paths": 0,
+  "checker": "0.1.7",
+  "checks": [
+    {
+      "kind": "analysis",
+      "mode": "mandatory",
+      "name": "dependencies",
+      "outcome": "established",
+      "reasons": [],
+      "reports": [],
+      "step": "install"
+    },
+    {
+      "kind": "analysis",
+      "mode": "mandatory",
+      "name": "formatter",
+      "outcome": "established",
+      "reasons": [],
+      "reports": [],
+      "step": "format"
+    },
+    {
+      "kind": "analysis",
+      "mode": "mandatory",
+      "name": "eslint",
+      "outcome": "established",
+      "reasons": [],
+      "reports": [],
+      "step": "lint"
+    },
+    {
+      "kind": "analysis",
+      "mode": "mandatory",
+      "name": "type-check",
+      "outcome": "established",
+      "reasons": [],
+      "reports": [],
+      "step": "typecheck"
+    },
+    {
+      "kind": "test",
+      "mode": "mandatory",
+      "name": "tests",
+      "outcome": "established",
+      "reasons": [],
+      "scopes": [
+        {
+          "cases": {
+            "executed": 3320,
+            "failed": 0,
+            "flaky": 0,
+            "skipped": 48
+          },
+          "failed_cases": [],
+          "flaky_cases": [],
+          "name": "full-suite",
+          "outcome": "established",
+          "reasons": [],
+          "reports": [
+            {
+              "path": "ci-out/reports/vitest/junit.xml",
+              "sha256": "015e242ae26548a6a35322a4f8324677708c278c96e32d865ff6c9c41c76f92d",
+              "state": "fresh"
+            }
+          ]
+        }
+      ],
+      "step": "tests"
+    },
+    {
+      "kind": "analysis",
+      "mode": "mandatory",
+      "name": "no-repeated-runs",
+      "outcome": "established",
+      "reasons": [],
+      "reports": [
+        {
+          "path": "ci-out/reports/vitest/repeated-runs.txt",
+          "sha256": "a34ac4955fbec88d152ab59ea8bfa94fae828d4c10095894347e6224ad29ee5a",
+          "state": "fresh"
+        }
+      ],
+      "step": "tests"
+    },
+    {
+      "kind": "analysis",
+      "mode": "mandatory",
+      "name": "board-in-browser",
+      "outcome": "established",
+      "reasons": [],
+      "reports": [
+        {
+          "path": "ci-out/reports/browser/board.png",
+          "sha256": "c239f4ec812c91042cf695efdf06724129956eb77df3ba57bf64da9a9c9cdbbf",
+          "state": "fresh"
+        }
+      ],
+      "step": "browser"
+    },
+    {
+      "format": "spdx",
+      "image": "excalidraw",
+      "kind": "sbom",
+      "mode": "advisory",
+      "name": "sbom-excalidraw",
+      "names": [
+        "sha256:6d465c22b33dec18c24bb64a17852ecb6d76abb7906078fda6b0c8bd5bbb2eb1"
+      ],
+      "outcome": "established",
+      "reasons": [],
+      "reports": [
+        {
+          "path": "ci-out/reports/excalidraw.spdx.json",
+          "sha256": "e27354fd0f7724499873b4f27363eaf1c30039edb42e09b776d3db14724df623",
+          "state": "fresh"
+        }
+      ],
+      "scope": "final-image",
+      "step": "sbom-excalidraw",
+      "subject": "sha256:6d465c22b33dec18c24bb64a17852ecb6d76abb7906078fda6b0c8bd5bbb2eb1"
+    }
+  ],
+  "clean": true,
+  "declined": [
+    {
+      "item": "coverage",
+      "kind": "analysis",
+      "reason": "Off here. The project's own workflows go on measuring them."
+    },
+    {
+      "item": "bundle-size",
+      "kind": "analysis",
+      "reason": "Off here. The project's own workflows go on measuring them."
+    },
+    {
+      "item": "image-scan",
+      "kind": "scan",
+      "reason": "We do not want a scan in this pipeline."
+    },
+    {
+      "item": "release lines, the branch release and the tags",
+      "reason": "There are no release lines in this pipeline. The branch release and the tags stay outside.",
+      "section": "flow"
+    },
+    {
+      "item": "a change to the Dockerfile",
+      "reason": "It is built with the project's own Dockerfile, unchanged.",
+      "section": "containerisation"
+    }
+  ],
+  "identity": {
+    "note": "no version: the rule is revision, and the commit is the identity",
+    "revision": "36b14a84c6b20012bb97144807cc0d788ea93b9c",
+    "version": null
+  },
+  "images": [
+    {
+      "builder": "the project's own Dockerfile, unchanged",
+      "errors": [],
+      "index": "sha256:409ca178b9ced2252bfcb41a8419c4a938a5c440d1b703e132a3b942413d3102",
+      "manifest": "sha256:6d465c22b33dec18c24bb64a17852ecb6d76abb7906078fda6b0c8bd5bbb2eb1",
+      "name": "excalidraw",
+      "path": ".",
+      "platform": "linux/amd64",
+      "pushed": "sha256:409ca178b9ced2252bfcb41a8419c4a938a5c440d1b703e132a3b942413d3102",
+      "repository": "excalidraw",
+      "results": {
+        "built_from_checkout": {
+          "established": true,
+          "reason": "step \"build\" ran the accepted command in this checkout, exited 0 and left the image that esz_image_push pushed as sha256:409ca178b9ced2252bfcb41a8419c4a938a5c440d1b703e132a3b942413d3102"
+        },
+        "digest_resolved": {
+          "established": true,
+          "reason": "the registry of this run returned sha256:6d465c22b33dec18c24bb64a17852ecb6d76abb7906078fda6b0c8bd5bbb2eb1"
+        },
+        "smoke_passed": {
+          "established": true,
+          "reason": "GET :80/ answered 200 with the text \"<title>Excalidraw Whiteboard</title>\" from sha256:6d465c22b33dec18c24bb64a17852ecb6d76abb7906078fda6b0c8bd5bbb2eb1"
+        }
+      },
+      "smoke": {
+        "attempts": 2,
+        "body_sha256": "9f80f2132d109ce4968b27186f715f6e59c30214cdb332b18b391893a13f9ec3",
+        "body_start": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"/><title>Excalidraw Whiteboard</title><meta name=\"viewport\" content=\"width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewp",
+        "digest": "sha256:6d465c22b33dec18c24bb64a17852ecb6d76abb7906078fda6b0c8bd5bbb2eb1",
+        "expects": "200 with the text \"<title>Excalidraw Whiteboard</title>\"",
+        "image": "excalidraw",
+        "passed": true,
+        "reason": "GET :80/ answered 200 with the text \"<title>Excalidraw Whiteboard</title>\" from sha256:6d465c22b33dec18c24bb64a17852ecb6d76abb7906078fda6b0c8bd5bbb2eb1",
+        "request": "GET :80/",
+        "seconds": 1,
+        "status": 200
+      },
+      "step": "build"
+    }
+  ],
+  "notes": [],
+  "out_of_scope": [
+    {
+      "reason": "These are not part of this pipeline.",
+      "unit": "the npm packages and their release"
+    },
+    {
+      "reason": "These are not part of this pipeline.",
+      "unit": "the examples"
+    },
+    {
+      "reason": "These are not part of this pipeline.",
+      "unit": "the documentation site"
+    },
+    {
+      "reason": "These are not part of this pipeline.",
+      "unit": "the performance figures"
+    },
+    {
+      "reason": "These are not part of this pipeline.",
+      "unit": "the translations"
+    },
+    {
+      "reason": "These are not part of this pipeline.",
+      "unit": "Docker Compose"
+    },
+    {
+      "reason": "These are not part of this pipeline.",
+      "unit": "Firebase"
+    }
+  ],
+  "record": {
+    "changed": false,
+    "errors": [],
+    "sha256": "1b23709d48f3ad80a8a18693421b814cd126bc9ea0068f4554df4137d597bdf1",
+    "valid": true
+  },
+  "revision": "36b14a84c6b20012bb97144807cc0d788ea93b9c",
+  "schema": "esz.result/1",
+  "steps": [
+    {
+      "command": "node --version | grep -q \"^v22[.]\" || { echo \"Node 22 is needed, and this is $(node --version)\"; exit 1; }; COREPACK_ENABLE_DOWNLOAD_PROMPT=0 CI=true pnpm install --frozen-lockfile",
+      "exit": 0,
+      "name": "install",
+      "seconds": 32,
+      "state": "as recorded"
+    },
+    {
+      "command": "pnpm test:other",
+      "exit": 0,
+      "name": "format",
+      "seconds": 6,
+      "state": "as recorded"
+    },
+    {
+      "command": "pnpm test:code",
+      "exit": 0,
+      "name": "lint",
+      "seconds": 103,
+      "state": "as recorded"
+    },
+    {
+      "command": "pnpm test:typecheck",
+      "exit": 0,
+      "name": "typecheck",
+      "seconds": 29,
+      "state": "as recorded"
+    },
+    {
+      "command": "CI=true pnpm test:app run --reporter=default --reporter=junit --reporter=./ci/repeated-runs-test.mjs --outputFile.junit=ci-out/reports/vitest/junit.xml",
+      "exit": 0,
+      "name": "tests",
+      "seconds": 633,
+      "state": "as recorded"
+    },
+    {
+      "command": "docker build --tag \"$ESZ_REGISTRY/excalidraw:$ESZ_TAG\" .",
+      "exit": 0,
+      "name": "build",
+      "seconds": 112,
+      "state": "as recorded"
+    },
+    {
+      "command": "sh ci/image-browser-test.sh \"$ESZ_REGISTRY/excalidraw@$ESZ_IMAGE_DIGEST\"",
+      "exit": 0,
+      "name": "browser",
+      "seconds": 26,
+      "state": "as recorded"
+    },
+    {
+      "command": "docker run --rm --network \"container:$ESZ_REGISTRY_CONTAINER\" --env SYFT_REGISTRY_INSECURE_USE_HTTP=true --env SYFT_CHECK_FOR_APP_UPDATE=false anchore/syft@sha256:1be4f32a53fdf0e20751603b88a26853044648089a017cc5cad7f5778a9fda03 scan \"registry:localhost:5000/excalidraw@$ESZ_IMAGE_DIGEST\" --quiet --output spdx-json > ci-out/reports/excalidraw.spdx.json",
+      "exit": 0,
+      "name": "sbom-excalidraw",
+      "seconds": 4,
+      "state": "as recorded"
+    }
+  ],
+  "subject": {
+    "given": {
+      "ref": "refs/remotes/pull/1/merge",
+      "subject": "pull-request"
+    },
+    "kind": "pull-request",
+    "reason": "Git confirms that refs/remotes/pull/1/merge points at the checked-out commit",
+    "ref": "refs/remotes/pull/1/merge"
+  },
+  "tags": [],
+  "verdict": {
+    "advisory": [],
+    "established": true,
+    "exit": 0,
+    "not_established": []
+  },
+  "written": "2026-12-24T12:32:51+00:00"
+}
