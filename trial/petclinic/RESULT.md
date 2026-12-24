@@ -16,7 +16,7 @@ Two limits were seen, both expected: our checker takes a test result that Gradle
 | One pull request in GitHub Actions, on x86-64 | Passed at the first attempt, `ci/verify` took 272 seconds. The same 84 test cases with the same outcomes | [`run.md`](claude-code/github/run.md) |
 | A replay, one defect, the move to Gradle | Below | [`planted/`](planted/) |
 | A cached test result | Below, by hand | [`planted/gradle/`](planted/gradle/) |
-| The same choices with Codex | A proposal and a diff, 458 seconds, 2.63 USD, accepted with one correction. Its first run: exit 0 after 165 seconds | [`record.md`](codex/record.md) |
+| The same choices with Codex | A proposal and a diff, 458 seconds, 2.63 USD, accepted with one correction. Its first run: exit 0 after 165 seconds. Later a clean replay and the MySQL defect, which it reports | [`record.md`](codex/record.md) |
 
 Everything below the table is about Claude Code's pipeline, unless it names Codex.
 
@@ -87,7 +87,7 @@ To repeat a planted run, apply its `plant.diff` to a fresh clone of the accepted
 
 ## Limits
 
-- One project, one generation for each agent, and each case once. The planted cases ran on arm64 only, and only on Claude Code's pipeline. Codex's ran once, by hand, and not in GitHub Actions.
+- One project, one generation for each agent, and each case once. The planted cases ran on arm64 only. Codex's pipeline met [one of them](codex/record.md#a-clean-replay-and-one-planted-failure), the MySQL defect, and did not run in GitHub Actions.
 - We made the plants, and we knew the checker when we made them.
 - Not tried on this pipeline: a formatter violation, tests that are removed or skipped, an old Maven report, a swapped image. Datasette's pages show some of these for [other pipelines](../datasette/planted.md).
 - That a restored report counts as new was shown for Gradle. Other tools with such a cache, Bazel or a cache extension of Maven, were not tried.

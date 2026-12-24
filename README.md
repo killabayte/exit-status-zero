@@ -6,7 +6,7 @@ Exit Status Zero coordinates a change from one issue to an approved Git source b
 
 **Status · Go pilot.** One binary contains the workflow engine, CLI, process runner and local inspection server. SQLite works offline. PostgreSQL enables a shared ledger. GitHub Actions runs this repository's tests. The product works with local Git and has no mandatory forge, hosted CI system or model account.
 
-**CI skills.** Separate from the pilot, seven skills let a coding agent study a repository once and propose a CI pipeline that then runs without a model. [Install and use them](skills/README.md).
+**CI skills.** Separate from the pilot, seven skills let a coding agent study a repository once and propose a CI pipeline that then runs without a model. [Install and use them](skills/README.md), or read [what the trial on four projects showed](docs/TRIAL.md).
 
 ## Start with the offline demo
 
@@ -75,6 +75,7 @@ Use only trusted repositories, checks and adapters. A detached worktree and proc
 | [Architecture decisions](docs/ADR.md) | Current and superseded choices |
 | [Technical specification](docs/SPEC.md) | Commands, JSON protocol, HTTP API and failure semantics |
 | [Evaluation plan](docs/EVALUATION.md) | Reproducible comparisons, workload and chart definitions |
+| [Trial of the CI skills](docs/TRIAL.md) | Four projects with two agents, and why an executor of our own is not recommended |
 | [Delivery backlog](docs/BACKLOG.md) | Milestones, dependencies and acceptance tests |
 
 ## License
