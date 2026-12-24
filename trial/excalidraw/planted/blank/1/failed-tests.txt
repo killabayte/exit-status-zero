@@ -1,0 +1,7 @@
+packages/excalidraw/actions/actionDuplicateSelection.test.tsx
+  actionDuplicateSelection > duplicating an ellipse's wedge > stacks the copy as the pie's next slice
+  1.170582785 s: still loading
+
+packages/excalidraw/tests/dragCreate.test.tsx
+  Test dragCreate > add element to the scene when pointer dragging long enough > rectangle
+  1.393602605 s: still loading

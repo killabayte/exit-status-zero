@@ -1,0 +1,19 @@
+packages/excalidraw/tests/excalidraw.test.tsx
+  <Excalidraw/> > Test theme prop > should show theme mode toggle when `UIOptions.canvasActions.toggleTheme` is true
+  1.467444289 s: still loading
+
+packages/excalidraw/tests/excalidraw.test.tsx
+  <Excalidraw/> > <MainMenu/> > should render main menu with host menu items if passed from host
+  0.085709184 s: Snapshot `<Excalidraw/> > <MainMenu/> > should render main menu with host menu items if passed from host 1` mismatched
+
+packages/excalidraw/tests/minimap.test.tsx
+  minimap > has the theme applied by the time its change is notified (for the colors to be read)
+  2.150988886 s: still loading
+
+packages/excalidraw/tests/wheel.test.tsx
+  wheel navigation > pans on plain wheel, horizontally with shift, and zooms on ctrl/cmd+wheel
+  2.400165168 s: still loading
+
+packages/math/tests/range.test.ts
+  range intersection > should intersect at the edge
+  0.00366726 s: expected null to deeply equal [ 4, 4 ]
