@@ -1,0 +1,17 @@
+Browser target 127.0.0.1:48851/excalidraw@sha256:4335bbcb756f3d270fd4af87dabcdddcca55f5c74d128d5c6ad91bccf6967ab3, container fb4f23fb679be411fed9fb8f28a068791ace7a06a59a5e528dab3f8e5d9e83be
+New dark pixel fractions (top, bottom, left, right, interior) [ 0, 0, 0, 0, 0 ]
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The rendered screenshot does not show the drawn rectangle
+    at file:///work/board.mjs:126:3 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.13.0

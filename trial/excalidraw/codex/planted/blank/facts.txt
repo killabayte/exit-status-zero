@@ -1,0 +1,15 @@
+revision a472b75124ebc100586faef7862373852aa2b0de tree 19fd921b2345fc2fe66c50993c76c6b42bf8026d
+changed, untracked or ignored files before: 0
+images before: 9, volumes before: 2
+load before: 2.78 2.50 1.39
+start 2026-12-24T11:29:37Z
+end 2026-12-24T11:32:25Z
+exit of ci/verify 1
+seconds 168
+changed or untracked files after: 0
+least memory available, MiB: 3165
+most disk used, MiB: 22221
+volumes after: 2, containers after: 0, networks after: 3
+step install exit 0, 18 s
+step build exit 0, 54 s
+step browser exit 1, 91 s

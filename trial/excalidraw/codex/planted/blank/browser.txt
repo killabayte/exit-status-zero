@@ -1,0 +1,5 @@
+Browser target 127.0.0.1:36807/excalidraw@sha256:2e2f208c67c69c89a641cccb01a422da1a50576804b72a028873f2dfafd9d15e, container 50c2f9bff0bfc1ecda3c4cfe366d36d23952061ce591a17a31f76207489ead44
+Error: Minified React error #299; visit https://react.dev/errors/299 for the full message or use the non-minified dev environment for full errors and additional helpful warnings.
+    at t6.createRoot (http://127.0.0.1/assets/index-TGf6fFP9.js:50:32620)
+    at http://127.0.0.1/assets/index-TGf6fFP9.js:290:15085
+Board deadline exceeded (90 s)

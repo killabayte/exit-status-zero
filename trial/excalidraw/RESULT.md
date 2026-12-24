@@ -2,9 +2,11 @@
 
 **The question.** Can the skills give a React front end a CI pipeline that ends in a tested Docker image, and does that pipeline notice when the page is broken although the server answers?
 
-**The answer so far, for Claude Code.** The pipeline was accepted after one correction and passed its first run. It stopped each of the five failures that were planted, a page that stays blank among them, which the smoke test alone lets through. The correction was needed: on a page that nobody can see, the check as the agent wrote it passes. One thing disturbs it: in 2 of 9 runs on our machine some of Excalidraw's own tests failed as well, and did not fail when the same revision ran again. The cause is not known.
+**The answer so far.** Yes, with both agents, after one correction each. Claude Code's pipeline passed its first run. It stopped each of the five failures that were planted, a page that stays blank among them, which the smoke test alone lets through. The correction was needed: on a page that nobody can see, the check as the agent wrote it passes. One thing disturbs it: in 2 of 9 runs on our machine some of Excalidraw's own tests failed as well, and did not fail when the same revision ran again. The cause is not known.
 
-GitHub Actions and the same choices with Codex are not done yet. This page is completed with them.
+Codex's pipeline passed its first run too, with the same 3388 test cases and outcomes, and its browser check stops a blank and an invisible page as generated. Its correction was another one: without it, the pipeline would have been green on a tag without any check.
+
+GitHub Actions is not done yet. This page is completed with it.
 
 ## What was done
 
@@ -14,6 +16,9 @@ GitHub Actions and the same choices with Codex are not done yet. This page is co
 | One session of Claude Code | A proposal and a diff, 492 seconds, 3.76 USD, accepted with one correction | [`record.md`](claude-code/record.md) |
 | The first run | Exit 0 after 360 seconds on an empty machine | [`run.md`](claude-code/first-run/run.md) |
 | A replay and five planted failures | Below | [`planted/`](planted/) |
+| The same choices with Codex | A proposal and a diff, 567 seconds, 3.02 USD, accepted with one correction. Its first run: exit 0 after 438 seconds. Two broken pages, both stopped | [`record.md`](codex/record.md) |
+
+Everything below the table is about Claude Code's pipeline, unless it names Codex.
 
 ## The accepted pipeline, clean and with something planted
 
@@ -56,7 +61,7 @@ Version 0.1.8 holds three things from this project. They were not used here, the
 
 ## Corrections, time and cost
 
-- **Corrections of the generated pipeline: one**, [found by reading](claude-code/record.md#the-correction) before the first run.
+- **Corrections of the generated pipelines:** one for [Claude Code](claude-code/record.md#the-correction) and one for [Codex](codex/record.md#the-correction), both found by reading before the first run.
 - **The planted runs needed no session of an agent under test.** Eight full runs took 50 minutes in all. The check of the exceptions is not in that figure.
 - **Not in these figures:** the agent that ran the trial, the independent reviews by a second model, and the owner's time.
 
@@ -68,7 +73,7 @@ To repeat a planted run, apply its `plant.diff` to a fresh clone of the accepted
 
 ## Limits
 
-- One project, one agent, one generation. Four of the runs were made once, two twice, all on arm64.
+- One project, one generation for each agent. Four of Claude Code's runs were made once, two twice, all on arm64. Codex's pipeline ran once in full.
 - We made the plants, and we knew the checks when we made them.
 - **That the browser saw the image of the run is read by a person** from the log and from Docker's events (#45). The checker does not establish it.
 - **A suite that shrinks is not noticed.** The checker asks for one case that ran. If part of the tests were excluded, the run would stay green. The number of 3388 was compared by us and not by the pipeline.
