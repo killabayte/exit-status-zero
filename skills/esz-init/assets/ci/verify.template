@@ -1,8 +1,9 @@
 #!/bin/sh
-# ESZ assets 0.1.8 - the body of the pipeline. Run it anywhere with: ci/verify
+# ESZ assets 0.1.9 - the body of the pipeline. Run it anywhere with: ci/verify
 # One named step per producer. The text of every command stands here and in
 # .esz/project.json, and the two change together: a run reports a difference.
 # A failed step does not stop the body, so that the checker judges every run.
+# Exit 0 means that every mandatory result is established. Only esz_finish may give it.
 set -u
 cd "$(dirname "$0")/.." || exit 2
 . ci/esz/lib.sh

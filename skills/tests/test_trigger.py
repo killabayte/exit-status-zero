@@ -46,6 +46,12 @@ class Rendering(unittest.TestCase):
         on = self.text.split("\non:\n", 1)[1].split("\n\n", 1)[0]
         self.assertEqual(on, "  pull_request:\n  push:\n    branches:\n      - 'main'\n    tags:\n      - '**'")
 
+    def test_it_does_not_start_on_tags_when_no_tag_can_bind_a_version(self):
+        text, _ = render(record(version={"rule": "revision"}))
+        on = text.split("\non:\n", 1)[1].split("\n\n", 1)[0]
+        self.assertEqual(on, "  pull_request:\n  push:\n    branches:\n      - 'main'")
+        self.assertEqual(self.text.replace("    tags:\n      - '**'\n", ""), text)  # and nothing else differs
+
     def test_it_sets_up_the_toolchain_the_record_names_and_no_other(self):
         self.assertEqual(self.gaps, [])
         self.assertIn("uses: actions/setup-python@", self.text)
@@ -74,9 +80,9 @@ class Rendering(unittest.TestCase):
     def test_the_only_commands_are_the_body_and_the_summary(self):
         scripts = [script_of(step) for step in self.steps if "        run: |" in step]
         self.assertEqual(len(scripts), 2)
-        self.assertEqual(scripts[0].splitlines()[-1], "ci/verify")
         self.assertEqual([line for line in scripts[0].splitlines() if not line.startswith((" ", "case", "esac"))],
-                         ["export ESZ_SUBJECT ESZ_REF", "ci/verify"])
+                         ["export ESZ_SUBJECT ESZ_REF", "ci/verify",
+                          "test -f ci-out/result.json # without a result nothing was verified"])
         self.assertIn('cat ci-out/CARD.md >> "$GITHUB_STEP_SUMMARY"', scripts[1])
         self.assertNotIn("run: ", self.text.replace("run: |", ""))
 
@@ -140,7 +146,7 @@ class EventMapping(unittest.TestCase):
         steps = steps_of(render(record())[0])
         self.script = script_of(next(step for step in steps if step[0] == "      - name: Run the pipeline body"))
         os.makedirs(os.path.join(self.dir, "ci"))
-        self.stand_in('printf "%s|%s\\n" "$ESZ_SUBJECT" "$ESZ_REF"')
+        self.stand_in('mkdir -p ci-out; : > ci-out/result.json; printf "%s|%s\\n" "$ESZ_SUBJECT" "$ESZ_REF"')
 
     def stand_in(self, line):
         path = os.path.join(self.dir, "ci", "verify")
@@ -148,8 +154,8 @@ class EventMapping(unittest.TestCase):
             handle.write("#!/bin/sh\n%s\n" % line)
         os.chmod(path, 0o755)
 
-    def run_event(self, event, ref):
-        env = support.clean_env({"GITHUB_EVENT_NAME": event, "GITHUB_REF": ref})
+    def run_event(self, event, ref, **more):
+        env = support.clean_env(dict(more, GITHUB_EVENT_NAME=event, GITHUB_REF=ref))
         return subprocess.run(["bash", "-e", "-c", self.script], cwd=self.dir, env=env, stdout=subprocess.PIPE,
                               stderr=subprocess.PIPE, encoding="utf-8")
 
@@ -167,6 +173,15 @@ class EventMapping(unittest.TestCase):
     def test_the_exit_status_of_the_body_is_the_exit_status_of_the_step(self):
         self.stand_in("exit 3")
         self.assertEqual(self.run_event("push", "refs/heads/main").returncode, 3)
+
+    def test_a_body_that_leaves_with_0_and_no_result_does_not_pass(self):
+        # Two generated bodies did this for a tag: green on GitHub, and nothing was verified.
+        self.stand_in("exit 0")
+        self.assertEqual(self.run_event("push", "refs/tags/v1.2.3").returncode, 1)
+
+    def test_a_pull_request_into_another_branch_is_verified_like_any_other(self):
+        done = self.run_event("pull_request", "refs/pull/42/merge", GITHUB_BASE_REF="another")
+        self.assertEqual((done.returncode, done.stdout.strip()), (0, "pull-request|refs/remotes/pull/42/merge"))
 
     def test_the_mapped_refs_are_confirmed_in_a_checkout_laid_out_as_the_action_lays_it_out(self):
         # What actions/checkout at the pinned revision does with fetch-depth 1 and fetch-tags true

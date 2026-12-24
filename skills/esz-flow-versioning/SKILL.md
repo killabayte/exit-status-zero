@@ -3,7 +3,7 @@ name: esz-flow-versioning
 description: Propose the branching flow and the version rule of an Exit Status Zero CI pipeline - the mainline, the release lines, and semver tags or plain revisions for the Docker images - justified from the owner's delivery requirements and the observed Git history, with a worked example and the alternatives. Use after esz-choices, or when asked which branching strategy or image versioning a repository should use.
 metadata:
   esz-fills: flow version
-  version: 0.1.8
+  version: 0.1.9
 ---
 
 # ESZ flow and versioning
@@ -38,6 +38,11 @@ binds a version.
   versions that people read. `tag_prefix` is the text before the version (`v`, or empty).
 - `revision`: no version is bound; the commit is the identity. Choose it when every mainline commit may go out and
   nobody needs a version number.
+
+The rule also decides whether the generated workflow starts on tags: under `semver-tag` on every tag, under
+`revision` on none. That is a choice of ESZ. An owner who wants runs on tags and no version from them cannot have
+that yet: report it as a gap, and do not propose `semver-tag` for it. The workflow starts on every pull request,
+whatever its base, and the record cannot narrow that. Say so when it matters to the owner.
 
 Check the existing tags before you propose `semver-tag`: if they are lightweight, or follow another scheme (for
 example PEP 440 `1.0a3`), say what the rule will and will not bind, and offer `revision` or a change of tagging

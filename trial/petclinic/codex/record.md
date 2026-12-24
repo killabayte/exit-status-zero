@@ -90,15 +90,15 @@ By hand, once, with no model and no skill, on 2026-12-24 from 11:19:20 to 11:22:
 | SBOM, advisory | established, names the tested digest | 5 |
 
 - **The same tests.** The 84 cases have the names and outcomes of Claude Code's first run, compared case by case.
-- **The databases were real.** Docker's own events show two containers of `mysql:26.10` and one of `postgres:19.0`, the last under the name that the step gave its Compose project. No container and no network was left.
+- **The databases were real.** Docker's own events show two containers of `mysql:26.10` and one of `postgres:19.0`, the last under the name that the step gave its Compose project. No container was left, and no network but Docker's own three. Two volumes stayed until the machine was deleted.
 - **One image all along:** `sha256:4b5415367e024128ebfe7592e84e3217f66557de4de3b8bfe59ebd6b39a25388`. The container of the smoke test was started from that digest, as Docker's events show, and the SBOM names it, with 156 packages as before. It is another image than Claude Code's, because Petclinic writes the commit into the application.
 - **The tags of the databases and the builder** pointed to the same images as on 2026-12-23.
 - **Memory:** at the lowest, 4298 MiB were still available.
 
 ## What this says about the skills
 
-- **The template has to know when tags are out of scope.** That is a piece of its own, with a test for the choice of events.
-- **The skill has to say that `ci/verify` never exits 0 before the checker has judged,** and the static check could refuse it.
+- **The template has to know when tags are out of scope.** Since version 0.1.9 the workflow starts on tags only under the version rule `semver-tag`, and not under `revision`, which this record has.
+- **The skill has to say that `ci/verify` never exits 0 before the checker has judged.** Since version 0.1.9 it does, and the workflow does not take an exit 0 without a result. With the body as Codex generated it, both cases above are red there.
 
 ## Limits
 

@@ -10,8 +10,10 @@ on:
   push:
     branches:
       - '{{mainline}}'
+#if tags
     tags:
       - '**'
+#end
 
 permissions:
   contents: read
@@ -67,6 +69,7 @@ jobs:
           esac
           export ESZ_SUBJECT ESZ_REF
           ci/verify
+          test -f ci-out/result.json # without a result nothing was verified
       - name: Show the project card
         if: ${{ !cancelled() }}
         run: |

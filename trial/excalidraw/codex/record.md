@@ -113,7 +113,7 @@ The owner's requirement is that a page which answers 200 and stays blank fails. 
 ## What this says about the skills
 
 - **The advice about the rendered page was followed** in the first generation that had it. One session does not show more.
-- **The template has to know when tags are out of scope,** and the skill has to say that `ci/verify` never exits 0 before the checker has judged. That is a piece of its own.
+- **The template has to know when tags are out of scope,** and the skill has to say that `ci/verify` never exits 0 before the checker has judged. Both are done since version 0.1.9, as [Petclinic's page](../../petclinic/codex/record.md#what-this-says-about-the-skills) says.
 
 ## Limits
 
