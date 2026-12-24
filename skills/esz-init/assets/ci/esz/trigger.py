@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ESZ assets 0.1.8 - the renderer of the trigger for GitHub Actions.
+# ESZ assets 0.1.9 - the renderer of the trigger for GitHub Actions.
 # Copied into ci/esz/ by esz-init. Python 3.9 or later, standard library only.
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Jaroslav Konstanntine Kostiannicus. The license is in ci/esz/LICENSE.
@@ -12,7 +12,8 @@
 A model never edits the workflow: it writes choices into the record, and this script
 renders them. The template sets up Java, Python, Node (with Corepack) and Go; docker
 and git come with the runner; any other prerequisite is named as a gap, on standard
-error and in the header of the workflow, and is not improvised.
+error and in the header of the workflow, and is not improvised. The workflow starts on tags
+only under the version rule semver-tag, which can bind a tag to a run.
 """
 import os
 import re
@@ -33,7 +34,7 @@ PLACE = re.compile(r"\{\{([a-z.]+)\}\}")
 def values_of(project):
     """The values the template may use, and the prerequisites it cannot set up."""
     values = {"assets": check.VERSION, "mainline": project["flow"]["mainline"]}
-    on, gaps = set(), []
+    on, gaps = {"tags"} if project["version"]["rule"] == "semver-tag" else set(), []
     for item in project["prerequisites"]:
         name = item["name"]
         if name in SETUP:

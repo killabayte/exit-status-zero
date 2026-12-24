@@ -3,7 +3,7 @@ name: esz-init
 description: Set up or refresh an Exit Status Zero CI pipeline in a repository. Read this skill in full before running any command against the target repository, including `git -C REPO status`. Fetch the skill separately. Git can run programs configured by the repository. Studies the project once, settles the owner's choices, and presents one proposal and one diff - ci/verify, .esz/project.json and a GitHub Actions trigger - for a pipeline that runs without a model and ends in a tested Docker image. Use for "set up CI with ESZ", "esz init", "generate a CI pipeline for this repository", or "refresh the ESZ pipeline".
 metadata:
   esz-fills: schema generated_by steps
-  version: 0.1.8
+  version: 0.1.9
 ---
 
 # ESZ init
@@ -62,7 +62,7 @@ repository that was accepted once does not start over because one of the two fil
    | --- | --- |
    | `ci/esz/` | A copy of `SKILL/assets/ci/esz/`, unchanged. |
    | `.esz/project.json` | The record of the choices. `references/record.md` shows one; `ci/esz/project.schema.json` decides. `generated_by.skills` is the `version` at the top of this file, and `generated_by.templates` the version in the first lines of `ci/esz/check.py`. |
-   | `ci/verify` | From `SKILL/assets/ci/verify.template`, executable: one `esz_step NAME 'COMMAND'` line per producer, in order, then the image block as the template describes. |
+   | `ci/verify` | From `SKILL/assets/ci/verify.template`, executable: one `esz_step NAME 'COMMAND'` line per producer, in order, then the image block as the template describes. Exit 0 comes from `esz_finish` alone. Never leave earlier with 0, also not for an event that is out of scope: that is a green check on a commit that nobody verified. An event that the workflow cannot leave out goes into **Gaps**. |
    | `.github/workflows/esz-ci.yml` | Rendered, never written by hand: `cd OUT/tree && python3 ci/esz/trigger.py`. |
    | `Dockerfile`, `.dockerignore` | Only when `esz-image` proposed them. |
 
