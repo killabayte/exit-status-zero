@@ -55,5 +55,5 @@ But the number is too small, and in the first case the reason would be wrong: "f
 ## What this does not show
 
 - That the pipeline refuses what it should at the place where it runs: a failing test, a retry, a page that stays blank. The checks for the last two were tried before the acceptance, on small examples of our own and not on Excalidraw. What was tried later on Excalidraw itself is on the page of the [result](../../RESULT.md).
-- Anything about Codex, or about the workflow on GitHub, which runs on x86-64.
+- Anything about Codex, which has [its own page](../../codex/record.md), or about the workflow on GitHub, which runs on x86-64.
 - That a later run gives the same image.

@@ -1,0 +1,319 @@
+{
+  "baseline": {
+    "changed": [
+      {
+        "group": "generated",
+        "path": "ci/verify",
+        "state": "changed"
+      }
+    ],
+    "problems": [],
+    "state": "present"
+  },
+  "changed_paths": 0,
+  "checker": "0.1.8",
+  "checks": [
+    {
+      "kind": "analysis",
+      "mode": "mandatory",
+      "name": "workspace",
+      "outcome": "established",
+      "reasons": [],
+      "reports": [],
+      "step": "install"
+    },
+    {
+      "kind": "analysis",
+      "mode": "mandatory",
+      "name": "formatter",
+      "outcome": "missing",
+      "reasons": [
+        "step \"format\" did not run"
+      ],
+      "reports": [],
+      "step": "format"
+    },
+    {
+      "kind": "analysis",
+      "mode": "mandatory",
+      "name": "eslint",
+      "outcome": "missing",
+      "reasons": [
+        "step \"eslint\" did not run"
+      ],
+      "reports": [],
+      "step": "eslint"
+    },
+    {
+      "kind": "analysis",
+      "mode": "mandatory",
+      "name": "typecheck",
+      "outcome": "missing",
+      "reasons": [
+        "step \"typecheck\" did not run"
+      ],
+      "reports": [],
+      "step": "typecheck"
+    },
+    {
+      "kind": "test",
+      "mode": "mandatory",
+      "name": "vitest",
+      "outcome": "missing",
+      "reasons": [
+        "step \"tests\" did not run",
+        "scope full-suite: no report matches ci-out/reports/vitest.xml"
+      ],
+      "scopes": [
+        {
+          "cases": {
+            "executed": 0,
+            "failed": 0,
+            "flaky": 0,
+            "skipped": 0
+          },
+          "failed_cases": [],
+          "flaky_cases": [],
+          "name": "full-suite",
+          "outcome": "missing",
+          "reasons": [
+            "no report matches ci-out/reports/vitest.xml"
+          ],
+          "reports": []
+        }
+      ],
+      "step": "tests"
+    },
+    {
+      "kind": "analysis",
+      "mode": "mandatory",
+      "name": "single-attempt",
+      "outcome": "missing",
+      "reasons": [
+        "step \"tests\" did not run",
+        "step \"tests\" wrote no report that matches ci-out/reports/single-attempt.txt"
+      ],
+      "reports": [],
+      "step": "tests"
+    },
+    {
+      "kind": "analysis",
+      "mode": "mandatory",
+      "name": "drawing-board",
+      "outcome": "failed",
+      "reasons": [
+        "step \"browser\" exited 1"
+      ],
+      "reports": [
+        {
+          "path": "ci-out/board/before.png",
+          "sha256": "d9df87c4541553a18f814e328972f95cd4c4c0cd0b1d5c15d88520cd362e5ce3",
+          "state": "fresh"
+        },
+        {
+          "path": "ci-out/board/board.png",
+          "sha256": "d9df87c4541553a18f814e328972f95cd4c4c0cd0b1d5c15d88520cd362e5ce3",
+          "state": "fresh"
+        }
+      ],
+      "step": "browser"
+    },
+    {
+      "image": "excalidraw",
+      "kind": "sbom",
+      "mode": "advisory",
+      "name": "sbom-excalidraw",
+      "outcome": "missing",
+      "reasons": [
+        "step \"sbom-excalidraw\" did not run",
+        "no fresh SBOM at ci-out/reports/excalidraw.spdx.json"
+      ],
+      "reports": [],
+      "scope": "final-image",
+      "step": "sbom-excalidraw",
+      "subject": null
+    }
+  ],
+  "clean": true,
+  "declined": [
+    {
+      "item": "coverage",
+      "kind": "analysis",
+      "reason": "The project's own workflows go on measuring them."
+    },
+    {
+      "item": "bundle-size",
+      "kind": "analysis",
+      "reason": "The project's own workflows go on measuring them."
+    },
+    {
+      "item": "image-vulnerabilities",
+      "kind": "scan",
+      "reason": "We do not want a scan in this pipeline."
+    },
+    {
+      "item": "Release lines and tag versions",
+      "reason": "The branch `release` and the tags stay outside.",
+      "section": "flow"
+    },
+    {
+      "item": "Dockerfile changes",
+      "reason": "It is built with the project's own `Dockerfile`, unchanged.",
+      "section": "containerisation"
+    },
+    {
+      "item": "Browser in the application image",
+      "reason": "The browser and its driver are not in it.",
+      "section": "containerisation"
+    },
+    {
+      "item": "Publication and deployment",
+      "reason": "The image stays in the disposable registry of the run, and nothing is deployed.",
+      "section": "delivery readiness"
+    }
+  ],
+  "identity": {
+    "note": "no version: the rule is revision, and the commit is the identity",
+    "revision": "69d0952822e6cf41cddbae2911b8f5dcf50696b7",
+    "version": null
+  },
+  "images": [
+    {
+      "builder": "The unchanged root Dockerfile builds workspace sources with Node 24 and Vite, then copies the app into nginx.",
+      "errors": [],
+      "index": "sha256:32e3e591287fafdbaf161f8208160c814186b7037ce08f88ddd01a6afa2adbe0",
+      "manifest": "sha256:4335bbcb756f3d270fd4af87dabcdddcca55f5c74d128d5c6ad91bccf6967ab3",
+      "name": "excalidraw",
+      "path": ".",
+      "platform": "linux/arm64",
+      "pushed": "sha256:32e3e591287fafdbaf161f8208160c814186b7037ce08f88ddd01a6afa2adbe0",
+      "repository": "excalidraw",
+      "results": {
+        "built_from_checkout": {
+          "established": true,
+          "reason": "step \"build\" ran the accepted command in this checkout, exited 0 and left the image that esz_image_push pushed as sha256:32e3e591287fafdbaf161f8208160c814186b7037ce08f88ddd01a6afa2adbe0"
+        },
+        "digest_resolved": {
+          "established": true,
+          "reason": "the registry of this run returned sha256:4335bbcb756f3d270fd4af87dabcdddcca55f5c74d128d5c6ad91bccf6967ab3"
+        },
+        "smoke_passed": {
+          "established": true,
+          "reason": "GET :80/ answered 200 with the text \"Excalidraw Whiteboard\" from sha256:4335bbcb756f3d270fd4af87dabcdddcca55f5c74d128d5c6ad91bccf6967ab3"
+        }
+      },
+      "smoke": {
+        "attempts": 2,
+        "body_sha256": "51b024b43f757272fe041be83804e3e31cfa02da9c97369f87f8feeb58ae3325",
+        "body_start": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"/><title>Excalidraw Whiteboard</title><meta name=\"viewport\" content=\"width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewp",
+        "digest": "sha256:4335bbcb756f3d270fd4af87dabcdddcca55f5c74d128d5c6ad91bccf6967ab3",
+        "expects": "200 with the text \"Excalidraw Whiteboard\"",
+        "image": "excalidraw",
+        "passed": true,
+        "reason": "GET :80/ answered 200 with the text \"Excalidraw Whiteboard\" from sha256:4335bbcb756f3d270fd4af87dabcdddcca55f5c74d128d5c6ad91bccf6967ab3",
+        "request": "GET :80/",
+        "seconds": 1,
+        "status": 200
+      },
+      "step": "build"
+    }
+  ],
+  "notes": [
+    "step \"format\" is in the record and did not run",
+    "step \"eslint\" is in the record and did not run",
+    "step \"typecheck\" is in the record and did not run",
+    "step \"tests\" is in the record and did not run",
+    "step \"sbom-excalidraw\" is in the record and did not run"
+  ],
+  "out_of_scope": [
+    {
+      "reason": "The owner excludes the npm packages and their release from this pipeline.",
+      "unit": "packages/* (standalone artifacts)"
+    },
+    {
+      "reason": "The owner excludes the examples from this pipeline.",
+      "unit": "examples/with-nextjs"
+    },
+    {
+      "reason": "The owner excludes the examples from this pipeline.",
+      "unit": "examples/with-script-in-browser"
+    },
+    {
+      "reason": "The owner excludes the documentation site from this pipeline.",
+      "unit": "dev-docs"
+    },
+    {
+      "reason": "The owner excludes the performance figures from this pipeline.",
+      "unit": "scripts/stats"
+    },
+    {
+      "reason": "The owner excludes the translations from this pipeline.",
+      "unit": "crowdin.yml and locale maintenance"
+    },
+    {
+      "reason": "The owner excludes Docker Compose from this pipeline.",
+      "unit": "docker-compose.yml"
+    },
+    {
+      "reason": "The owner excludes Firebase from this pipeline.",
+      "unit": "firebase-project"
+    }
+  ],
+  "record": {
+    "changed": false,
+    "errors": [],
+    "sha256": "b271c3c9eb0dd0dab9ce88038158671ba34556da954509933ee8eadba27e5a32",
+    "valid": true
+  },
+  "revision": "69d0952822e6cf41cddbae2911b8f5dcf50696b7",
+  "schema": "esz.result/1",
+  "steps": [
+    {
+      "command": "node -e \"if (process.versions.node.split(\\\".\\\")[0] !== \\\"22\\\") process.exit(1)\" && test \"$(pnpm --version)\" = 11.28.12 && HUSKY=0 timeout -k 30s 12m pnpm install --frozen-lockfile",
+      "exit": 0,
+      "name": "install",
+      "seconds": 15,
+      "state": "as recorded"
+    },
+    {
+      "command": "changes=$(git status --porcelain --untracked-files=all) && test -z \"$changes\" && timeout -k 30s 25m docker build --tag \"$ESZ_REGISTRY/excalidraw:$ESZ_TAG\" .",
+      "exit": 0,
+      "name": "build",
+      "seconds": 42,
+      "state": "as recorded"
+    },
+    {
+      "command": "timeout -k 30s 10m sh ci/browser.sh",
+      "exit": 1,
+      "name": "browser",
+      "seconds": 2,
+      "state": "as recorded"
+    }
+  ],
+  "subject": {
+    "given": {
+      "ref": null,
+      "subject": null
+    },
+    "kind": "other",
+    "reason": "no subject was passed to the body",
+    "ref": null
+  },
+  "tags": [],
+  "verdict": {
+    "advisory": [
+      "check sbom-excalidraw: missing (step \"sbom-excalidraw\" did not run; no fresh SBOM at ci-out/reports/excalidraw.spdx.json)"
+    ],
+    "established": false,
+    "exit": 1,
+    "not_established": [
+      "check formatter: missing (step \"format\" did not run)",
+      "check eslint: missing (step \"eslint\" did not run)",
+      "check typecheck: missing (step \"typecheck\" did not run)",
+      "check vitest: missing (step \"tests\" did not run; scope full-suite: no report matches ci-out/reports/vitest.xml)",
+      "check single-attempt: missing (step \"tests\" did not run; step \"tests\" wrote no report that matches ci-out/reports/single-attempt.txt)",
+      "check drawing-board: failed (step \"browser\" exited 1)"
+    ]
+  },
+  "written": "2026-12-24T11:33:34+00:00"
+}

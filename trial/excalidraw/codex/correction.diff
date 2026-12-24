@@ -1,0 +1,13 @@
+--- a/ci/verify
++++ b/ci/verify
+@@ -6,10 +6,6 @@
+ set -u
+ cd "$(dirname "$0")/.." || exit 2
+ . ci/esz/lib.sh
+-# The stock trigger also dispatches tag pushes. They are outside this pipeline.
+-case "${ESZ_SUBJECT:-}:${ESZ_REF:-}" in
+-  tag:refs/tags/*) echo "ESZ verification excludes tag pushes."; exit 0 ;;
+-esac
+ export CI=true COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+ esz_begin
+ 
