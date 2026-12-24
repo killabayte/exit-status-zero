@@ -43,7 +43,7 @@ Part of #10. The pipeline that was accepted as it was generated ([`record.md`](.
 
 ## What this does not show
 
-- One run of one event. The push of a tag and the push to the mainline have not run on GitHub.
+- One run of one event. The push of a tag and the push to the mainline ran on GitHub two days later: [`events.md`](events.md).
 - That the pipeline fails there when it should. The control was a local run.
 - Anything about a machine of another size or a later version of `ubuntu-latest`. The dependencies are not locked either.
 - The run used the accepted change as it was, with the checker 0.1.0 and the agent's script for the counts, not the repaired checker 0.1.1.

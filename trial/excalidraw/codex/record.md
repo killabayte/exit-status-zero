@@ -117,7 +117,7 @@ The owner's requirement is that a page which answers 200 and stays blank fails. 
 
 ## Limits
 
-- One session, one correction, one full run by hand on arm64. This pipeline did not run in GitHub Actions, and neither did Claude Code's yet.
+- One session, one correction, one full run by hand on arm64, and later [one in GitHub Actions](../github.md).
 - No other failure was planted in this pipeline. The check for retries was tried on small tests of our own and not on Excalidraw.
 - The browser is taken by a tag that can move. On the day it was the image that Claude Code's pipeline names by digest.
 - Not looked at: that the browser check could fail now and then on a slow machine. It has 90 seconds for everything.
