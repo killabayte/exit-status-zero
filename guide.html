@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Get started — Exit Status Zero</title>
+  <meta name="description" content="Install the CI skills, ask for a proposal, review the diff, run ci/verify and diagnose a failure.">
+  <meta name="theme-color" content="#faf9f2">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://killabayte.github.io/exit-status-zero/guide.html">
+  <link rel="alternate" hreflang="en" href="https://killabayte.github.io/exit-status-zero/guide.html">
+  <link rel="alternate" hreflang="uk" href="https://killabayte.github.io/exit-status-zero/uk/guide.html">
+  <link rel="alternate" hreflang="ru" href="https://killabayte.github.io/exit-status-zero/cis/guide.html">
+  <link rel="alternate" hreflang="x-default" href="https://killabayte.github.io/exit-status-zero/guide.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Exit Status Zero">
+  <meta property="og:url" content="https://killabayte.github.io/exit-status-zero/guide.html">
+  <meta property="og:title" content="Get started — Exit Status Zero">
+  <meta property="og:description" content="Install the CI skills, ask for a proposal, review the diff, run ci/verify and diagnose a failure.">
+  <meta property="og:image" content="https://killabayte.github.io/exit-status-zero/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="site.js"></script>
+</head>
+<body data-copy="Copy" data-copied="Copied" data-selected="Selected · copy manually">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap bar">
+      <a class="brand" href="index.html"><img src="icon.svg" width="46" height="38" alt="">Exit Status Zero</a>
+      <nav class="tabs" aria-label="Main">
+        <a href="index.html">Overview</a>
+        <a href="how-it-works.html">How it works</a>
+        <a href="guide.html" aria-current="page">Guide</a>
+        <a class="repo-link" href="https://github.com/killabayte/exit-status-zero">GitHub <svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
+      </nav>
+      <details class="languages">
+        <summary><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>English</summary>
+        <nav aria-label="Languages">
+          <a lang="en" hreflang="en" href="guide.html" aria-current="page">English</a>
+          <a lang="uk" hreflang="uk" href="uk/guide.html">Українська</a>
+          <a lang="ru" hreflang="ru" href="cis/guide.html">СНГ</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap intro">
+      <p class="eyebrow">Practical guide · v0.1.9</p>
+      <h1>Your first pipeline</h1>
+      <p class="lead">Start with two paths and one message to your agent. You’ll get a diff to review before anything changes in your repository.</p>
+      <nav class="roles" aria-label="Who does what">
+        <a href="#need"><img src="tools.svg" width="220" height="156" alt=""><span><b>01–02 · You</b>Install the skills</span></a>
+        <a href="#start"><img src="study.svg" width="220" height="156" alt=""><span><b>03–05 · Agent</b>Study and propose</span></a>
+        <a href="#accept"><img src="accept.svg" width="220" height="156" alt=""><span><b>06–07 · You</b>Approve and commit</span></a>
+        <a href="#run"><img src="checker.svg" width="220" height="156" alt=""><span><b>08–10 · Pipeline</b>Verify and report</span></a>
+        <a href="#red"><img src="compare.svg" width="220" height="156" alt=""><span><b>11–13 · You</b>Diagnose or refresh</span></a>
+      </nav>
+    </div>
+    <div class="wrap manual">
+      <nav class="contents" aria-label="Guide steps">
+        <details class="step-index" open>
+          <summary class="contents-title">All 13 steps</summary>
+          <ol>
+            <li><a href="#need"><span aria-hidden="true">01</span>What you need</a></li>
+            <li><a href="#install"><span aria-hidden="true">02</span>Install</a></li>
+            <li><a href="#start"><span aria-hidden="true">03</span>Start the agent</a></li>
+            <li><a href="#choices"><span aria-hidden="true">04</span>Answer questions</a></li>
+            <li><a href="#proposal"><span aria-hidden="true">05</span>Read the proposal</a></li>
+            <li><a href="#accept"><span aria-hidden="true">06</span>Accept</a></li>
+            <li><a href="#commit"><span aria-hidden="true">07</span>Review and commit</a></li>
+            <li><a href="#run"><span aria-hidden="true">08</span>First run</a></li>
+            <li><a href="#card"><span aria-hidden="true">09</span>Read the card</a></li>
+            <li><a href="#github"><span aria-hidden="true">10</span>GitHub Actions</a></li>
+            <li><a href="#red"><span aria-hidden="true">11</span>When it’s red</a></li>
+            <li><a href="#refresh"><span aria-hidden="true">12</span>Refresh</a></li>
+            <li><a href="#remove"><span aria-hidden="true">13</span>Remove</a></li>
+          </ol>
+        </details>
+      </nav>
+      <div class="instructions">
+        <section id="need">
+          <h2><span>01</span>What you need</h2>
+          <p><b>For setup</b>, use Claude Code or Codex with Git, a POSIX shell, diff and Python 3.9 or later. Pick the repository to study and a separate directory for the proposal.</p>
+          <p><b>For a run</b>, use a machine with a POSIX shell, Git, Docker, Python 3.9 or later and everything the project’s own build needs. The run needs no agent or ESZ service.</p>
+        </section>
+        <section id="install">
+          <h2><span>02</span>Install the seven skills</h2>
+          <p>In a directory where you can keep the ESZ checkout, run these commands.</p>
+          <div class="snippet"><div class="snippet-bar"><span>Shell</span></div><pre role="group" tabindex="0" aria-label="Shell"><code>git clone https://github.com/killabayte/exit-status-zero.git &amp;&amp;
+cd exit-status-zero &amp;&amp;
+skills/install.sh</code></pre></div>
+          <p>The installer links the seven skills into <code>~/.claude/skills</code> and <code>~/.agents/skills</code>. It copies nothing. If an existing item conflicts with a link, the installer reports it and leaves it alone.</p>
+          <p>Keep this checkout where it is. To update the skills later, run <code>git pull</code> inside it. Updating the skills does not refresh an accepted pipeline. See the <a href="https://github.com/killabayte/exit-status-zero/blob/main/skills/README.md">skills README</a>.</p>
+        </section>
+        <section id="start">
+          <h2><span>03</span>Ask for a proposal</h2>
+          <p>For an unfamiliar project, start the agent in a separate directory. Name the repository as data to read. Replace both example paths and keep the output directory outside the project.</p>
+          <div class="snippet prompt"><div class="snippet-bar"><span>Ask your agent</span></div><pre role="group" tabindex="0" aria-label="Ask your agent"><code>Use esz-init on <span class="path">~/src/my-service</span>. Put the proposal into <span class="path">~/esz-out/my-service</span>.</code></pre></div>
+          <p>The agent studies files, history and existing CI. It runs no project command and writes nothing into the repository. If it asks for a path, give it both the repository and the output directory.</p>
+        </section>
+        <section id="choices">
+          <h2><span>04</span>Decide what green should mean</h2>
+          <p>Expect one message with the open questions. You can also give the agent a choices file you wrote. Be specific about these points.</p>
+          <ul>
+            <li>Which applications and Docker images are in scope? Which branch is the mainline? Do tags carry versions?</li>
+            <li>What must CI prove? If two priorities conflict, which wins?</li>
+            <li>Which services do tests need, such as a database?</li>
+            <li>For each image, which port and HTTP path should the smoke test use? What status code and, if required, what text should the response contain? This quick check of a running image is its <strong>smoke test</strong>.</li>
+          </ul>
+          <p>Choose a mode for each check. The agent records it in <code>.esz/project.json</code>.</p>
+          <dl class="modes">
+            <dt>Mandatory</dt><dd>Without proof that it passed, the run fails.</dd>
+            <dt>Advisory</dt><dd>Reported, but it never fails the run.</dd>
+            <dt>Off</dt><dd>The checker ignores its result. A shared command may still run it. The record says why you declined it.</dd>
+          </dl>
+          <p>In the Datasette trial, the response to <code>GET /</code> on port <code>8001</code> had to have status <code>200</code> and contain <code>Recently visited</code>. Choose a response that tells you your own application really started.</p>
+        </section>
+        <section id="proposal">
+          <h2><span>05</span>Read Gaps first</h2>
+          <p>The agent gives you two paths. Open <code>proposal.md</code> for the reasoning and <code>change.diff</code> for the exact edits. Both are in your output directory.</p>
+          <div class="paper-list">
+            <h3>Inside <code>proposal.md</code></h3>
+            <ol>
+              <li><b>Study</b> — Check the project, tools and existing commands.</li>
+              <li><b>Choices</b> — Check the scope and anything you declined.</li>
+              <li><b>Flow and versioning</b> — Confirm branches, tags and versions.</li>
+              <li><b>Tests and code quality</b> — Check what runs and which reports count.</li>
+              <li><b>Containerisation</b> — Check each builder and smoke test.</li>
+              <li><b>Security evidence</b> — Check scans and the software bill of materials (SBOM), a list of components in the image.</li>
+              <li><b>The change</b> — Review every file and how it affects existing checks.</li>
+              <li class="priority"><b>Gaps</b> — Start here. What is outside scope, assumed or still untested?</li>
+              <li><b>To accept</b> — Read what will be copied and which build inputs will be recorded.</li>
+            </ol>
+          </div>
+          <p>Make sure the workflow can supply the services you need. If a promise is missing, ask for a revised proposal and diff before saying yes.</p>
+          <p class="source"><a href="https://github.com/killabayte/exit-status-zero/blob/main/trial/petclinic-microservices/claude-code/proposal.md">Read the real Spring Petclinic Microservices proposal</a>.</p>
+        </section>
+        <section id="accept">
+          <h2><span>06</span>Say yes to the reviewed diff</h2>
+          <p>The agent stops at “Accept this change?” When the diff matches your choices, say yes. It copies the agreed files and writes <code>.esz/accepted.json</code>, a baseline of file fingerprints for future comparisons.</p>
+          <p>The agent commits only on request and never pushes. A trial run is a separate request.</p>
+        </section>
+        <section id="commit">
+          <h2><span>07</span>Check what changed</h2>
+          <p>In the project checkout, compare the changed and new paths with <b>The change</b> and <b>To accept</b>. Expect the baseline as well as the proposed files.</p>
+          <div class="snippet"><div class="snippet-bar"><span>Project checkout</span></div><pre role="group" tabindex="0" aria-label="Project checkout"><code>git status --short --untracked-files=all
+git diff</code></pre></div>
+          <p><code>git diff</code> leaves out untracked files. Open those too. Review the <a href="how-it-works.html#files">generated files</a>, then stage only the paths you approved. Check that the staged diff contains no unrelated work.</p>
+          <div class="snippet"><div class="snippet-bar"><span>After staging</span></div><pre role="group" tabindex="0" aria-label="After staging"><code>git diff --cached</code></pre></div>
+          <p>Commit when you are satisfied, or ask the agent to commit the reviewed files. Use this commit for the first run.</p>
+        </section>
+        <section id="run">
+          <h2><span>08</span>Run the accepted commit</h2>
+          <aside class="warning" aria-labelledby="run-safety">
+            <h3 id="run-safety"><span aria-hidden="true">!</span>Before you run it</h3>
+            <p><code>ci/verify</code> runs the repository’s own build and tests with the rights of your account. Run it where no registry login, release token or key is in reach, for example in a virtual machine or a CI job made for it.</p>
+            <p>On request, the agent can make this trial run in a disposable clone. The same precautions apply.</p>
+            <p>Each run deletes and recreates <code>ci-out/</code>. Save anything you need from that directory elsewhere before running <code>ci/verify</code>.</p>
+          </aside>
+          <p>From the root of a clean checkout of the accepted commit, run the pipeline.</p>
+          <div class="snippet"><div class="snippet-bar"><span>Isolated checkout</span></div><pre role="group" tabindex="0" aria-label="Isolated checkout"><code>ci/verify</code></pre></div>
+          <p>You’ll see named steps for the project’s checks and images. Each image stays in a disposable registry for this run. The checker writes the result, including when a step fails.</p>
+          <p><b>Exit 0</b> means every mandatory check passed and every image was built from the checkout, resolved to a runnable image and passed its smoke test. <b>Exit 1</b> means something required failed or could not be proved. <b>Exit 2</b> can mean an invalid project record or a failure to initialise the run. Check the error message.</p>
+        </section>
+        <section id="card">
+          <h2><span>09</span>Start with the result</h2>
+          <div class="snippet"><div class="snippet-bar"><span>After the run</span></div><pre role="group" tabindex="0" aria-label="After the run"><code>cat ci-out/CARD.md</code></pre></div>
+          <p>The card opens with the result, revision and images. When the checker resolves an image, the card shows its <strong>digest</strong>, a fingerprint of its content. If resolution failed, the card says that the digest is missing.</p>
+          <p>On failure, find <b>First blocker</b>. Compare the expected and observed results, follow the evidence path and use the commands on the card to repeat the failure in the isolated environment. If the card says the record is invalid, start with <b>First error</b> and run <code>python3 ci/esz/check.py validate</code>.</p>
+          <p>Look for the labels <code>[accepted]</code> for your choices, <code>[declined]</code> for exclusions and <code>[observed]</code> for what happened. Programs can read <code>ci-out/result.json</code>.</p>
+          <div class="card-sample">
+            <h3>A real first blocker</h3>
+            <p>We changed a heading in our copy of Datasette on purpose. The status was right, but the expected words were missing.</p>
+            <figure class="receipt" aria-label="Excerpt from the failed Datasette project card">
+              <figcaption>Datasette <span>Card excerpt</span></figcaption>
+              <div class="verdict"><span class="cross" aria-hidden="true"></span>FAILED<span>exit 1</span></div>
+              <dl>
+                <dt>First blocker</dt><dd>The smoke test of image <code>datasette</code> failed</dd>
+                <dt>Expected</dt><dd>GET <code>/</code> on port 8001 answers 200 with the text <code>Recently visited</code></dd>
+                <dt>What happened</dt><dd>It answered 200, and that text is not in the answer (attempts: 59, seconds: 61)</dd>
+                <dt>Evidence</dt><dd><code>ci-out/images/datasette/smoke.log</code></dd>
+              </dl>
+              <div class="receipt-end" aria-hidden="true"></div>
+            </figure>
+            <p>Compare the <a href="https://github.com/killabayte/exit-status-zero/blob/main/trial/exercises/ci-report/datasette/failed.md">failed card</a> with the <a href="https://github.com/killabayte/exit-status-zero/blob/main/trial/exercises/ci-report/datasette/fixed.md">passing card after we restored the heading</a>. The same request returned 200 both times.</p>
+            <p>For a first run with two images, see the <a href="https://github.com/killabayte/exit-status-zero/blob/main/trial/petclinic-microservices/claude-code/first-run/CARD.md">Spring Petclinic Microservices card</a>.</p>
+          </div>
+        </section>
+        <section id="github">
+          <h2><span>10</span>Use the same command in CI</h2>
+          <p>Include <code>.github/workflows/esz-ci.yml</code> in your reviewed commit. When you push it and open a pull request, the workflow runs <code>ci/verify</code>. It also runs on pushes to the mainline. Tags trigger a run only when the version rule uses them.</p>
+          <p>Read the card in the job summary. Download the <code>esz-ci-out</code> artifact for the contents of <code>ci-out/</code>. If a run is missing, check the workflow file, event and branch against the accepted choices.</p>
+          <p>GitHub Actions is the only generated trigger. Elsewhere, run the same command on a machine with the <a href="#need">prerequisites</a>.</p>
+        </section>
+        <section id="red">
+          <h2><span>11</span>Trace the first blocker</h2>
+          <p>Use the same revision and the same isolated conditions when repeating a failure. First copy the original <code>ci-out/</code> to another place: the next run in this checkout deletes it.</p>
+          <div class="fixes">
+            <h3>A project test failed</h3>
+            <p>Run the project’s own test command in an untouched clone of that revision. If it fails the same way, check the project and environment. If it passes, compare the pipeline’s command and setup. Change a check to advisory only by an explicit decision, with the reason recorded.</p>
+            <h3>The smoke test failed</h3>
+            <p>Read the smoke log named on the card. Check the image digest, startup settings, port, path, status and required text. A 200 response can still be the wrong page. Repeat the card’s commands to see the response.</p>
+            <h3>A required result is missing</h3>
+            <p>Find the step that should have written it. Check its log, the report path and the test selection. Make sure tests ran and the build cache did not restore an older report. If the entire card is missing, inspect the job log to see whether the checker ran.</p>
+            <h3>A file changed since acceptance</h3>
+            <p>The card lists file differences under <b>Changed since acceptance</b>. A file change alone does not fail the run.</p>
+            <p>Compare the command in <code>ci/verify</code> with the one in <code>.esz/project.json</code>. If the commands differ, the checker cannot establish the result of that step. The run fails if a mandatory check or an image depends on it. For an advisory check, the card reports the mismatch without failing the run.</p>
+            <p>Restore an accidental edit. For a deliberate change, <a href="#refresh">request a refresh</a> and review the new diff.</p>
+          </div>
+        </section>
+        <section id="refresh">
+          <h2><span>12</span>Refresh when the build changes</h2>
+          <p>Run the entry skill again, especially if you change builders. The old build can keep passing while its files remain in place.</p>
+          <div class="snippet prompt"><div class="snippet-bar"><span>Ask your agent</span></div><pre role="group" tabindex="0" aria-label="Ask your agent"><code>Use esz-init to refresh <span class="path">~/src/my-service</span>. Put the proposal into <span class="path">~/esz-out/my-service-refresh</span>.</code></pre></div>
+          <p>The agent compares generated files and build inputs with the baseline, reports differences and offers a new diff. Declined checks stay off. If it cannot recover the accepted state, resolve that gap before approving a replacement.</p>
+          <p>Review and accept the change as before. Nothing is silently overwritten. A new baseline follows your approval.</p>
+        </section>
+        <section id="remove">
+          <h2><span>13</span>Remove the skills or the pipeline</h2>
+          <p>To remove the skill links, run this from the original Exit Status Zero checkout.</p>
+          <div class="snippet"><div class="snippet-bar"><span>ESZ checkout</span></div><pre role="group" tabindex="0" aria-label="ESZ checkout"><code>skills/install.sh --uninstall</code></pre></div>
+          <p>The generated pipeline keeps working. To remove it too, delete the files ESZ added in the <a href="how-it-works.html#files">repository map</a>. Keep any pre-existing Docker files and review later edits before deleting anything. Review the accepted diff and undo ESZ-specific edits to existing files, such as formatter exclusions, preserving any later work. Review and commit the removal.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer>
+    <div class="wrap foot">
+      <a class="brand" href="index.html"><img src="icon.svg" width="46" height="38" alt="">Exit Status Zero</a>
+      <span class="foot-sources"><a href="https://github.com/killabayte/exit-status-zero">GitHub</a> · <a href="https://github.com/killabayte/exit-status-zero/blob/main/LICENSE">Apache 2.0</a></span>
+      <span>Early version 0.1.9 · Skills and generated files may change.</span>
+      <a href="#main" class="text-link">Back to top <svg class="arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 12h19M13 4l8 8-8 8"/></svg></a>
+    </div>
+  </footer>
+</body>
+</html>

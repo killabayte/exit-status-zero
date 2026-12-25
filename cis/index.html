@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exit Status Zero — зелёный CI, и это доказано</title>
+  <meta name="description" content="Семь скиллов для Claude Code и Codex. Один раз одобрите CI-пайплайн, а дальше проверяйте каждое изменение и его Docker-образ без ИИ.">
+  <meta name="theme-color" content="#faf9f2">
+  <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://killabayte.github.io/exit-status-zero/cis/">
+  <link rel="alternate" hreflang="en" href="https://killabayte.github.io/exit-status-zero/">
+  <link rel="alternate" hreflang="uk" href="https://killabayte.github.io/exit-status-zero/uk/">
+  <link rel="alternate" hreflang="ru" href="https://killabayte.github.io/exit-status-zero/cis/">
+  <link rel="alternate" hreflang="x-default" href="https://killabayte.github.io/exit-status-zero/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Exit Status Zero">
+  <meta property="og:url" content="https://killabayte.github.io/exit-status-zero/cis/">
+  <meta property="og:title" content="Exit Status Zero — зелёный CI, и это доказано">
+  <meta property="og:description" content="Семь скиллов для Claude Code и Codex. Один раз одобрите CI-пайплайн, а дальше проверяйте каждое изменение и его Docker-образ без ИИ.">
+  <meta property="og:image" content="https://killabayte.github.io/exit-status-zero/cis/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../style.css">
+  <script defer src="../site.js"></script>
+</head>
+<body data-copy="Копировать" data-copied="Скопировано" data-selected="Выделено · скопируйте вручную">
+  <a class="skip" href="#main">Перейти к содержанию</a>
+  <header class="masthead">
+    <div class="wrap bar">
+      <a class="brand" href="index.html"><img src="../icon.svg" width="46" height="38" alt="">Exit Status Zero</a>
+      <nav class="tabs" aria-label="Главное меню">
+        <a href="index.html" aria-current="page">Обзор</a>
+        <a href="how-it-works.html">Как это работает</a>
+        <a href="guide.html">Гайд</a>
+        <a class="repo-link" href="https://github.com/killabayte/exit-status-zero">GitHub <svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
+      </nav>
+      <details class="languages">
+        <summary><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>СНГ</summary>
+        <nav aria-label="Языки">
+          <a lang="en" hreflang="en" href="../index.html">English</a> <a lang="uk" hreflang="uk" href="../uk/index.html">Українська</a> <a lang="ru" hreflang="ru" href="index.html" aria-current="page">СНГ</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap hero">
+      <div class="hero-copy">
+        <p class="eyebrow">CI-скиллы с открытым кодом <span>/ v0.1.9</span></p>
+        <h1>Зелёный CI. <br>И&nbsp;это <em>доказано.</em></h1>
+        <p class="lead">Claude Code или Codex один раз изучает ваш репозиторий. Вы одобряете предложенный пайплайн. Дальше <code>ci/verify</code> работает без ИИ. Зелёный статус означает, что обязательные проверки прошли, а каждый образ, собранный из этой рабочей копии, прошёл HTTP smoke-тест.</p>
+        <div class="actions">
+          <a class="button" href="guide.html">Начать <svg class="arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 12h19M13 4l8 8-8 8"/></svg></a>
+          <a class="text-link" href="#overview">Посмотреть схему <svg class="arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 12h19M13 4l8 8-8 8"/></svg></a>
+        </div>
+      </div>
+      <figure class="press grid-paper"><img src="../press.svg" width="620" height="510" alt="Пайплайн печатает чек о проверенном запуске."><code class="exit">exit 0</code><code class="verify">ci/verify</code></figure>
+    </div>
+
+    <section class="overview band" id="overview" aria-labelledby="overview-title">
+      <div class="wrap">
+        <div class="fig-header">
+          <span class="plate">Рис. 01</span>
+          <h2 id="overview-title">От предложения до пайплайна</h2>
+          <a class="text-link" href="how-it-works.html">Все схемы <svg class="arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 12h19M13 4l8 8-8 8"/></svg></a>
+        </div>
+        <figure aria-labelledby="overview-title">
+          <figcaption class="sr">До вашего согласия агент только читает. Потом одобренный пайплайн запускается на каждый pull request и каждый push в основную ветку, без ИИ.</figcaption>
+          <ol class="journey">
+            <li>
+              <img src="../study.svg" width="220" height="156" alt="">
+              <div><p class="label">Один раз · С агентом</p>
+              <h3>Агент предлагает</h3>
+              <p>Он читает репозиторий, спрашивает, что должен доказывать CI, и готовит предложение и diff вне репозитория.</p></div>
+            </li>
+            <li>
+              <img src="../accept.svg" width="220" height="156" alt="">
+              <div><p class="label">Ваше решение</p>
+              <h3>Вы одобряете изменения</h3>
+              <p>Без вашего согласия в репозитории ничего не запускается и не меняется. После него агент копирует файлы и записывает ваши решения.</p></div>
+            </li>
+            <li>
+              <img src="../repeat.svg" width="220" height="156" alt="">
+              <div><p class="label">Каждый запуск · Без ИИ</p>
+              <h3>Дальше работает <code>ci/verify</code></h3>
+              <p>GitHub Actions запускает эту команду на каждый pull request и каждый push в основную ветку.</p></div>
+            </li>
+          </ol>
+        </figure>
+        <figure class="proposal">
+          <figcaption>
+            <span class="label">Отрывок предложения, перевод</span> <strong>Spring Petclinic Microservices</strong> <a href="https://github.com/killabayte/exit-status-zero/blob/main/trial/petclinic-microservices/claude-code/proposal.md">Читать всё предложение</a>
+          </figcaption>
+          <blockquote cite="https://github.com/killabayte/exit-status-zero/blob/main/trial/petclinic-microservices/claude-code/proposal.md">
+            <p>Одна команда, <code>ci/verify</code>, тестирует сервисы Customers и Vets, собирает по одному образу для каждого сервиса через собственный профиль проекта <code>buildDocker</code>, запускает каждый образ отдельно и проверяет его по HTTP. GitHub Actions выполняет ту же команду.</p>
+          </blockquote>
+        </figure>
+      </div>
+    </section>
+
+    <section class="wrap section duo proof" id="proof">
+      <div>
+        <p class="eyebrow">Доказательства</p>
+        <h2>HTTP 200. <br>И всё равно сбой.</h2>
+        <p class="lead">Мы нарочно сломали страницу: изменили одну строку в своей копии Datasette. Сервер по-прежнему отвечал 200. Пайплайн обнаружил, что в ответе нет ожидаемого текста.</p>
+        <p><strong>Smoke-тест</strong> запускает Docker-образ и проверяет его HTTP-ответ. Мы требовали и статус 200, и текст «Recently visited». Когда мы вернули заголовок, та же проверка прошла.</p>
+        <p>Каждый запуск оставляет <code>ci-out/CARD.md</code> для людей и <code>ci-out/result.json</code> для программ, даже если он упал. В карточке есть коммит, образы, первая проблема, помешавшая успешному выполнению пайплайна, и команды, чтобы её воспроизвести.</p>
+        <p class="sources"><a href="https://github.com/killabayte/exit-status-zero/blob/main/trial/exercises/ci-report/datasette/failed.md">Карточка со сбоем</a><a href="https://github.com/killabayte/exit-status-zero/blob/main/trial/exercises/ci-report/datasette/fixed.md">Карточка после исправления</a></p>
+        <a class="text-link" href="guide.html#card">Как читать карточку <svg class="arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 12h19M13 4l8 8-8 8"/></svg></a>
+      </div>
+
+      <figure class="receipt" aria-label="Отрывок карточки проекта Datasette со сбоем">
+        <figcaption>Datasette <span>Отрывок карточки</span></figcaption>
+        <div class="verdict" lang="en"><span class="cross" aria-hidden="true"></span>FAILED<span>exit 1</span></div>
+        <dl lang="en">
+          <dt>First blocker</dt><dd>The smoke test of image <code>datasette</code> failed</dd>
+          <dt>Expected</dt><dd>GET <code>/</code> on port 8001 answers 200 with the text <code>Recently visited</code></dd>
+          <dt>What happened</dt><dd>It answered 200, and that text is not in the answer (attempts: 59, seconds: 61)</dd>
+          <dt>Evidence</dt><dd><code>ci-out/images/datasette/smoke.log</code></dd>
+        </dl>
+        <div class="receipt-end" aria-hidden="true"></div>
+      </figure>
+    </section>
+
+    <section class="ink-band" id="green">
+      <div class="wrap section duo">
+        <div>
+          <p class="eyebrow">Правило для exit 0</p>
+          <h2>Что доказывает зелёный</h2>
+          <p class="lead">Чекер, скрипт проверки, требует доказательств для каждой обязательной проверки и каждого выбранного образа. Не хватает одного обязательного результата — запуск падает.</p>
+          <a class="text-link" href="how-it-works.html#run">Пройти один запуск <svg class="arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 12h19M13 4l8 8-8 8"/></svg></a>
+        </div>
+        <ol class="established">
+          <li><b>Выполнение обязательных тестов подтверждено.</b> Для каждой обязательной проверки тестов нужен отчёт соответствующего шага, который показывает, что тесты выполнились. Кэш сборки может обмануть эту проверку.</li>
+          <li><b>Образ собран из этого кода.</b> Запуск берёт точный образ для этой машины из временного реестра. Его дайджест — это отпечаток содержимого.</li>
+          <li><b>Ответил именно этот образ.</b> Smoke-тест запускает образ по дайджесту. Тег можно переставить на другой образ, а дайджест всегда указывает на этот.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="wrap section" id="trial">
+      <div class="duo trial-intro">
+        <div><p class="eyebrow">Испытания</p><h2>Все восемь пайплайнов прошли первый запуск.</h2></div>
+        <p class="lead">Мы испытали Claude Code и Codex на четырёх публичных проектах. Четыре пайплайна приняли такими, какими их создал агент, а в остальных четырёх перед запуском сделали по одной правке вручную. Пробелы в скиллах, из-за которых понадобились три из этих правок, уже закрыты.</p>
+      </div>
+      <table class="matrix">
+        <caption>Изменения до первого запуска · Одна сессия на каждую пару проекта и агента</caption>
+        <thead><tr><th scope="col">Проект</th><th scope="col">Claude Code</th><th scope="col">Codex</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Datasette <span>Python</span></th><td>Без правок</td><td class="edited">Одна правка</td></tr>
+          <tr><th scope="row">Spring Petclinic <span>Java-монолит</span></th><td>Без правок</td><td class="edited">Одна правка</td></tr>
+          <tr><th scope="row">Excalidraw <span>Фронтенд на React</span></th><td class="edited">Одна правка</td><td class="edited">Одна правка</td></tr>
+          <tr><th scope="row">Spring Petclinic Microservices <span>Два образа</span></th><td>Без правок</td><td>Без правок</td></tr>
+        </tbody>
+      </table>
+      <div class="duo trial-notes">
+        <div>
+          <h3>Замечено 29 намеренных поломок</h3>
+          <p>Каждая из 29 ломала то, что пайплайн обещает проверять. Из-за большинства из них запуск завершился неудачно. SBOM — это список компонентов образа. Когда он относился к другому образу, чекер сообщил, что его не хватает. Эта проверка была информационной, поэтому запуск из-за неё не падал.</p>
+        </div>
+        <div>
+          <h3>Чего испытания не показали</h3>
+          <p>Одна сессия на пару не показывает, как часто это удаётся. Не каждую запланированную поломку испытали на каждом пайплайне. В GitHub Actions pull request проверили для всех четырёх проектов, а push в основную ветку — для двух. Самим проектам мы ничего не отправляли.</p>
+        </div>
+      </div>
+      <details class="fold">
+        <summary>Время сессий, стоимость токенов и первые запуски</summary>
+        <p>Сессии длились от 426 до 567 секунд, то есть примерно от 7 до 9,5 минуты. По прайсу API токены одной сессии стоили бы от 2,30 до 3,76 USD. Для этих сессий мы использовали подписки.</p>
+        <p>Первые запуски на тестовой машине заняли от 64 секунд (Microservices) до 438 секунд (Excalidraw). На машинах GitHub Excalidraw понадобилось 13 и 16 минут.</p>
+      </details>
+      <p class="sources"><a href="https://github.com/killabayte/exit-status-zero/blob/main/docs/TRIAL.md">Читать отчёт об испытаниях</a><a href="https://github.com/killabayte/exit-status-zero/blob/main/trial/petclinic-microservices/claude-code/first-run/CARD.md">Карточка успешного запуска с двумя образами</a></p>
+    </section>
+
+    <section class="band" id="limits">
+      <div class="wrap section duo">
+        <div><p class="eyebrow">Границы</p><h2>Чего ESZ <br>не делает</h2>
+          <img class="glass" src="../registry.svg" width="300" height="207" alt="Образ остаётся во временном реестре этого запуска.">
+        </div>
+        <ul class="limits">
+          <li><b>Не публикует, не подписывает и не развёртывает.</b> Образы остаются в реестре, который исчезает после запуска. Зелёный ничего не говорит о готовности к продакшену.</li>
+          <li><b>Автозапуск есть только для GitHub Actions.</b> <code>ci/verify</code> можно запустить и в другом месте, если там есть <a href="guide.html#need">всё нужное</a>.</li>
+          <li><b>Не переходит на новую сборку сам.</b> Если старые файлы сборки остались, CI может и дальше проверять их. <a href="guide.html#refresh">Попросите обновление</a>, когда проект изменился.</li>
+          <li><b>Кэш может скрыть старый отчёт.</b> Восстановленный отчёт может казаться свежим. Скиллы советуют команды, которые это предотвращают.</li>
+          <li><b>Ничего не чинит сам.</b> Если тест проекта падает, разбираться вам.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="wrap section duo start" id="start">
+      <div>
+        <p class="eyebrow">Попробуйте на своём репозитории</p>
+        <h2>Начните с предложения.</h2>
+        <p>Установите семь скиллов. Это файлы с инструкциями для Claude Code и Codex. Не перемещайте клонированный репозиторий: установщик создаёт ссылки на него.</p>
+        <p>Замените оба пути в запросе. Предложение храните вне проекта.</p>
+        <a class="button" href="guide.html#install">Открыть гайд <svg class="arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 12h19M13 4l8 8-8 8"/></svg></a>
+      </div>
+      <div><div class="snippet"><div class="snippet-bar"><span>Терминал</span></div><pre role="group" tabindex="0" aria-label="Терминал"><code>git clone https://github.com/killabayte/exit-status-zero.git &amp;&amp;
+cd exit-status-zero &amp;&amp;
+skills/install.sh</code></pre></div>
+        <div class="snippet prompt"><div class="snippet-bar"><span>Запрос агенту</span></div><pre role="group" tabindex="0" aria-label="Запрос агенту"><code>Use esz-init on <span class="path">~/src/my-service</span>. Put the proposal into <span class="path">~/esz-out/my-service</span>.</code></pre></div>
+        <p class="note">Принятому пайплайну не нужны ни модель, ни установленный ESZ, ни сервис ESZ. Он продолжит работать, даже если удалить скиллы.</p>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap foot">
+      <a class="brand" href="index.html"><img src="../icon.svg" width="46" height="38" alt="">Exit Status Zero</a>
+      <span class="foot-sources"><a href="https://github.com/killabayte/exit-status-zero">GitHub</a> · <a href="https://github.com/killabayte/exit-status-zero/blob/main/LICENSE">Apache 2.0</a></span>
+      <span>Ранняя версия 0.1.9 · Скиллы и созданные файлы ещё могут измениться.</span>
+      <a href="#main" class="text-link">Наверх <svg class="arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 12h19M13 4l8 8-8 8"/></svg></a>
+    </div>
+  </footer>
+</body>
+</html>

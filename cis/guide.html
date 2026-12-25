@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Начало работы — Exit Status Zero</title>
+  <meta name="description" content="Установите CI-скиллы, получите предложение, просмотрите изменения, запустите ci/verify и найдите причину сбоя.">
+  <meta name="theme-color" content="#faf9f2">
+  <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://killabayte.github.io/exit-status-zero/cis/guide.html">
+  <link rel="alternate" hreflang="en" href="https://killabayte.github.io/exit-status-zero/guide.html">
+  <link rel="alternate" hreflang="uk" href="https://killabayte.github.io/exit-status-zero/uk/guide.html">
+  <link rel="alternate" hreflang="ru" href="https://killabayte.github.io/exit-status-zero/cis/guide.html">
+  <link rel="alternate" hreflang="x-default" href="https://killabayte.github.io/exit-status-zero/guide.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Exit Status Zero">
+  <meta property="og:url" content="https://killabayte.github.io/exit-status-zero/cis/guide.html">
+  <meta property="og:title" content="Начало работы — Exit Status Zero">
+  <meta property="og:description" content="Установите CI-скиллы, получите предложение, просмотрите изменения, запустите ci/verify и найдите причину сбоя.">
+  <meta property="og:image" content="https://killabayte.github.io/exit-status-zero/cis/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../style.css">
+  <script defer src="../site.js"></script>
+</head>
+<body data-copy="Копировать" data-copied="Скопировано" data-selected="Выделено · скопируйте вручную">
+  <a class="skip" href="#main">Перейти к содержанию</a>
+  <header class="masthead">
+    <div class="wrap bar">
+      <a class="brand" href="index.html"><img src="../icon.svg" width="46" height="38" alt="">Exit Status Zero</a>
+      <nav class="tabs" aria-label="Главное меню">
+        <a href="index.html">Обзор</a>
+        <a href="how-it-works.html">Как это работает</a>
+        <a href="guide.html" aria-current="page">Гайд</a>
+        <a class="repo-link" href="https://github.com/killabayte/exit-status-zero">GitHub <svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
+      </nav>
+      <details class="languages">
+        <summary><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>СНГ</summary>
+        <nav aria-label="Языки">
+          <a lang="en" hreflang="en" href="../guide.html">English</a> <a lang="uk" hreflang="uk" href="../uk/guide.html">Українська</a> <a lang="ru" hreflang="ru" href="guide.html" aria-current="page">СНГ</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap intro">
+      <p class="eyebrow">Практический гайд · v0.1.9</p>
+      <h1>Ваш первый пайплайн</h1>
+      <p class="lead">Начните с двух путей и одного сообщения агенту. Вы получите diff на просмотр, прежде чем в репозитории что-то изменится.</p>
+      <nav class="roles" aria-label="Кто что делает">
+        <a href="#need"><img src="../tools.svg" width="220" height="156" alt=""><span><b>01–02 · Вы</b>Установить скиллы</span></a>
+        <a href="#start"><img src="../study.svg" width="220" height="156" alt=""><span><b>03–05 · Агент</b>Изучить и предложить</span></a>
+        <a href="#accept"><img src="../accept.svg" width="220" height="156" alt=""><span><b>06–07 · Вы</b>Одобрить и закоммитить</span></a>
+        <a href="#run"><img src="../checker.svg" width="220" height="156" alt=""><span><b>08–10 · Пайплайн</b>Проверить и сообщить</span></a>
+        <a href="#red"><img src="../compare.svg" width="220" height="156" alt=""><span><b>11–13 · Вы</b>Найти причину или обновить</span></a>
+      </nav>
+    </div>
+    <div class="wrap manual">
+      <nav class="contents" aria-label="Шаги гайда">
+        <details class="step-index" open>
+          <summary class="contents-title">Все 13 шагов</summary>
+          <ol>
+            <li><a href="#need"><span aria-hidden="true">01</span>Что нужно</a></li>
+            <li><a href="#install"><span aria-hidden="true">02</span>Установка</a></li>
+            <li><a href="#start"><span aria-hidden="true">03</span>Запуск агента</a></li>
+            <li><a href="#choices"><span aria-hidden="true">04</span>Ответы на вопросы</a></li>
+            <li><a href="#proposal"><span aria-hidden="true">05</span>Чтение предложения</a></li>
+            <li><a href="#accept"><span aria-hidden="true">06</span>Согласие</a></li>
+            <li><a href="#commit"><span aria-hidden="true">07</span>Просмотр и коммит</a></li>
+            <li><a href="#run"><span aria-hidden="true">08</span>Первый запуск</a></li>
+            <li><a href="#card"><span aria-hidden="true">09</span>Чтение карточки</a></li>
+            <li><a href="#github"><span aria-hidden="true">10</span>GitHub Actions</a></li>
+            <li><a href="#red"><span aria-hidden="true">11</span>Если красный</a></li>
+            <li><a href="#refresh"><span aria-hidden="true">12</span>Обновление</a></li>
+            <li><a href="#remove"><span aria-hidden="true">13</span>Удаление</a></li>
+          </ol>
+        </details>
+      </nav>
+      <div class="instructions">
+        <section id="need">
+          <h2><span>01</span>Что нужно</h2>
+          <p><b>Для настройки</b> нужны Claude Code или Codex, Git, оболочка POSIX, утилита diff и Python версии 3.9 или новее. Выберите репозиторий для изучения и отдельную папку для предложения.</p>
+          <p><b>Для запуска</b> нужна машина с POSIX shell, Git, Docker, Python 3.9 или новее и всем, чего требует сборка самого проекта. Агент и сервис ESZ для запуска не нужны.</p>
+        </section>
+        <section id="install">
+          <h2><span>02</span>Установите семь скиллов</h2>
+          <p>Выполните эти команды в папке, где репозиторий ESZ сможет оставаться надолго.</p>
+          <div class="snippet"><div class="snippet-bar"><span>Терминал</span></div><pre role="group" tabindex="0" aria-label="Терминал"><code>git clone https://github.com/killabayte/exit-status-zero.git &amp;&amp;
+cd exit-status-zero &amp;&amp;
+skills/install.sh</code></pre></div>
+          <p>Установщик создаёт ссылки на семь скиллов в <code>~/.claude/skills</code> и <code>~/.agents/skills</code>. Он ничего не копирует. Если место ссылки уже занято, установщик сообщит об этом и ничего там не изменит.</p>
+          <p>Не перемещайте эту папку. Чтобы позже обновить скиллы, выполните в ней <code>git pull</code>. Обновление скиллов не обновляет принятый пайплайн. Подробнее — в <a href="https://github.com/killabayte/exit-status-zero/blob/main/skills/README.md">README скиллов</a>.</p>
+        </section>
+        <section id="start">
+          <h2><span>03</span>Попросите предложение</h2>
+          <p>Если проект вам незнаком, запустите агента в отдельной папке. Укажите путь к репозиторию и объясните, что его содержимое следует рассматривать как данные для чтения. Замените оба пути из примера. Папка для результата должна быть вне проекта.</p>
+          <div class="snippet prompt"><div class="snippet-bar"><span>Запрос агенту</span></div><pre role="group" tabindex="0" aria-label="Запрос агенту"><code>Use esz-init on <span class="path">~/src/my-service</span>. Put the proposal into <span class="path">~/esz-out/my-service</span>.</code></pre></div>
+          <p>Агент изучает файлы, историю и существующий CI. Он не запускает команд проекта и ничего не пишет в репозиторий. Если он спросит о пути, укажите и репозиторий, и папку для результата.</p>
+        </section>
+        <section id="choices">
+          <h2><span>04</span>Решите, что должен означать зелёный</h2>
+          <p>Все открытые вопросы придут одним сообщением. Можно также предоставить агенту файл, в котором вы записали свои решения. Отвечайте конкретно.</p>
+          <ul>
+            <li>Какие приложения и Docker-образы охватывает CI? Какая ветка основная? Обозначают ли теги версии?</li>
+            <li>Что должен доказывать CI? Если два приоритета противоречат друг другу, какой важнее?</li>
+            <li>Какие сервисы нужны тестам, например база данных?</li>
+            <li>На какой порт и по какому пути отправлять HTTP-запрос к каждому образу? Какой код состояния ожидать и какой текст при необходимости должен быть в ответе? Эта быстрая проверка запущенного образа и есть его <strong>smoke-тест</strong>.</li>
+          </ul>
+          <p>Выберите режим для каждой проверки. В файле <code>.esz/project.json</code> эти режимы называются mandatory, advisory и off.</p>
+          <dl class="modes">
+            <dt>Обязательная</dt><dd>Без доказательства, что она прошла, запуск падает.</dd>
+            <dt>Информационная</dt><dd>Результат виден, но запуск из-за неё никогда не падает.</dd>
+            <dt>Выключена</dt><dd>Чекер не учитывает результат. Проверка всё равно может выполниться в составе общей команды. В записи указано, почему вы от неё отказались.</dd>
+          </dl>
+          <p>В испытании Datasette ответ на запрос <code>GET /</code> на порт <code>8001</code> должен был содержать код состояния <code>200</code> и текст <code>Recently visited</code>. Выберите ответ, по которому понятно, что ваше приложение действительно запустилось.</p>
+        </section>
+        <section id="proposal">
+          <h2><span>05</span>Сначала прочитайте Gaps</h2>
+          <p>Агент даст два пути. В <code>proposal.md</code> объяснены решения, а в <code>change.diff</code> — точные изменения. Оба файла лежат в вашей папке для результата.</p>
+          <div class="paper-list">
+            <h3>Что в <code>proposal.md</code></h3>
+            <ol>
+              <li><b>Study</b> — изучение: проверьте проект, инструменты и существующие команды.</li>
+              <li><b>Choices</b> — решения: проверьте границы и всё, от чего вы отказались.</li>
+              <li><b>Flow and versioning</b> — подтвердите ветки, теги и версии.</li>
+              <li><b>Tests and code quality</b> — проверьте, что запускается и какие отчёты учитываются.</li>
+              <li><b>Containerisation</b> — проверьте предложенный способ сборки и smoke-тест каждого образа.</li>
+              <li><b>Security evidence</b> — проверьте сканирование и SBOM, список компонентов образа.</li>
+              <li><b>The change</b> — просмотрите каждый файл и его влияние на существующие проверки.</li>
+              <li class="priority"><b>Gaps</b> — пробелы, начните отсюда. Что не охвачено, что предположено, а что ещё не проверено?</li>
+              <li><b>To accept</b> — прочитайте, что будет скопировано и какие входные файлы сборки будут записаны.</li>
+            </ol>
+          </div>
+          <p>Убедитесь, что workflow может предоставить нужные сервисы. Если какого-то обещания не хватает, попросите новое предложение и diff, прежде чем соглашаться.</p>
+          <p class="source"><a href="https://github.com/killabayte/exit-status-zero/blob/main/trial/petclinic-microservices/claude-code/proposal.md">Прочитайте настоящее предложение для Spring Petclinic Microservices</a>.</p>
+        </section>
+        <section id="accept">
+          <h2><span>06</span>Согласитесь на просмотренные изменения</h2>
+          <p>Агент останавливается на вопросе «Accept this change?», то есть «Принять это изменение?». Если diff соответствует вашим решениям, согласитесь. Агент скопирует согласованные файлы и запишет в <code>.esz/accepted.json</code> отпечатки файлов для будущих сравнений.</p>
+          <p>Агент делает коммит только по вашей просьбе и никогда не выполняет push. Пробный запуск — это отдельная просьба.</p>
+        </section>
+        <section id="commit">
+          <h2><span>07</span>Проверьте, что изменилось</h2>
+          <p>В папке проекта сравните изменённые и новые пути с разделами <b>The change</b> и <b>To accept</b>. Кроме предложенных файлов, там должна быть и запись принятого состояния.</p>
+          <div class="snippet"><div class="snippet-bar"><span>Папка проекта</span></div><pre role="group" tabindex="0" aria-label="Папка проекта"><code>git status --short --untracked-files=all
+git diff</code></pre></div>
+          <p><code>git diff</code> не показывает файлы, которые Git ещё не отслеживает. Откройте и их. Просмотрите <a href="how-it-works.html#files">созданные файлы</a>, затем добавьте в индекс только одобренные пути. Убедитесь, что среди подготовленных изменений нет ничего лишнего.</p>
+          <div class="snippet"><div class="snippet-bar"><span>После git add</span></div><pre role="group" tabindex="0" aria-label="После git add"><code>git diff --cached</code></pre></div>
+          <p>Когда всё в порядке, сделайте коммит или попросите агента закоммитить просмотренные файлы. Именно этот коммит используйте для первого запуска.</p>
+        </section>
+        <section id="run">
+          <h2><span>08</span>Запустите принятый коммит</h2>
+          <aside class="warning" aria-labelledby="run-safety">
+            <h3 id="run-safety"><span aria-hidden="true">!</span>Перед запуском</h3>
+            <p><code>ci/verify</code> выполняет собственную сборку и тесты репозитория с правами вашей учётной записи. Запускайте его в среде, где у вашей учётной записи нет доступа к учётным данным реестра, токенам для выпуска релизов или ключам, например в виртуальной машине или в отдельном задании CI.</p>
+            <p>По вашей просьбе агент может сделать этот пробный запуск в одноразовом клоне. Предостережения те же.</p>
+            <p>Перед каждым запуском <code>ci/verify</code> удаляет и заново создаёт папку <code>ci-out/</code>. Заранее сохраните все нужные файлы из неё в другом месте.</p>
+          </aside>
+          <p>Запустите пайплайн из корня чистой копии принятого коммита.</p>
+          <div class="snippet"><div class="snippet-bar"><span>Изолированная копия</span></div><pre role="group" tabindex="0" aria-label="Изолированная копия"><code>ci/verify</code></pre></div>
+          <p>Вы увидите именованные шаги для проверок и образов проекта. Каждый образ остаётся в одноразовом реестре этого запуска. Чекер записывает результат, даже если какой-то шаг упал.</p>
+          <p><b>Exit 0</b> означает, что все обязательные проверки прошли, а каждый образ собран из этого кода, имеет манифест для запуска и прошёл smoke-тест. <b>Exit 1</b> означает, что что-то обязательное упало или его не удалось доказать. <b>Exit 2</b> может означать, что файл с решениями проекта некорректен или что не удалось подготовить запуск. Проверьте сообщение об ошибке.</p>
+        </section>
+        <section id="card">
+          <h2><span>09</span>Начните с результата</h2>
+          <div class="snippet"><div class="snippet-bar"><span>После запуска</span></div><pre role="group" tabindex="0" aria-label="После запуска"><code>cat ci-out/CARD.md</code></pre></div>
+          <p>В начале карточки — результат, коммит и образы. Если чекер определил манифест образа, в карточке есть его <strong>дайджест</strong> — отпечаток содержимого. Если это не удалось, в карточке указано, что дайджеста нет.</p>
+          <p>Если запуск завершился неудачно, найдите раздел <b>First blocker</b> — первую проблему, помешавшую успешному выполнению пайплайна. Сравните ожидаемое с фактическим, откройте доказательства по указанному пути и повторите сбой командами из карточки в изолированной среде. Если в карточке указано, что файл с решениями некорректен, начните с <b>First error</b> и выполните <code>python3 ci/esz/check.py validate</code>.</p>
+          <p>Обратите внимание на пометки: <code>[accepted]</code> — ваши решения, <code>[declined]</code> — то, от чего вы отказались, <code>[observed]</code> — что произошло на самом деле. Программы могут читать <code>ci-out/result.json</code>.</p>
+          <div class="card-sample">
+            <h3>Пример первой проблемы из реальной карточки</h3>
+            <p>Мы нарочно изменили заголовок в своей копии Datasette. Статус был правильный, но ожидаемых слов не хватало.</p>
+            <figure class="receipt" aria-label="Отрывок карточки проекта Datasette со сбоем">
+              <figcaption>Datasette <span>Отрывок карточки</span></figcaption>
+              <div class="verdict" lang="en"><span class="cross" aria-hidden="true"></span>FAILED<span>exit 1</span></div>
+              <dl lang="en">
+                <dt>First blocker</dt><dd>The smoke test of image <code>datasette</code> failed</dd>
+                <dt>Expected</dt><dd>GET <code>/</code> on port 8001 answers 200 with the text <code>Recently visited</code></dd>
+                <dt>What happened</dt><dd>It answered 200, and that text is not in the answer (attempts: 59, seconds: 61)</dd>
+                <dt>Evidence</dt><dd><code>ci-out/images/datasette/smoke.log</code></dd>
+              </dl>
+              <div class="receipt-end" aria-hidden="true"></div>
+            </figure>
+            <p>Сравните <a href="https://github.com/killabayte/exit-status-zero/blob/main/trial/exercises/ci-report/datasette/failed.md">карточку со сбоем</a> с <a href="https://github.com/killabayte/exit-status-zero/blob/main/trial/exercises/ci-report/datasette/fixed.md">успешной карточкой после возврата заголовка</a>. Один и тот же запрос оба раза вернул 200.</p>
+            <p>Первый запуск с двумя образами показывает <a href="https://github.com/killabayte/exit-status-zero/blob/main/trial/petclinic-microservices/claude-code/first-run/CARD.md">карточка Spring Petclinic Microservices</a>.</p>
+          </div>
+        </section>
+        <section id="github">
+          <h2><span>10</span>Используйте ту же команду в CI</h2>
+          <p>Добавьте <code>.github/workflows/esz-ci.yml</code> в просмотренный коммит. Когда вы сделаете push и откроете pull request, workflow выполнит <code>ci/verify</code>. Он запускается и на push в основную ветку. Теги запускают его, только если они нужны правилу версий.</p>
+          <p>Карточку видно в сводке задания (job summary). Содержимое <code>ci-out/</code> скачайте как артефакт <code>esz-ci-out</code>. Если запуска нет, сверьте файл workflow, событие и ветку с принятыми решениями.</p>
+          <p>Автоматический запуск создаётся только для GitHub Actions. В других местах выполните ту же команду на машине, где есть <a href="#need">всё нужное</a>.</p>
+        </section>
+        <section id="red">
+          <h2><span>11</span>Выясните причину проблемы из раздела First blocker</h2>
+          <p>Повторяйте сбой на том же коммите и в таких же изолированных условиях. Сначала скопируйте исходную папку <code>ci-out/</code> в другое место: следующий запуск в этой рабочей копии её удалит.</p>
+          <div class="fixes">
+            <h3>Упал тест проекта</h3>
+            <p>Выполните собственную команду тестов проекта в чистом клоне того же коммита. Если она падает так же, проверьте проект и среду. Если проходит, сравните команду и настройки пайплайна. Переводите проверку в информационный режим только с явного согласия владельца проекта и обязательно запишите причину.</p>
+            <h3>Упал smoke-тест</h3>
+            <p>Прочитайте журнал smoke-теста, указанный в карточке. Проверьте дайджест образа, параметры запуска, порт, путь, статус и нужный текст. Ответ 200 может оказаться не той страницей. Повторите команды из карточки, чтобы увидеть ответ.</p>
+            <h3>Не хватает обязательного результата</h3>
+            <p>Найдите шаг, который должен был его записать. Проверьте журнал, путь к отчёту и выбор тестов. Убедитесь, что тесты выполнились, а кэш сборки не восстановил старый отчёт. Если нет всей карточки, посмотрите журнал задания: запускался ли чекер?</p>
+            <h3>Файл изменился после принятия</h3>
+            <p>Отличия файлов карточка показывает в строке <b>Changed since acceptance</b>. Само по себе изменение файла не валит запуск.</p>
+            <p>Сравните команду в <code>ci/verify</code> с командой в <code>.esz/project.json</code>. Если они различаются, чекер не может подтвердить результат этого шага. Запуск падает, если от него зависит обязательная проверка или образ. Для информационной проверки карточка только сообщает о расхождении.</p>
+            <p>Случайное изменение отмените. Если изменение намеренное, <a href="#refresh">попросите обновление</a> и просмотрите новый diff.</p>
+          </div>
+        </section>
+        <section id="refresh">
+          <h2><span>12</span>Обновите, когда изменилась сборка</h2>
+          <p>Запустите начальный скилл ещё раз, особенно если меняете способ сборки. Пока старые файлы на месте, старая сборка может и дальше проходить.</p>
+          <div class="snippet prompt"><div class="snippet-bar"><span>Запрос агенту</span></div><pre role="group" tabindex="0" aria-label="Запрос агенту"><code>Use esz-init to refresh <span class="path">~/src/my-service</span>. Put the proposal into <span class="path">~/esz-out/my-service-refresh</span>.</code></pre></div>
+          <p>Агент сравнивает созданные файлы и входные файлы сборки с принятым состоянием, сообщает об отличиях и предлагает новый diff. Проверки, от которых вы отказались, остаются выключенными. Если восстановить принятое состояние не удаётся, сначала разберитесь с этим, а потом соглашайтесь на замену.</p>
+          <p>Просмотрите и примите изменения так же, как в первый раз. Ничего не перезаписывается без вашего ведома. Новое принятое состояние записывается после вашего согласия.</p>
+        </section>
+        <section id="remove">
+          <h2><span>13</span>Удалите скиллы или пайплайн</h2>
+          <p>Чтобы убрать ссылки на скиллы, выполните эту команду в папке, куда вы клонировали Exit Status Zero.</p>
+          <div class="snippet"><div class="snippet-bar"><span>Папка ESZ</span></div><pre role="group" tabindex="0" aria-label="Папка ESZ"><code>skills/install.sh --uninstall</code></pre></div>
+          <p>Созданный пайплайн продолжит работать. Чтобы убрать и его, удалите файлы, которые добавил ESZ, по <a href="how-it-works.html#files">карте репозитория</a>. Оставьте Docker-файлы, которые были в проекте раньше, и перед удалением просмотрите более поздние правки. Просмотрите одобренный diff и отмените внесённые для ESZ изменения в существующих файлах, например исключения для форматтера, сохранив более поздние правки. Проверьте удаление и сделайте коммит.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer>
+    <div class="wrap foot">
+      <a class="brand" href="index.html"><img src="../icon.svg" width="46" height="38" alt="">Exit Status Zero</a>
+      <span class="foot-sources"><a href="https://github.com/killabayte/exit-status-zero">GitHub</a> · <a href="https://github.com/killabayte/exit-status-zero/blob/main/LICENSE">Apache 2.0</a></span>
+      <span>Ранняя версия 0.1.9 · Скиллы и созданные файлы ещё могут измениться.</span>
+      <a href="#main" class="text-link">Наверх <svg class="arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 12h19M13 4l8 8-8 8"/></svg></a>
+    </div>
+  </footer>
+</body>
+</html>

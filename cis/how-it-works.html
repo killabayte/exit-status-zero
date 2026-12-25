@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Как это работает — Exit Status Zero</title>
+  <meta name="description" content="Одобрение изменений, полный запуск ci/verify, файлы в вашем репозитории, четыре примера обманчивого зелёного статуса и обновление пайплайна.">
+  <meta name="theme-color" content="#faf9f2">
+  <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://killabayte.github.io/exit-status-zero/cis/how-it-works.html">
+  <link rel="alternate" hreflang="en" href="https://killabayte.github.io/exit-status-zero/how-it-works.html">
+  <link rel="alternate" hreflang="uk" href="https://killabayte.github.io/exit-status-zero/uk/how-it-works.html">
+  <link rel="alternate" hreflang="ru" href="https://killabayte.github.io/exit-status-zero/cis/how-it-works.html">
+  <link rel="alternate" hreflang="x-default" href="https://killabayte.github.io/exit-status-zero/how-it-works.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Exit Status Zero">
+  <meta property="og:url" content="https://killabayte.github.io/exit-status-zero/cis/how-it-works.html">
+  <meta property="og:title" content="Как это работает — Exit Status Zero">
+  <meta property="og:description" content="Одобрение изменений, полный запуск ci/verify, файлы в вашем репозитории, четыре примера обманчивого зелёного статуса и обновление пайплайна.">
+  <meta property="og:image" content="https://killabayte.github.io/exit-status-zero/cis/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../style.css">
+  <script defer src="../site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Перейти к содержанию</a>
+  <header class="masthead">
+    <div class="wrap bar">
+      <a class="brand" href="index.html"><img src="../icon.svg" width="46" height="38" alt="">Exit Status Zero</a>
+      <nav class="tabs" aria-label="Главное меню">
+        <a href="index.html">Обзор</a>
+        <a href="how-it-works.html" aria-current="page">Как это работает</a>
+        <a href="guide.html">Гайд</a>
+        <a class="repo-link" href="https://github.com/killabayte/exit-status-zero">GitHub <svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
+      </nav>
+      <details class="languages">
+        <summary><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>СНГ</summary>
+        <nav aria-label="Языки">
+          <a lang="en" hreflang="en" href="../how-it-works.html">English</a> <a lang="uk" hreflang="uk" href="../uk/how-it-works.html">Українська</a> <a lang="ru" hreflang="ru" href="how-it-works.html" aria-current="page">СНГ</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap intro">
+      <p class="eyebrow">Exit Status Zero · CI-скиллы</p>
+      <h1>Как это работает</h1>
+      <p class="lead">Семь файлов с инструкциями помогают Claude Code или Codex настроить CI. В итоге у вас пайплайн, который можно читать, запускать и оставить себе без агента.</p>
+      <nav class="chapters" aria-label="Схемы">
+        <a href="#overview">01 <span>Настройка</span></a> <a href="#run">02 <span>Один запуск</span></a> <a href="#false-green">03 <span>Обманчивый зелёный</span></a> <a href="#files">04 <span>Файлы</span></a> <a href="#refresh">05 <span>Обновление</span></a>
+      </nav>
+    </div>
+
+    <section class="overview band" id="overview" aria-labelledby="overview-title">
+      <div class="wrap">
+        <div class="fig-header">
+          <span class="plate">Рис. 01</span>
+          <h2 id="overview-title">От предложения до пайплайна</h2>
+
+        </div>
+        <figure aria-labelledby="overview-title">
+          <figcaption class="sr">До вашего согласия агент только читает. Потом одобренный пайплайн запускается на каждый pull request и каждый push в основную ветку, без ИИ.</figcaption>
+          <ol class="journey">
+            <li>
+              <img src="../study.svg" width="220" height="156" alt="">
+              <div><p class="label">Один раз · С агентом</p>
+              <h3>Агент предлагает</h3>
+              <p>Он читает репозиторий, спрашивает, что должен доказывать CI, и готовит предложение и diff вне репозитория.</p></div>
+            </li>
+            <li>
+              <img src="../accept.svg" width="220" height="156" alt="">
+              <div><p class="label">Ваше решение</p>
+              <h3>Вы одобряете изменения</h3>
+              <p>Без вашего согласия в репозитории ничего не запускается и не меняется. После него агент копирует файлы и записывает ваши решения.</p></div>
+            </li>
+            <li>
+              <img src="../repeat.svg" width="220" height="156" alt="">
+              <div><p class="label">Каждый запуск · Без ИИ</p>
+              <h3>Дальше работает <code>ci/verify</code></h3>
+              <p>GitHub Actions запускает эту команду на каждый pull request и каждый push в основную ветку.</p></div>
+            </li>
+          </ol>
+        </figure>
+      </div>
+    </section>
+    <figure class="wrap gate">
+      <figcaption class="sr">Ваше согласие открывает репозиторий для предложенных изменений. До него агент только читает.</figcaption>
+      <div>
+        <img src="../gate-closed.svg" width="230" height="157" alt="">
+        <div>
+          <h3>До вашего согласия</h3>
+          <p>Агент только читает. Он не запускает скриптов, сборок или тестов проекта. <code>proposal.md</code> и <code>change.diff</code> он пишет вне репозитория.</p>
+        </div>
+      </div>
+      <div>
+        <img src="../gate-open.svg" width="230" height="157" alt="">
+        <div>
+          <h3>После вашего согласия</h3>
+          <p>Агент копирует файлы и записывает принятое состояние. Коммит делает только по вашей просьбе и никогда не выполняет push. Скиллы можно удалить, а пайплайн оставить.</p>
+        </div>
+      </div>
+    </figure>
+    <section class="wrap section ruled" id="run" aria-labelledby="run-title">
+      <p class="fig-id"><span>Рис. 02</span>Выполнение</p>
+      <h2 id="run-title">Один запуск <code>ci/verify</code></h2>
+      <p class="lead">Локальный запуск и GitHub Actions используют одну и ту же команду. Каждая команда, которая даёт доказательства, выполняется отдельным именованным шагом.</p>
+      <figure class="run-map">
+        <figcaption class="sr">Читайте шаги от 1 до 9. Пайплайн выполняет тесты и собирает образы из текущей рабочей копии. По доказательствам чекер создаёт карточку и JSON и определяет код завершения.</figcaption>
+        <ol class="track">
+          <li>
+            <svg viewBox="0 0 72 68" width="72" height="68" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M12 16l12-5 11 4 4 6 24 7v29l-12 5-39-12Z" fill="#ff673b"/><path d="M19 30V10l34 10v26Z" fill="#fffdf5"/><path d="m12 50 5-24 42 13-7 23Z" fill="#ff8350"/><path d="m25 40 14 4m-15 1 8 3M41 4v11m-5-5 5 5 6-5"/></svg>
+            <h3><span>01</span> Код</h3>
+            <p>Начать с проверяемого коммита. Карточка записывает его идентификатор.</p>
+          </li>
+          <li>
+            <svg viewBox="0 0 72 68" width="72" height="68" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M14 15h34v44H14Z" fill="#ff6436"/><path d="M21 8h32l8 9v35H21Z" fill="#fffdf5"/><path d="M52 9v9h8M39 24h13m-13 9h12m-12 9h9"/><path d="m27 23 3 3 5-6m-8 12 3 3 5-6m-8 12 3 3 5-6" stroke="#087e50" stroke-width="3"/></svg>
+            <h3><span>02</span> Тесты проекта</h3>
+            <p>Выполнить собственные команды проекта. Найти свежие отчёты с выполненными тестами.</p>
+          </li>
+          <li>
+            <svg viewBox="0 0 72 68" width="72" height="68" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="m9 21 24-12 29 9v32L38 62 9 53Z" fill="#ff6436"/><path d="m9 21 29 9 24-12M38 31v31"/><path d="m18 16 28 10v11l8-4V22l-28-9Z" fill="#fffdf5"/><path d="m15 43 12 4m-12 0 7 2"/></svg>
+            <h3><span>03</span> Сборка образа</h3>
+            <p>Собрать каждый Docker-образ из того же кода принятой командой.</p>
+          </li>
+          <li>
+            <svg viewBox="0 0 72 68" width="72" height="68" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M10 19v32c0 12 45 12 45 0V19Z" fill="#fffdf5"/><ellipse cx="32.5" cy="19" rx="22.5" ry="9" fill="#ff7044"/><path d="M10 29c0 12 45 12 45 0M10 40c0 12 45 12 45 0"/><path d="M43 40h16l8 9-9 10H43Z" fill="#ff8055"/><circle cx="58" cy="49" r="2" fill="#181e1a"/></svg>
+            <h3><span>04</span> Временный реестр</h3>
+            <p>Сохранить образ для этого запуска. Найти манифест, то есть описание образа именно для этой платформы. Дайджест — это отпечаток его точного содержимого.</p>
+          </li>
+          <li>
+            <svg viewBox="0 0 72 68" width="72" height="68" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><rect x="7" y="12" width="52" height="41" rx="3" fill="#fffdf5"/><path d="M7 22h52M13 17h1m5 0h1m5 0h1M13 36h7l4-7 6 14 4-7h4"/><circle cx="51" cy="46" r="15" fill="#008353"/><path d="m44 46 5 5 9-10" stroke="white" stroke-width="3.6"/></svg>
+            <h3><span>05</span> Smoke-тест</h3>
+            <p>Запустить образ по дайджесту. Отправить HTTP-запрос и сравнить ответ с ожидаемым статусом и нужным текстом.</p>
+          </li>
+          <li>
+            <svg viewBox="0 0 72 68" width="72" height="68" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M18 10h38v49H18Z" fill="#fffdf5"/><rect x="27" y="6" width="19" height="9" rx="2" fill="#ff6a3d"/><path d="m12 35 12-6 13 5v15l-12 6-13-5Z" fill="#ff7044"/><path d="m12 35 13 5 12-6M25 40v15m-1-32h25m-7 8h7m-7 7h7m-7 7h7"/></svg>
+            <h3><span>06</span> Список компонентов</h3>
+            <p>Если проверка включена, собрать SBOM, то есть список компонентов. В нём указано, из чего состоит этот образ, а сам образ назван по дайджесту.</p>
+          </li>
+          <li>
+            <svg viewBox="0 0 72 68" width="72" height="68" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><rect x="10" y="18" width="51" height="36" rx="4" fill="#ff6944"/><path d="M10 43h51M16 48h9m18 0h12"/><path d="M22 8h26v29H22Z" fill="#fffdf5"/><path d="m28 22 5 5 9-10" stroke="#087e50" stroke-width="3.5"/><path d="M18 37h34M17 55v3h6v-3m25 0v3h6v-3"/></svg>
+            <h3><span>07</span> Чекер</h3>
+            <p>Сравнить все доказательства с принятыми решениями. Даже если какой-то шаг упал, чекер всё равно оценивает запуск.</p>
+          </li>
+          <li>
+            <svg viewBox="0 0 72 68" width="72" height="68" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M31 8h29v39H31Z" fill="#ff6d43"/><path d="M11 18h31v41l-5-3-5 3-5-3-5 3-5-3-6 3Z" fill="#fffdf5"/><path d="M18 27h17m-17 7h17m-17 7h10m-10 7h15m15-31h6m-6 7h6m-6 7h6"/></svg>
+            <h3><span>08</span> Две записи</h3>
+            <p>Записать <code>ci-out/CARD.md</code> для людей и <code>ci-out/result.json</code> для программ. Обе описывают один и тот же запуск.</p>
+          </li>
+          <li>
+            <svg viewBox="0 0 72 68" width="72" height="68" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><circle cx="24" cy="26" r="18" fill="#008353"/><path d="m15 26 6 6 12-13" stroke="white" stroke-width="4"/><circle cx="48" cy="45" r="17" fill="#ff7044"/><path d="m41 38 14 14m0-14L41 52" stroke-width="4"/></svg>
+            <h3><span>09</span> Код завершения</h3>
+            <p><b>0</b>, если прошли все обязательные проверки и все образы. <b>1</b>, если обязательного результата не хватает или он отрицательный. <b>2</b>, если файл с решениями проекта некорректен или не удалось подготовить запуск.</p>
+          </li>
+        </ol>
+      </figure>
+      <div class="duo choices">
+        <div><h3>Кто решает, что важно?</h3>
+          <p>Вы, во время настройки. Агент задаёт вопросы одним сообщением или читает файл с вашими решениями. Каждый выбранный образ всё равно должен быть собран, иметь манифест для запуска и пройти smoke-тест.</p>
+        </div>
+        <dl class="modes">
+            <dt>Обязательная</dt><dd>Без доказательства, что она прошла, запуск падает.</dd>
+            <dt>Информационная</dt><dd>Результат виден, но запуск из-за неё никогда не падает.</dd>
+            <dt>Выключена</dt><dd>Чекер не учитывает результат. Проверка всё равно может выполниться в составе общей команды. В записи указано, почему вы от неё отказались.</dd>
+          </dl>
+      </div>
+    </section>
+    <section class="band" id="false-green" aria-labelledby="false-title">
+      <div class="wrap section">
+        <p class="fig-id"><span>Рис. 03</span>Доказательства</p>
+        <h2 id="false-title">Четыре случая, когда зелёный статус вводит в заблуждение</h2>
+        <figure class="inspections">
+          <figcaption class="sr">За зелёной отметкой может скрываться пустой запуск тестов, старый отчёт, другой образ или неправильный ответ. Каждая сцена показывает, на что смотрит чекер.</figcaption>
+          <div>
+            <img src="../no-tests.svg" width="320" height="164" alt="">
+            <h3>Команда прошла. Тестов — ноль.</h3>
+            <p><b>Посчитать тесты.</b> Успешная команда могла не выбрать ни одного теста. Отчёт должен показать, что нужные тесты действительно выполнились.</p>
+          </div>
+          <div>
+            <img src="../old-report.svg" width="320" height="164" alt="">
+            <h3>Отчёт успешный, но вчерашний.</h3>
+            <p><b>Проверить, когда он записан.</b> Отчёт от прошлого запуска не считается. Кэш всё же может его восстановить, поэтому используйте команды, которые заставляют тесты выполняться.</p>
+          </div>
+          <div>
+            <img src="../old-image.svg" width="320" height="164" alt="">
+            <h3>Старый образ ещё запускается.</h3>
+            <p><b>Проследить связь с кодом.</b> Принятая сборка должна успешно завершиться здесь и создать образ. Smoke-тест берёт его по дайджесту, поэтому переставленный тег не подсунет другой.</p>
+          </div>
+          <div>
+            <img src="../wrong-page.svg" width="320" height="164" alt="">
+            <h3>HTTP 200. Не та страница.</h3>
+            <p><b>Прочитать ответ.</b> Если вы требуете определённый текст, smoke-тест проверяет и его, и статус. <a href="index.html#proof">Посмотрите на заголовок, который мы изменили в Datasette</a>.</p>
+          </div>
+        </figure>
+      </div>
+    </section>
+    <section class="wrap section" id="files" aria-labelledby="files-title">
+      <p class="fig-id"><span>Рис. 04</span>Карта репозитория</p>
+      <h2 id="files-title">Что появится в вашем репозитории</h2>
+      <figure class="repo-map">
+        <figcaption class="sr">Workflow запускает ci/verify, а тот вызывает вспомогательный скрипт и чекер из общей папки. Два файла JSON — это записи. Новые Docker-файлы получают только проекты, у которых нет рабочего способа собрать образ.</figcaption>
+        <ol class="journey machines">
+          <li>
+            <img src="../trigger.svg" width="220" height="156" alt="">
+            <div>
+              <p class="label">Запуск</p>
+              <h3><code>.github/workflows/<wbr>esz-ci.yml</code></h3>
+              <p>GitHub Actions запускает пайплайн. Теги запускают его только тогда, когда они нужны вашему правилу версий.</p>
+            </div>
+          </li>
+          <li>
+            <img src="../pipeline.svg" width="220" height="156" alt="">
+            <div>
+              <p class="label">Пайплайн</p>
+              <h3><code>ci/verify</code></h3>
+              <p>Запускайте его сами или через workflow. Он выполняет именованные проверки, собирает и тестирует образы, а затем вызывает чекер.</p>
+            </div>
+          </li>
+          <li>
+            <img src="../checker.svg" width="220" height="156" alt="">
+            <div>
+              <p class="label">Вспомогательный скрипт и чекер</p>
+              <h3><code>ci/esz/</code></h3>
+              <p>Вспомогательный скрипт собирает доказательства. Чекер их оценивает и записывает результат. В этой общей папке есть и генератор workflow.</p>
+            </div>
+          </li>
+        </ol>
+        <div class="stores">
+          <div>
+            <img src="../records.svg" width="220" height="156" alt="">
+            <div>
+              <h3>Только записи</h3>
+              <p><code>.esz/project.json</code> хранит ваши решения. Сами команды выполняются из <code>ci/verify</code>.</p>
+              <p><code>.esz/accepted.json</code> хранит отпечатки созданных файлов и входных файлов сборки для сравнения.</p>
+            </div>
+          </div>
+          <div>
+            <img src="../tools.svg" width="220" height="156" alt="">
+            <div>
+              <h3>Файлы для сборки образа, если нужны</h3>
+              <p><code>Dockerfile</code> и <code>.dockerignore</code> добавляются, только если у проекта нет рабочего способа собрать образ.</p>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </section>
+    <section class="band" id="refresh" aria-labelledby="refresh-title">
+      <div class="wrap section">
+        <p class="fig-id"><span>Рис. 05</span>Обновление по запросу</p>
+        <h2 id="refresh-title">Когда проект меняется</h2>
+        <p class="lead">Команда может перейти на другую сборку, а CI продолжит проверять старую. Когда меняются сборка или требования, попросите <code>esz-init</code> об обновлении.</p>
+        <figure class="refresh">
+          <figcaption class="sr">По запросу агент сравнивает текущие файлы с последним принятым состоянием, сообщает о каждом отличии и предлагает diff. Ваше согласие создаёт новое принятое состояние для следующего обновления.</figcaption>
+          <ol class="journey">
+            <li>
+              <img src="../compare.svg" width="220" height="156" alt="">
+              <div><p class="label">По запросу</p>
+                <h3>Сравнить файлы</h3>
+                <p>Агент сверяет созданные файлы и входные файлы сборки с последним принятым состоянием.</p>
+              </div>
+            </li>
+            <li>
+              <img src="../diff.svg" width="220" height="156" alt="">
+              <div><p class="label">Агент</p>
+                <h3>Показать каждое отличие</h3>
+                <p>Он перечисляет изменённые и отсутствующие файлы и предлагает новый diff. Проверки, от которых вы отказались, остаются выключенными.</p>
+              </div>
+            </li>
+            <li>
+              <img src="../accept.svg" width="220" height="156" alt="">
+              <div><p class="label">Ваше решение</p>
+                <h3>Просмотреть изменения</h3>
+                <p>Только с вашего согласия агент обновляет файлы и записывает новое принятое состояние.</p>
+              </div>
+            </li>
+          </ol>
+          <p class="return-line"><span>Следующее обновление начинается с этого состояния</span></p>
+        </figure>
+        <a class="text-link" href="guide.html#refresh">Попросить обновление <svg class="arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 12h19M13 4l8 8-8 8"/></svg></a>
+      </div>
+    </section>
+    <section class="wrap section duo skill-list" id="skills">
+      <div><p class="eyebrow">Семь скиллов</p><h2>Начните с <code>esz-init</code></h2><p>Он вызывает остальные шесть скиллов. Каждый работает и отдельно. Нужен только отчёт без изменений — попросите <code>esz-study</code>.</p>
+      <a class="button" href="guide.html">Настроить свой пайплайн <svg class="arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 12h19M13 4l8 8-8 8"/></svg></a></div>
+      <div>
+        <dl>
+          <dt><a href="https://github.com/killabayte/exit-status-zero/blob/main/skills/esz-init/SKILL.md">esz-init</a></dt><dd>Предложение, согласие и обновление</dd>
+          <dt><a href="https://github.com/killabayte/exit-status-zero/blob/main/skills/esz-study/SKILL.md">esz-study</a></dt><dd>Изучение репозитория без изменений</dd>
+          <dt><a href="https://github.com/killabayte/exit-status-zero/blob/main/skills/esz-choices/SKILL.md">esz-choices</a></dt><dd>Границы работы и приоритеты владельца</dd>
+          <dt><a href="https://github.com/killabayte/exit-status-zero/blob/main/skills/esz-flow-versioning/SKILL.md">esz-flow-versioning</a></dt><dd>Ветки и правила версий</dd>
+          <dt><a href="https://github.com/killabayte/exit-status-zero/blob/main/skills/esz-checks/SKILL.md">esz-checks</a></dt><dd>Тесты, анализ и отчёты</dd>
+          <dt><a href="https://github.com/killabayte/exit-status-zero/blob/main/skills/esz-image/SKILL.md">esz-image</a></dt><dd>Средства сборки образов и smoke-тесты</dd>
+          <dt><a href="https://github.com/killabayte/exit-status-zero/blob/main/skills/esz-security/SKILL.md">esz-security</a></dt><dd>Списки компонентов, сканирование и пробелы</dd>
+        </dl>
+        <p class="source"><a href="https://github.com/killabayte/exit-status-zero/blob/main/skills/README.md">Прочитайте README скиллов</a> или откройте инструкции любого скилла выше.</p>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap foot">
+      <a class="brand" href="index.html"><img src="../icon.svg" width="46" height="38" alt="">Exit Status Zero</a>
+      <span class="foot-sources"><a href="https://github.com/killabayte/exit-status-zero">GitHub</a> · <a href="https://github.com/killabayte/exit-status-zero/blob/main/LICENSE">Apache 2.0</a></span>
+      <span>Ранняя версия 0.1.9 · Скиллы и созданные файлы ещё могут измениться.</span>
+      <a href="#main" class="text-link">Наверх <svg class="arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 12h19M13 4l8 8-8 8"/></svg></a>
+    </div>
+  </footer>
+</body>
+</html>
