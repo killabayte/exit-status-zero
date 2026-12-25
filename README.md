@@ -1,14 +1,32 @@
-# exit-status-zero
+# Exit Status Zero
 
-**Know which change your agents reviewed, what passed and who approved it.**
+**A coding agent studies your repository once and proposes its CI. From then on the pipeline runs without a model, and green means that every mandatory check has its evidence.**
 
-Exit Status Zero coordinates a change from one issue to an approved Git source bundle. An operator chooses the implementation and review programs, supplies a check, and decides whether to approve the exact revision. Retrying clears old evidence while keeping spend and unresolved reservations visible.
+[Website](https://killabayte.github.io/exit-status-zero/) · [How it works](https://killabayte.github.io/exit-status-zero/how-it-works.html) · [Guide](https://killabayte.github.io/exit-status-zero/guide.html)
 
-**Status · Go pilot.** One binary contains the workflow engine, CLI, process runner and local inspection server. SQLite works offline. PostgreSQL enables a shared ledger. GitHub Actions runs this repository's tests. The product works with local Git and has no mandatory forge, hosted CI system or model account.
+## CI skills
 
-**CI skills.** Separate from the pilot, seven skills let a coding agent study a repository once and propose a CI pipeline that then runs without a model. [Install and use them](skills/README.md), or read [what the trial on four projects showed](docs/TRIAL.md).
+Seven skills for Claude Code and Codex. The agent reads the repository, settles with you what CI has to promise, and shows one proposal and one diff. After your yes, `ci/verify` runs the project checks you selected, builds the Docker images from the checkout, starts them and asks each over HTTP. It exits 0 only when every mandatory check is established and every image passed its smoke test.
 
-## Start with the offline demo
+```sh
+git clone https://github.com/killabayte/exit-status-zero.git &&
+cd exit-status-zero &&
+skills/install.sh
+```
+
+Then ask your agent:
+
+> Use esz-init on `~/src/my-service`. Put the proposal into `~/esz-out/my-service`.
+
+This is an early version. [What the skills do in detail](skills/README.md), and [what the trial on four projects showed](docs/TRIAL.md), with its limits.
+
+## The Go pilot
+
+The repository also holds an older and separate part: a program that coordinates a change from one issue to an approved Git source bundle. An operator chooses the implementation and review programs, supplies a check, and decides whether to approve the exact revision. Retrying clears old evidence while keeping spend and unresolved reservations visible.
+
+One binary contains the workflow engine, CLI, process runner and local inspection server. SQLite works offline. PostgreSQL enables a shared ledger. GitHub Actions runs this repository's tests. It works with local Git and has no mandatory forge, hosted CI system or model account.
+
+### Start with the offline demo
 
 Build on Linux with Go 1.26, a C compiler for the SQLite driver, Git and a POSIX shell. The first build downloads the two Go modules. After building, the demo needs the binary, Git and a shell. No Node installation or database server is required.
 
@@ -25,7 +43,7 @@ The printed `delivery` directory contains `source.tar`, a SHA-256 manifest and a
 ESZ_DB=/path/to/demo.sqlite ./bin/esz standalone history RUN_ID
 ```
 
-## Choose a profile
+### Choose a profile
 
 | Need | Entry point | What runs |
 | --- | --- | --- |
@@ -36,7 +54,7 @@ ESZ_DB=/path/to/demo.sqlite ./bin/esz standalone history RUN_ID
 
 Start with the [manual workflow](docs/SPEC.md) to use an existing Git commit and a review file. You can later replace both imports with compatible adapters. Explicit commands cover verification, approval, cancellation, retries and delivery. A live runner observes lost claims and stops its local process group. A remote provider may continue billing.
 
-### Optional TypeScript dashboard
+#### Optional TypeScript dashboard
 
 Install Node.js 24.12+ and npm for this build or the legacy comparison. Use the demo database path from above. The dashboard lists runs and shows the selected attempt's budget, commit and event history.
 
@@ -48,7 +66,7 @@ ESZ_DB=/path/to/demo.sqlite ESZ_UI=dist/dashboard.js ./bin/esz standalone server
 
 Open [the local dashboard](http://127.0.0.1:8787/). React and Rattle remain possible experiments. Neither is required by the pilot.
 
-## Verify the implementation
+### Verify the implementation
 
 ```sh
 make verify          # Go vet, race tests and demo
@@ -60,7 +78,7 @@ Set `ESZ_TEST_DATABASE_URL` to a disposable PostgreSQL database to repeat the co
 
 The [TypeScript baseline](https://github.com/killabayte/exit-status-zero/tree/9fbe0d602ab31f1f17860af4bcd2afd2b5e947d3) remains runnable with `npm run demo` and `npm run poc`. Its SQLite file and command names differ from the Go pilot. The [comparison plan](docs/EVALUATION.md) separates correctness from future performance measurements.
 
-## Trust boundary
+### Trust boundary
 
 Use only trusted repositories, checks and adapters. A detached worktree and process group still share host access. Actor names are local labels. Costs are reported by workers. The server provides local visibility only. Remote dispatch, authenticated identities, live model connectors, automated merge and production deployment are future work.
 
