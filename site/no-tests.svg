@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 164" fill="none" stroke="#181e1a" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <pattern id="dots" width="3.3" height="3.3" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="#181e1a" stroke="none"/></pattern>
+  </defs>
+
+  <path d="m18 118 103 34 162-28-109-38Z" fill="url(#dots)" stroke="none"/>
+  
+  <path d="M24 50 61 34l83 21v67l-33 16-87-23Z" fill="#181e1a"/>
+  <path d="M21 45 60 28l87 23v64l-37 18-89-24Z" fill="#ff6137"/>
+  <path d="m21 45 89 24 37-18-87-23Z" fill="#ff9564"/>
+  <path d="m110 69 37-18v64l-37 18Z" fill="url(#dots)"/>
+  <path d="M121 83v34m8-38v34m8-38v34"/>
+  <path d="m36 44 66 18 19-9-67-18Z" fill="#181e1a"/>
+  <path d="M46 44q13-19 10-35l65 16q2 18-11 36Z" fill="#fffdf3"/>
+  <path d="m64 22 22 6m-24 0 13 3"/>
+  <g transform="translate(33 60) skewY(15)">
+    <rect width="63" height="38" rx="4" fill="#181e1a"/>
+    <circle cx="12" cy="12" r="4" fill="#76e1af" stroke="none"/>
+    <path d="M11 25h8" stroke="#fffdf3"/>
+    <g transform="translate(42 19) scale(.9)"><circle r="18" fill="#008452"/><path d="m-8 0 6 6L9-7" stroke-width="4" stroke="#fff"/></g>
+  </g>
+  <path d="M29 30 18 18m4 20L7 36"/>
+  <path d="M96 33 206 30m-21 77L96 49" stroke-dasharray="4 5" stroke-width="1.8"/>
+  <circle cx="96" cy="40" r="11" fill="none" stroke-width="1.8"/>
+  <path d="m266 109 33 30" stroke-width="14"/>
+  <path d="m278 119 27 24" stroke-width="21"/>
+  <path d="m278 119 27 24" stroke="#ff6436" stroke-width="14"/>
+  <path d="m280 117 25 22" stroke="#ffb28c" stroke-width="2.3"/>
+  <circle cx="229" cy="80" r="58" fill="#181e1a"/>
+  <circle cx="232" cy="76" r="58" fill="#fffdf3"/>
+  <circle cx="232" cy="76" r="50" fill="#eaf0e8"/>
+  <path d="M190 70q4-22 26-32" stroke="#fff" stroke-width="6"/>
+  
+  <rect x="202" y="46" width="60" height="60" rx="3" fill="#fffdf3" stroke-width="2"/>
+  <path d="M210 56h9v9h-9Zm0 16h9v9h-9Zm0 16h9v9h-9Z" stroke-width="2.2"/>
+  <path d="M226 61h27m-27 16h27m-27 16h27" stroke-dasharray="4 5" stroke-width="2.4"/>
+  <g transform="translate(192 119)">
+    <circle r="19" fill="#fffdf3"/>
+    <circle r="16" stroke="none" fill="#b63118"/>
+    <path d="m-6-6 12 12M6-6-6 6" stroke="#fffdf3" stroke-width="4.3"/>
+  </g>
+</svg>

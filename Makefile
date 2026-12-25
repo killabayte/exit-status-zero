@@ -1,4 +1,4 @@
-.PHONY: build demo test verify ui baseline parity
+.PHONY: build demo test verify ui baseline parity publish-site
 
 build:
 	go build -o bin/esz ./cmd/esz
@@ -25,3 +25,9 @@ baseline:
 
 parity: build
 	sh scripts/parity.sh
+
+# GitHub Pages serves the branch gh-pages. It gets the folder site/ of the merged main.
+publish-site:
+	git fetch origin main
+	commit=$$(git commit-tree -m "The site of $$(git rev-parse --short FETCH_HEAD)" FETCH_HEAD:site) && \
+	git push --force origin "$$commit:refs/heads/gh-pages"

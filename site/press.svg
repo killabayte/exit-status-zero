@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 510" fill="none" stroke="#181e1a" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">
+  <defs>
+    <pattern id="screen" width="4" height="4" patternUnits="userSpaceOnUse" stroke="none">
+      <circle cx="1" cy="1" r=".92" fill="#19201c"/>
+      <circle cx="3" cy="3" r=".92" fill="#19201c"/>
+    </pattern>
+    <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" stroke="#19201c" stroke-width="1">
+      <path d="M-1 4 4-1M1 6 6 1"/>
+    </pattern>
+    <g id="bolt" stroke-width="2">
+      <circle r="5.2" fill="#fffdf3"/>
+      <path d="M-2 2 2-2"/>
+    </g>
+    <g id="gill" stroke-width="5.5">
+      <path d="M0 0v41"/>
+      <path d="M3 1v39" stroke="#ff8056" stroke-width="1.5"/>
+    </g>
+    <g id="foot">
+      <path d="m0 0 36 10 20-9v17l-20 9L0 17Z" fill="#181e1a"/>
+      <path d="m5 10 26 7" stroke="#86857a" stroke-width="2"/>
+    </g>
+    <g id="wire">
+      <path d="M511 307c32 9 61 19 70 42 17 45-65 61-70 25-6-44 97-11 60 39-16 21-62 27-102 7-35-17-55-15-71-20l-14-2"/>
+    </g>
+  </defs>
+
+  <!-- Contact shadow and a loop of braided cable. -->
+  <path d="m42 362 232-106 285 77 13 20-239 116Z" fill="url(#screen)" stroke="none"/>
+  <path d="m98 356 197-78 220 65-176 91Z" fill="#181e1a"/>
+  <use href="#wire" stroke-width="13"/>
+  <use href="#wire" stroke="#83837a" stroke-width="2.2" stroke-dasharray="2 5"/>
+  <path d="M517 361c14-11 40-6 52 3" stroke-width="13"/>
+  <path d="M517 360c12-9 38-5 52 3" stroke="#83837a" stroke-width="2" stroke-dasharray="2 5"/>
+  <use href="#foot" x="112" y="338"/><use href="#foot" x="305" y="393"/><use href="#foot" x="444" y="333"/>
+
+  <!-- Chassis. The direction of every face follows the same two axes. -->
+  <path d="M94 316v31q0 8 10 11l237 66q10 3 19-1l145-66q10-5 10-13v-32Z" fill="#d3cfb9"/>
+  <path d="m350 405 165-79v18q0 8-10 13l-145 66-10 3Z" fill="url(#screen)" stroke-width="2"/>
+  <path d="M89 248q0-12 11-17l144-66q13-6 26-2l240 67q12 4 12 16v81q0 11-12 17l-149 69q-9 4-24 0l-236-66q-12-3-12-14Z" fill="#ff532b"/>
+  <path d="m350 309 169-76q3 6 3 13v81q0 11-12 17l-149 69-11 2Z" fill="#de3c1a" stroke="none"/>
+  <path d="m353 310 168-74v92q0 11-12 16l-148 68-8 2Z" fill="url(#screen)" stroke="none" opacity=".58"/>
+  <path d="M89 249q0-12 11-18l144-66q13-6 26-2l240 67q16 5 5 11l-153 71q-10 5-24 1l-240-67q-5-2-5-5" fill="#ff7346"/>
+  <path d="m97 249 239 67q15 4 26-1l151-70" stroke="#ffae7a" stroke-width="2"/>
+  <path d="M350 318v94M89 264q0 4 10 7l238 67q15 4 25-1l149-69q11-5 11-11" stroke-width="2"/>
+  <path d="m89 292 1 43q0 9 12 12l235 66q14 4 23 0l151-70q11-5 11-15v-82" stroke-width="3.5"/>
+  <path d="m96 292 1 39q0 8 7 10l222 62" stroke="#ff8156" stroke-width="2"/>
+  <path d="m344 346 1 56m12-57v58" stroke-width="1.6"/>
+  <path d="m358 321 150-69" stroke-width="1.7" stroke-dasharray="5 6"/>
+
+  <!-- Front control panel, power lamp, roller switch, serial plate. -->
+  <g transform="matrix(1 .28 0 1 109 282)">
+    <rect width="146" height="53" rx="5" fill="#181e1a"/>
+    <rect x="2" y="2" width="140" height="45" rx="4" fill="#eeeada" stroke-width="2"/>
+    <use href="#bolt" x="13" y="13"/><use href="#bolt" x="130" y="35"/>
+    <circle cx="40" cy="25" r="13" fill="#181e1a"/>
+    <circle cx="40" cy="22" r="11.5" fill="#16bf73"/>
+    <path d="M34 22q1-5 6-6" stroke="white" stroke-width="2.4"/>
+    <rect x="69" y="10" width="39" height="29" rx="3" fill="#181e1a"/>
+    <path d="m73 15 3-7h30l-3 7v17H73Z" fill="#faf8e9" stroke-width="2"/>
+    <path d="M74 15h28m-23 6h18m-18 5h18" stroke-width="2"/>
+    <rect x="164" y="2" width="53" height="49" rx="3" fill="#19201c"/>
+    <g transform="translate(184 9) skewX(-15)" stroke="#fff9eb" stroke-width="5.5">
+      <rect x="0" y="0" width="18" height="29" rx="9"/>
+      <path d="M1 25 17 4" stroke-width="3.3"/>
+    </g>
+    <path d="M169 21h7m-8 5h6" stroke="#ff6539" stroke-width="2"/>
+  </g>
+  <g transform="matrix(1 -.46 0 1 370 347)">
+    <use href="#gill"/><use href="#gill" x="10"/><use href="#gill" x="20"/>
+    <use href="#gill" x="30"/><use href="#gill" x="40"/><use href="#gill" x="50"/>
+    <use href="#gill" x="60"/><use href="#gill" x="70"/><use href="#gill" x="80"/>
+    <use href="#gill" x="90"/><use href="#bolt" x="123" y="29"/>
+    <path d="M-2 51h101" stroke-width="1.5"/>
+  </g>
+  <path d="m489 297 17-8 15 5v17l-17 8-15-4Z" fill="#181e1a"/>
+  <path d="m496 296 11 3m-11 3 11 3m-11 3 11 3" stroke="#b3ad9c" stroke-width="2"/>
+
+  <!-- Feed bed and slot. -->
+  <path d="m128 222 83-38 231 65-82 38Z" fill="#e84420" stroke-width="2"/>
+  <path d="m128 222 83-38 231 65-82 38Z" fill="url(#screen)" stroke-width="1" opacity=".38"/>
+  <path d="m128 222 78-32 226 64" stroke-width="2.4"/>
+  <path d="m141 229 32-15 209 58-32 16Z" fill="#181e1a"/>
+  <path d="m138 233 211 59 34-16" stroke="#ffb584" stroke-width="2.4"/>
+  <g transform="matrix(1 .28 -1 .46 448 239)" stroke-width="3">
+    <path d="M0 0h29M0 6h29M0 12h29M0 18h29M0 24h29"/>
+  </g>
+
+  <!-- Serrated, curling receipt. -->
+  <path d="M167 231C187 165 130 77 213 21l8 9 10-4 8 9 10-4 8 9 10-4 8 9 10-4 8 9 10-4 8 9 10-4 8 9 10-4 8 9 10-4 8 9 10-4 8 9 10-4C310 127 367 215 347 281Z" fill="#fffef7" stroke-width="3.5"/>
+  <path d="M174 224c17-60-30-142 40-194M343 273c18-62-32-137 39-195" stroke-width="1.5" stroke-dasharray="4 5"/>
+  <path d="m170 218 179 50-2 13-180-50Z" fill="url(#hatch)" stroke="none"/>
+  <path d="M198 65 348 107M185 194l150 42" stroke-width="1.6" stroke-dasharray="6 5"/>
+  <path d="m211 49 67 19m8 2 17 5m9 2 42 12" stroke-width="5"/>
+  <g transform="matrix(1 .28 .04 1 263 151)">
+    <circle r="54" fill="#00a463" stroke-width="3.3"/>
+    <path d="M-28-1-8 20 30-23" stroke="#fffef7" stroke-linejoin="miter" stroke-linecap="square" stroke-width="13"/>
+  </g>
+  <path d="m187 206 65 18m10 3 17 5m11 3 43 12" stroke-width="4"/>
+  <!-- Leader lines end next to live HTML labels. -->
+  <g stroke-width="1.7">
+    <path d="M308 145h94l52-52h99"/>
+    <circle cx="308" cy="145" r="4" fill="#181e1a"/>
+    <path d="M151 346v41l-59 59H39"/>
+    <circle cx="151" cy="346" r="4" fill="#181e1a"/>
+  </g>
+  <path d="m126 114-36-16m52-4-21-35m-1 82-33 4m357-8 32-6m-20 27 33 11" stroke-width="4.8"/>
+</svg>
